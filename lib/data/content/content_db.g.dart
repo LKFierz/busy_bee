@@ -62,9 +62,7 @@ class Words extends Table with TableInfo<Words, Word> {
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL',
   );
-  static const VerificationMeta _promptableMeta = const VerificationMeta(
-    'promptable',
-  );
+  static const VerificationMeta _promptableMeta = const VerificationMeta('promptable');
   late final GeneratedColumn<int> promptable = GeneratedColumn<int>(
     'promptable',
     aliasedName,
@@ -74,73 +72,44 @@ class Words extends Table with TableInfo<Words, Word> {
     $customConstraints: 'NOT NULL',
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    word,
-    rank,
-    pos,
-    gender,
-    region,
-    promptable,
-  ];
+  List<GeneratedColumn> get $columns => [id, word, rank, pos, gender, region, promptable];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'words';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Word> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Word> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('word')) {
-      context.handle(
-        _wordMeta,
-        word.isAcceptableOrUnknown(data['word']!, _wordMeta),
-      );
+      context.handle(_wordMeta, word.isAcceptableOrUnknown(data['word']!, _wordMeta));
     } else if (isInserting) {
       context.missing(_wordMeta);
     }
     if (data.containsKey('rank')) {
-      context.handle(
-        _rankMeta,
-        rank.isAcceptableOrUnknown(data['rank']!, _rankMeta),
-      );
+      context.handle(_rankMeta, rank.isAcceptableOrUnknown(data['rank']!, _rankMeta));
     } else if (isInserting) {
       context.missing(_rankMeta);
     }
     if (data.containsKey('pos')) {
-      context.handle(
-        _posMeta,
-        pos.isAcceptableOrUnknown(data['pos']!, _posMeta),
-      );
+      context.handle(_posMeta, pos.isAcceptableOrUnknown(data['pos']!, _posMeta));
     } else if (isInserting) {
       context.missing(_posMeta);
     }
     if (data.containsKey('gender')) {
-      context.handle(
-        _genderMeta,
-        gender.isAcceptableOrUnknown(data['gender']!, _genderMeta),
-      );
+      context.handle(_genderMeta, gender.isAcceptableOrUnknown(data['gender']!, _genderMeta));
     }
     if (data.containsKey('region')) {
-      context.handle(
-        _regionMeta,
-        region.isAcceptableOrUnknown(data['region']!, _regionMeta),
-      );
+      context.handle(_regionMeta, region.isAcceptableOrUnknown(data['region']!, _regionMeta));
     } else if (isInserting) {
       context.missing(_regionMeta);
     }
     if (data.containsKey('promptable')) {
-      context.handle(
-        _promptableMeta,
-        promptable.isAcceptableOrUnknown(data['promptable']!, _promptableMeta),
-      );
+      context.handle(_promptableMeta, promptable.isAcceptableOrUnknown(data['promptable']!, _promptableMeta));
     } else if (isInserting) {
       context.missing(_promptableMeta);
     }
@@ -153,34 +122,13 @@ class Words extends Table with TableInfo<Words, Word> {
   Word map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Word(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
-      )!,
-      word: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}word'],
-      )!,
-      rank: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rank'],
-      )!,
-      pos: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}pos'],
-      )!,
-      gender: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}gender'],
-      ),
-      region: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}region'],
-      )!,
-      promptable: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}promptable'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      word: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}word'])!,
+      rank: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rank'])!,
+      pos: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}pos'])!,
+      gender: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}gender']),
+      region: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}region'])!,
+      promptable: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}promptable'])!,
     );
   }
 
@@ -231,18 +179,13 @@ class Word extends DataClass implements Insertable<Word> {
       word: Value(word),
       rank: Value(rank),
       pos: Value(pos),
-      gender: gender == null && nullToAbsent
-          ? const Value.absent()
-          : Value(gender),
+      gender: gender == null && nullToAbsent ? const Value.absent() : Value(gender),
       region: Value(region),
       promptable: Value(promptable),
     );
   }
 
-  factory Word.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Word.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Word(
       id: serializer.fromJson<int>(json['id']),
@@ -293,9 +236,7 @@ class Word extends DataClass implements Insertable<Word> {
       pos: data.pos.present ? data.pos.value : this.pos,
       gender: data.gender.present ? data.gender.value : this.gender,
       region: data.region.present ? data.region.value : this.region,
-      promptable: data.promptable.present
-          ? data.promptable.value
-          : this.promptable,
+      promptable: data.promptable.present ? data.promptable.value : this.promptable,
     );
   }
 
@@ -314,8 +255,7 @@ class Word extends DataClass implements Insertable<Word> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, word, rank, pos, gender, region, promptable);
+  int get hashCode => Object.hash(id, word, rank, pos, gender, region, promptable);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -472,25 +412,16 @@ class WordForms extends Table with TableInfo<WordForms, WordForm> {
   String get actualTableName => $name;
   static const String $name = 'word_forms';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<WordForm> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<WordForm> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('form')) {
-      context.handle(
-        _formMeta,
-        form.isAcceptableOrUnknown(data['form']!, _formMeta),
-      );
+      context.handle(_formMeta, form.isAcceptableOrUnknown(data['form']!, _formMeta));
     } else if (isInserting) {
       context.missing(_formMeta);
     }
     if (data.containsKey('word_id')) {
-      context.handle(
-        _wordIdMeta,
-        wordId.isAcceptableOrUnknown(data['word_id']!, _wordIdMeta),
-      );
+      context.handle(_wordIdMeta, wordId.isAcceptableOrUnknown(data['word_id']!, _wordIdMeta));
     } else if (isInserting) {
       context.missing(_wordIdMeta);
     }
@@ -503,14 +434,8 @@ class WordForms extends Table with TableInfo<WordForms, WordForm> {
   WordForm map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return WordForm(
-      form: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}form'],
-      )!,
-      wordId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}word_id'],
-      )!,
+      form: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}form'])!,
+      wordId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}word_id'])!,
     );
   }
 
@@ -539,27 +464,17 @@ class WordForm extends DataClass implements Insertable<WordForm> {
     return WordFormsCompanion(form: Value(form), wordId: Value(wordId));
   }
 
-  factory WordForm.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory WordForm.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return WordForm(
-      form: serializer.fromJson<String>(json['form']),
-      wordId: serializer.fromJson<int>(json['word_id']),
-    );
+    return WordForm(form: serializer.fromJson<String>(json['form']), wordId: serializer.fromJson<int>(json['word_id']));
   }
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'form': serializer.toJson<String>(form),
-      'word_id': serializer.toJson<int>(wordId),
-    };
+    return <String, dynamic>{'form': serializer.toJson<String>(form), 'word_id': serializer.toJson<int>(wordId)};
   }
 
-  WordForm copyWith({String? form, int? wordId}) =>
-      WordForm(form: form ?? this.form, wordId: wordId ?? this.wordId);
+  WordForm copyWith({String? form, int? wordId}) => WordForm(form: form ?? this.form, wordId: wordId ?? this.wordId);
   WordForm copyWithCompanion(WordFormsCompanion data) {
     return WordForm(
       form: data.form.present ? data.form.value : this.form,
@@ -580,10 +495,7 @@ class WordForm extends DataClass implements Insertable<WordForm> {
   int get hashCode => Object.hash(form, wordId);
   @override
   bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is WordForm &&
-          other.form == this.form &&
-          other.wordId == this.wordId);
+      identical(this, other) || (other is WordForm && other.form == this.form && other.wordId == this.wordId);
 }
 
 class WordFormsCompanion extends UpdateCompanion<WordForm> {
@@ -595,17 +507,10 @@ class WordFormsCompanion extends UpdateCompanion<WordForm> {
     this.wordId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
-  WordFormsCompanion.insert({
-    required String form,
-    required int wordId,
-    this.rowid = const Value.absent(),
-  }) : form = Value(form),
-       wordId = Value(wordId);
-  static Insertable<WordForm> custom({
-    Expression<String>? form,
-    Expression<int>? wordId,
-    Expression<int>? rowid,
-  }) {
+  WordFormsCompanion.insert({required String form, required int wordId, this.rowid = const Value.absent()})
+    : form = Value(form),
+      wordId = Value(wordId);
+  static Insertable<WordForm> custom({Expression<String>? form, Expression<int>? wordId, Expression<int>? rowid}) {
     return RawValuesInsertable({
       if (form != null) 'form': form,
       if (wordId != null) 'word_id': wordId,
@@ -613,16 +518,8 @@ class WordFormsCompanion extends UpdateCompanion<WordForm> {
     });
   }
 
-  WordFormsCompanion copyWith({
-    Value<String>? form,
-    Value<int>? wordId,
-    Value<int>? rowid,
-  }) {
-    return WordFormsCompanion(
-      form: form ?? this.form,
-      wordId: wordId ?? this.wordId,
-      rowid: rowid ?? this.rowid,
-    );
+  WordFormsCompanion copyWith({Value<String>? form, Value<int>? wordId, Value<int>? rowid}) {
+    return WordFormsCompanion(form: form ?? this.form, wordId: wordId ?? this.wordId, rowid: rowid ?? this.rowid);
   }
 
   @override
@@ -738,93 +635,56 @@ class Senses extends Table with TableInfo<Senses, Sense> {
     $customConstraints: '',
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    wordId,
-    ord,
-    pos,
-    gloss,
-    labels,
-    region,
-    rare,
-    prompt,
-  ];
+  List<GeneratedColumn> get $columns => [id, wordId, ord, pos, gloss, labels, region, rare, prompt];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'senses';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Sense> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Sense> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('word_id')) {
-      context.handle(
-        _wordIdMeta,
-        wordId.isAcceptableOrUnknown(data['word_id']!, _wordIdMeta),
-      );
+      context.handle(_wordIdMeta, wordId.isAcceptableOrUnknown(data['word_id']!, _wordIdMeta));
     } else if (isInserting) {
       context.missing(_wordIdMeta);
     }
     if (data.containsKey('ord')) {
-      context.handle(
-        _ordMeta,
-        ord.isAcceptableOrUnknown(data['ord']!, _ordMeta),
-      );
+      context.handle(_ordMeta, ord.isAcceptableOrUnknown(data['ord']!, _ordMeta));
     } else if (isInserting) {
       context.missing(_ordMeta);
     }
     if (data.containsKey('pos')) {
-      context.handle(
-        _posMeta,
-        pos.isAcceptableOrUnknown(data['pos']!, _posMeta),
-      );
+      context.handle(_posMeta, pos.isAcceptableOrUnknown(data['pos']!, _posMeta));
     } else if (isInserting) {
       context.missing(_posMeta);
     }
     if (data.containsKey('gloss')) {
-      context.handle(
-        _glossMeta,
-        gloss.isAcceptableOrUnknown(data['gloss']!, _glossMeta),
-      );
+      context.handle(_glossMeta, gloss.isAcceptableOrUnknown(data['gloss']!, _glossMeta));
     } else if (isInserting) {
       context.missing(_glossMeta);
     }
     if (data.containsKey('labels')) {
-      context.handle(
-        _labelsMeta,
-        labels.isAcceptableOrUnknown(data['labels']!, _labelsMeta),
-      );
+      context.handle(_labelsMeta, labels.isAcceptableOrUnknown(data['labels']!, _labelsMeta));
     } else if (isInserting) {
       context.missing(_labelsMeta);
     }
     if (data.containsKey('region')) {
-      context.handle(
-        _regionMeta,
-        region.isAcceptableOrUnknown(data['region']!, _regionMeta),
-      );
+      context.handle(_regionMeta, region.isAcceptableOrUnknown(data['region']!, _regionMeta));
     } else if (isInserting) {
       context.missing(_regionMeta);
     }
     if (data.containsKey('rare')) {
-      context.handle(
-        _rareMeta,
-        rare.isAcceptableOrUnknown(data['rare']!, _rareMeta),
-      );
+      context.handle(_rareMeta, rare.isAcceptableOrUnknown(data['rare']!, _rareMeta));
     } else if (isInserting) {
       context.missing(_rareMeta);
     }
     if (data.containsKey('prompt')) {
-      context.handle(
-        _promptMeta,
-        prompt.isAcceptableOrUnknown(data['prompt']!, _promptMeta),
-      );
+      context.handle(_promptMeta, prompt.isAcceptableOrUnknown(data['prompt']!, _promptMeta));
     }
     return context;
   }
@@ -835,42 +695,15 @@ class Senses extends Table with TableInfo<Senses, Sense> {
   Sense map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Sense(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
-      )!,
-      wordId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}word_id'],
-      )!,
-      ord: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}ord'],
-      )!,
-      pos: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}pos'],
-      )!,
-      gloss: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}gloss'],
-      )!,
-      labels: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}labels'],
-      )!,
-      region: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}region'],
-      )!,
-      rare: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rare'],
-      )!,
-      prompt: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}prompt'],
-      ),
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      wordId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}word_id'])!,
+      ord: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}ord'])!,
+      pos: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}pos'])!,
+      gloss: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}gloss'])!,
+      labels: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}labels'])!,
+      region: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}region'])!,
+      rare: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rare'])!,
+      prompt: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}prompt']),
     );
   }
 
@@ -931,16 +764,11 @@ class Sense extends DataClass implements Insertable<Sense> {
       labels: Value(labels),
       region: Value(region),
       rare: Value(rare),
-      prompt: prompt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(prompt),
+      prompt: prompt == null && nullToAbsent ? const Value.absent() : Value(prompt),
     );
   }
 
-  factory Sense.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Sense.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Sense(
       id: serializer.fromJson<int>(json['id']),
@@ -1022,8 +850,7 @@ class Sense extends DataClass implements Insertable<Sense> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, wordId, ord, pos, gloss, labels, region, rare, prompt);
+  int get hashCode => Object.hash(id, wordId, ord, pos, gloss, labels, region, rare, prompt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1189,9 +1016,7 @@ class Answers extends Table with TableInfo<Answers, Answer> {
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL',
   );
-  static const VerificationMeta _senseIdMeta = const VerificationMeta(
-    'senseId',
-  );
+  static const VerificationMeta _senseIdMeta = const VerificationMeta('senseId');
   late final GeneratedColumn<int> senseId = GeneratedColumn<int>(
     'sense_id',
     aliasedName,
@@ -1217,33 +1042,21 @@ class Answers extends Table with TableInfo<Answers, Answer> {
   String get actualTableName => $name;
   static const String $name = 'answers';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Answer> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Answer> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('answer')) {
-      context.handle(
-        _answerMeta,
-        answer.isAcceptableOrUnknown(data['answer']!, _answerMeta),
-      );
+      context.handle(_answerMeta, answer.isAcceptableOrUnknown(data['answer']!, _answerMeta));
     } else if (isInserting) {
       context.missing(_answerMeta);
     }
     if (data.containsKey('sense_id')) {
-      context.handle(
-        _senseIdMeta,
-        senseId.isAcceptableOrUnknown(data['sense_id']!, _senseIdMeta),
-      );
+      context.handle(_senseIdMeta, senseId.isAcceptableOrUnknown(data['sense_id']!, _senseIdMeta));
     } else if (isInserting) {
       context.missing(_senseIdMeta);
     }
     if (data.containsKey('word_id')) {
-      context.handle(
-        _wordIdMeta,
-        wordId.isAcceptableOrUnknown(data['word_id']!, _wordIdMeta),
-      );
+      context.handle(_wordIdMeta, wordId.isAcceptableOrUnknown(data['word_id']!, _wordIdMeta));
     } else if (isInserting) {
       context.missing(_wordIdMeta);
     }
@@ -1256,18 +1069,9 @@ class Answers extends Table with TableInfo<Answers, Answer> {
   Answer map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Answer(
-      answer: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}answer'],
-      )!,
-      senseId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}sense_id'],
-      )!,
-      wordId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}word_id'],
-      )!,
+      answer: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}answer'])!,
+      senseId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}sense_id'])!,
+      wordId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}word_id'])!,
     );
   }
 
@@ -1284,11 +1088,7 @@ class Answer extends DataClass implements Insertable<Answer> {
   final String answer;
   final int senseId;
   final int wordId;
-  const Answer({
-    required this.answer,
-    required this.senseId,
-    required this.wordId,
-  });
+  const Answer({required this.answer, required this.senseId, required this.wordId});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -1299,17 +1099,10 @@ class Answer extends DataClass implements Insertable<Answer> {
   }
 
   AnswersCompanion toCompanion(bool nullToAbsent) {
-    return AnswersCompanion(
-      answer: Value(answer),
-      senseId: Value(senseId),
-      wordId: Value(wordId),
-    );
+    return AnswersCompanion(answer: Value(answer), senseId: Value(senseId), wordId: Value(wordId));
   }
 
-  factory Answer.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Answer.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Answer(
       answer: serializer.fromJson<String>(json['answer']),
@@ -1327,11 +1120,8 @@ class Answer extends DataClass implements Insertable<Answer> {
     };
   }
 
-  Answer copyWith({String? answer, int? senseId, int? wordId}) => Answer(
-    answer: answer ?? this.answer,
-    senseId: senseId ?? this.senseId,
-    wordId: wordId ?? this.wordId,
-  );
+  Answer copyWith({String? answer, int? senseId, int? wordId}) =>
+      Answer(answer: answer ?? this.answer, senseId: senseId ?? this.senseId, wordId: wordId ?? this.wordId);
   Answer copyWithCompanion(AnswersCompanion data) {
     return Answer(
       answer: data.answer.present ? data.answer.value : this.answer,
@@ -1355,10 +1145,7 @@ class Answer extends DataClass implements Insertable<Answer> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is Answer &&
-          other.answer == this.answer &&
-          other.senseId == this.senseId &&
-          other.wordId == this.wordId);
+      (other is Answer && other.answer == this.answer && other.senseId == this.senseId && other.wordId == this.wordId);
 }
 
 class AnswersCompanion extends UpdateCompanion<Answer> {
@@ -1394,12 +1181,7 @@ class AnswersCompanion extends UpdateCompanion<Answer> {
     });
   }
 
-  AnswersCompanion copyWith({
-    Value<String>? answer,
-    Value<int>? senseId,
-    Value<int>? wordId,
-    Value<int>? rowid,
-  }) {
+  AnswersCompanion copyWith({Value<String>? answer, Value<int>? senseId, Value<int>? wordId, Value<int>? rowid}) {
     return AnswersCompanion(
       answer: answer ?? this.answer,
       senseId: senseId ?? this.senseId,
@@ -1452,9 +1234,7 @@ class Phrases extends Table with TableInfo<Phrases, Phrase> {
     requiredDuringInsert: false,
     $customConstraints: 'NOT NULL PRIMARY KEY',
   );
-  static const VerificationMeta _spanishMeta = const VerificationMeta(
-    'spanish',
-  );
+  static const VerificationMeta _spanishMeta = const VerificationMeta('spanish');
   late final GeneratedColumn<String> spanish = GeneratedColumn<String>(
     'spanish',
     aliasedName,
@@ -1480,28 +1260,19 @@ class Phrases extends Table with TableInfo<Phrases, Phrase> {
   String get actualTableName => $name;
   static const String $name = 'phrases';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Phrase> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Phrase> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('spanish')) {
-      context.handle(
-        _spanishMeta,
-        spanish.isAcceptableOrUnknown(data['spanish']!, _spanishMeta),
-      );
+      context.handle(_spanishMeta, spanish.isAcceptableOrUnknown(data['spanish']!, _spanishMeta));
     } else if (isInserting) {
       context.missing(_spanishMeta);
     }
     if (data.containsKey('rank')) {
-      context.handle(
-        _rankMeta,
-        rank.isAcceptableOrUnknown(data['rank']!, _rankMeta),
-      );
+      context.handle(_rankMeta, rank.isAcceptableOrUnknown(data['rank']!, _rankMeta));
     } else if (isInserting) {
       context.missing(_rankMeta);
     }
@@ -1514,18 +1285,9 @@ class Phrases extends Table with TableInfo<Phrases, Phrase> {
   Phrase map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Phrase(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
-      )!,
-      spanish: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}spanish'],
-      )!,
-      rank: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rank'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      spanish: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}spanish'])!,
+      rank: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rank'])!,
     );
   }
 
@@ -1553,17 +1315,10 @@ class Phrase extends DataClass implements Insertable<Phrase> {
   }
 
   PhrasesCompanion toCompanion(bool nullToAbsent) {
-    return PhrasesCompanion(
-      id: Value(id),
-      spanish: Value(spanish),
-      rank: Value(rank),
-    );
+    return PhrasesCompanion(id: Value(id), spanish: Value(spanish), rank: Value(rank));
   }
 
-  factory Phrase.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Phrase.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Phrase(
       id: serializer.fromJson<int>(json['id']),
@@ -1581,11 +1336,8 @@ class Phrase extends DataClass implements Insertable<Phrase> {
     };
   }
 
-  Phrase copyWith({int? id, String? spanish, int? rank}) => Phrase(
-    id: id ?? this.id,
-    spanish: spanish ?? this.spanish,
-    rank: rank ?? this.rank,
-  );
+  Phrase copyWith({int? id, String? spanish, int? rank}) =>
+      Phrase(id: id ?? this.id, spanish: spanish ?? this.spanish, rank: rank ?? this.rank);
   Phrase copyWithCompanion(PhrasesCompanion data) {
     return Phrase(
       id: data.id.present ? data.id.value : this.id,
@@ -1609,10 +1361,7 @@ class Phrase extends DataClass implements Insertable<Phrase> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is Phrase &&
-          other.id == this.id &&
-          other.spanish == this.spanish &&
-          other.rank == this.rank);
+      (other is Phrase && other.id == this.id && other.spanish == this.spanish && other.rank == this.rank);
 }
 
 class PhrasesCompanion extends UpdateCompanion<Phrase> {
@@ -1624,17 +1373,10 @@ class PhrasesCompanion extends UpdateCompanion<Phrase> {
     this.spanish = const Value.absent(),
     this.rank = const Value.absent(),
   });
-  PhrasesCompanion.insert({
-    this.id = const Value.absent(),
-    required String spanish,
-    required int rank,
-  }) : spanish = Value(spanish),
-       rank = Value(rank);
-  static Insertable<Phrase> custom({
-    Expression<int>? id,
-    Expression<String>? spanish,
-    Expression<int>? rank,
-  }) {
+  PhrasesCompanion.insert({this.id = const Value.absent(), required String spanish, required int rank})
+    : spanish = Value(spanish),
+      rank = Value(rank);
+  static Insertable<Phrase> custom({Expression<int>? id, Expression<String>? spanish, Expression<int>? rank}) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (spanish != null) 'spanish': spanish,
@@ -1642,16 +1384,8 @@ class PhrasesCompanion extends UpdateCompanion<Phrase> {
     });
   }
 
-  PhrasesCompanion copyWith({
-    Value<int>? id,
-    Value<String>? spanish,
-    Value<int>? rank,
-  }) {
-    return PhrasesCompanion(
-      id: id ?? this.id,
-      spanish: spanish ?? this.spanish,
-      rank: rank ?? this.rank,
-    );
+  PhrasesCompanion copyWith({Value<int>? id, Value<String>? spanish, Value<int>? rank}) {
+    return PhrasesCompanion(id: id ?? this.id, spanish: spanish ?? this.spanish, rank: rank ?? this.rank);
   }
 
   @override
@@ -1680,15 +1414,12 @@ class PhrasesCompanion extends UpdateCompanion<Phrase> {
   }
 }
 
-class PhraseTranslations extends Table
-    with TableInfo<PhraseTranslations, PhraseTranslation> {
+class PhraseTranslations extends Table with TableInfo<PhraseTranslations, PhraseTranslation> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   PhraseTranslations(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _phraseIdMeta = const VerificationMeta(
-    'phraseId',
-  );
+  static const VerificationMeta _phraseIdMeta = const VerificationMeta('phraseId');
   late final GeneratedColumn<int> phraseId = GeneratedColumn<int>(
     'phrase_id',
     aliasedName,
@@ -1697,9 +1428,7 @@ class PhraseTranslations extends Table
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL',
   );
-  static const VerificationMeta _englishMeta = const VerificationMeta(
-    'english',
-  );
+  static const VerificationMeta _englishMeta = const VerificationMeta('english');
   late final GeneratedColumn<String> english = GeneratedColumn<String>(
     'english',
     aliasedName,
@@ -1716,25 +1445,16 @@ class PhraseTranslations extends Table
   String get actualTableName => $name;
   static const String $name = 'phrase_translations';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<PhraseTranslation> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<PhraseTranslation> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('phrase_id')) {
-      context.handle(
-        _phraseIdMeta,
-        phraseId.isAcceptableOrUnknown(data['phrase_id']!, _phraseIdMeta),
-      );
+      context.handle(_phraseIdMeta, phraseId.isAcceptableOrUnknown(data['phrase_id']!, _phraseIdMeta));
     } else if (isInserting) {
       context.missing(_phraseIdMeta);
     }
     if (data.containsKey('english')) {
-      context.handle(
-        _englishMeta,
-        english.isAcceptableOrUnknown(data['english']!, _englishMeta),
-      );
+      context.handle(_englishMeta, english.isAcceptableOrUnknown(data['english']!, _englishMeta));
     } else if (isInserting) {
       context.missing(_englishMeta);
     }
@@ -1747,14 +1467,8 @@ class PhraseTranslations extends Table
   PhraseTranslation map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return PhraseTranslation(
-      phraseId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}phrase_id'],
-      )!,
-      english: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}english'],
-      )!,
+      phraseId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}phrase_id'])!,
+      english: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}english'])!,
     );
   }
 
@@ -1767,8 +1481,7 @@ class PhraseTranslations extends Table
   bool get dontWriteConstraints => true;
 }
 
-class PhraseTranslation extends DataClass
-    implements Insertable<PhraseTranslation> {
+class PhraseTranslation extends DataClass implements Insertable<PhraseTranslation> {
   final int phraseId;
   final String english;
   const PhraseTranslation({required this.phraseId, required this.english});
@@ -1781,16 +1494,10 @@ class PhraseTranslation extends DataClass
   }
 
   PhraseTranslationsCompanion toCompanion(bool nullToAbsent) {
-    return PhraseTranslationsCompanion(
-      phraseId: Value(phraseId),
-      english: Value(english),
-    );
+    return PhraseTranslationsCompanion(phraseId: Value(phraseId), english: Value(english));
   }
 
-  factory PhraseTranslation.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory PhraseTranslation.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return PhraseTranslation(
       phraseId: serializer.fromJson<int>(json['phrase_id']),
@@ -1807,10 +1514,7 @@ class PhraseTranslation extends DataClass
   }
 
   PhraseTranslation copyWith({int? phraseId, String? english}) =>
-      PhraseTranslation(
-        phraseId: phraseId ?? this.phraseId,
-        english: english ?? this.english,
-      );
+      PhraseTranslation(phraseId: phraseId ?? this.phraseId, english: english ?? this.english);
   PhraseTranslation copyWithCompanion(PhraseTranslationsCompanion data) {
     return PhraseTranslation(
       phraseId: data.phraseId.present ? data.phraseId.value : this.phraseId,
@@ -1832,9 +1536,7 @@ class PhraseTranslation extends DataClass
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is PhraseTranslation &&
-          other.phraseId == this.phraseId &&
-          other.english == this.english);
+      (other is PhraseTranslation && other.phraseId == this.phraseId && other.english == this.english);
 }
 
 class PhraseTranslationsCompanion extends UpdateCompanion<PhraseTranslation> {
@@ -1864,11 +1566,7 @@ class PhraseTranslationsCompanion extends UpdateCompanion<PhraseTranslation> {
     });
   }
 
-  PhraseTranslationsCompanion copyWith({
-    Value<int>? phraseId,
-    Value<String>? english,
-    Value<int>? rowid,
-  }) {
+  PhraseTranslationsCompanion copyWith({Value<int>? phraseId, Value<String>? english, Value<int>? rowid}) {
     return PhraseTranslationsCompanion(
       phraseId: phraseId ?? this.phraseId,
       english: english ?? this.english,
@@ -1916,9 +1614,7 @@ class Verbs extends Table with TableInfo<Verbs, Verb> {
     requiredDuringInsert: false,
     $customConstraints: 'NOT NULL PRIMARY KEY',
   );
-  static const VerificationMeta _infinitiveMeta = const VerificationMeta(
-    'infinitive',
-  );
+  static const VerificationMeta _infinitiveMeta = const VerificationMeta('infinitive');
   late final GeneratedColumn<String> infinitive = GeneratedColumn<String>(
     'infinitive',
     aliasedName,
@@ -1936,9 +1632,7 @@ class Verbs extends Table with TableInfo<Verbs, Verb> {
     requiredDuringInsert: false,
     $customConstraints: '',
   );
-  static const VerificationMeta _englishMeta = const VerificationMeta(
-    'english',
-  );
+  static const VerificationMeta _englishMeta = const VerificationMeta('english');
   late final GeneratedColumn<String> english = GeneratedColumn<String>(
     'english',
     aliasedName,
@@ -1965,9 +1659,7 @@ class Verbs extends Table with TableInfo<Verbs, Verb> {
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL',
   );
-  static const VerificationMeta _participleMeta = const VerificationMeta(
-    'participle',
-  );
+  static const VerificationMeta _participleMeta = const VerificationMeta('participle');
   late final GeneratedColumn<String> participle = GeneratedColumn<String>(
     'participle',
     aliasedName,
@@ -1986,82 +1678,49 @@ class Verbs extends Table with TableInfo<Verbs, Verb> {
     $customConstraints: 'NOT NULL',
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    infinitive,
-    wordId,
-    english,
-    rank,
-    gerund,
-    participle,
-    source,
-  ];
+  List<GeneratedColumn> get $columns => [id, infinitive, wordId, english, rank, gerund, participle, source];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'verbs';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Verb> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Verb> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('infinitive')) {
-      context.handle(
-        _infinitiveMeta,
-        infinitive.isAcceptableOrUnknown(data['infinitive']!, _infinitiveMeta),
-      );
+      context.handle(_infinitiveMeta, infinitive.isAcceptableOrUnknown(data['infinitive']!, _infinitiveMeta));
     } else if (isInserting) {
       context.missing(_infinitiveMeta);
     }
     if (data.containsKey('word_id')) {
-      context.handle(
-        _wordIdMeta,
-        wordId.isAcceptableOrUnknown(data['word_id']!, _wordIdMeta),
-      );
+      context.handle(_wordIdMeta, wordId.isAcceptableOrUnknown(data['word_id']!, _wordIdMeta));
     }
     if (data.containsKey('english')) {
-      context.handle(
-        _englishMeta,
-        english.isAcceptableOrUnknown(data['english']!, _englishMeta),
-      );
+      context.handle(_englishMeta, english.isAcceptableOrUnknown(data['english']!, _englishMeta));
     } else if (isInserting) {
       context.missing(_englishMeta);
     }
     if (data.containsKey('rank')) {
-      context.handle(
-        _rankMeta,
-        rank.isAcceptableOrUnknown(data['rank']!, _rankMeta),
-      );
+      context.handle(_rankMeta, rank.isAcceptableOrUnknown(data['rank']!, _rankMeta));
     } else if (isInserting) {
       context.missing(_rankMeta);
     }
     if (data.containsKey('gerund')) {
-      context.handle(
-        _gerundMeta,
-        gerund.isAcceptableOrUnknown(data['gerund']!, _gerundMeta),
-      );
+      context.handle(_gerundMeta, gerund.isAcceptableOrUnknown(data['gerund']!, _gerundMeta));
     } else if (isInserting) {
       context.missing(_gerundMeta);
     }
     if (data.containsKey('participle')) {
-      context.handle(
-        _participleMeta,
-        participle.isAcceptableOrUnknown(data['participle']!, _participleMeta),
-      );
+      context.handle(_participleMeta, participle.isAcceptableOrUnknown(data['participle']!, _participleMeta));
     } else if (isInserting) {
       context.missing(_participleMeta);
     }
     if (data.containsKey('source')) {
-      context.handle(
-        _sourceMeta,
-        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
-      );
+      context.handle(_sourceMeta, source.isAcceptableOrUnknown(data['source']!, _sourceMeta));
     } else if (isInserting) {
       context.missing(_sourceMeta);
     }
@@ -2074,38 +1733,14 @@ class Verbs extends Table with TableInfo<Verbs, Verb> {
   Verb map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Verb(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
-      )!,
-      infinitive: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}infinitive'],
-      )!,
-      wordId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}word_id'],
-      ),
-      english: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}english'],
-      )!,
-      rank: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}rank'],
-      )!,
-      gerund: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}gerund'],
-      )!,
-      participle: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}participle'],
-      )!,
-      source: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}source'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      infinitive: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}infinitive'])!,
+      wordId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}word_id']),
+      english: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}english'])!,
+      rank: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rank'])!,
+      gerund: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}gerund'])!,
+      participle: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}participle'])!,
+      source: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}source'])!,
     );
   }
 
@@ -2157,9 +1792,7 @@ class Verb extends DataClass implements Insertable<Verb> {
     return VerbsCompanion(
       id: Value(id),
       infinitive: Value(infinitive),
-      wordId: wordId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(wordId),
+      wordId: wordId == null && nullToAbsent ? const Value.absent() : Value(wordId),
       english: Value(english),
       rank: Value(rank),
       gerund: Value(gerund),
@@ -2168,10 +1801,7 @@ class Verb extends DataClass implements Insertable<Verb> {
     );
   }
 
-  factory Verb.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Verb.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Verb(
       id: serializer.fromJson<int>(json['id']),
@@ -2221,16 +1851,12 @@ class Verb extends DataClass implements Insertable<Verb> {
   Verb copyWithCompanion(VerbsCompanion data) {
     return Verb(
       id: data.id.present ? data.id.value : this.id,
-      infinitive: data.infinitive.present
-          ? data.infinitive.value
-          : this.infinitive,
+      infinitive: data.infinitive.present ? data.infinitive.value : this.infinitive,
       wordId: data.wordId.present ? data.wordId.value : this.wordId,
       english: data.english.present ? data.english.value : this.english,
       rank: data.rank.present ? data.rank.value : this.rank,
       gerund: data.gerund.present ? data.gerund.value : this.gerund,
-      participle: data.participle.present
-          ? data.participle.value
-          : this.participle,
+      participle: data.participle.present ? data.participle.value : this.participle,
       source: data.source.present ? data.source.value : this.source,
     );
   }
@@ -2251,16 +1877,7 @@ class Verb extends DataClass implements Insertable<Verb> {
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    infinitive,
-    wordId,
-    english,
-    rank,
-    gerund,
-    participle,
-    source,
-  );
+  int get hashCode => Object.hash(id, infinitive, wordId, english, rank, gerund, participle, source);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2457,49 +2074,31 @@ class Conjugations extends Table with TableInfo<Conjugations, Conjugation> {
   String get actualTableName => $name;
   static const String $name = 'conjugations';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Conjugation> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Conjugation> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('verb_id')) {
-      context.handle(
-        _verbIdMeta,
-        verbId.isAcceptableOrUnknown(data['verb_id']!, _verbIdMeta),
-      );
+      context.handle(_verbIdMeta, verbId.isAcceptableOrUnknown(data['verb_id']!, _verbIdMeta));
     } else if (isInserting) {
       context.missing(_verbIdMeta);
     }
     if (data.containsKey('tense')) {
-      context.handle(
-        _tenseMeta,
-        tense.isAcceptableOrUnknown(data['tense']!, _tenseMeta),
-      );
+      context.handle(_tenseMeta, tense.isAcceptableOrUnknown(data['tense']!, _tenseMeta));
     } else if (isInserting) {
       context.missing(_tenseMeta);
     }
     if (data.containsKey('person')) {
-      context.handle(
-        _personMeta,
-        person.isAcceptableOrUnknown(data['person']!, _personMeta),
-      );
+      context.handle(_personMeta, person.isAcceptableOrUnknown(data['person']!, _personMeta));
     } else if (isInserting) {
       context.missing(_personMeta);
     }
     if (data.containsKey('alt')) {
-      context.handle(
-        _altMeta,
-        alt.isAcceptableOrUnknown(data['alt']!, _altMeta),
-      );
+      context.handle(_altMeta, alt.isAcceptableOrUnknown(data['alt']!, _altMeta));
     } else if (isInserting) {
       context.missing(_altMeta);
     }
     if (data.containsKey('form')) {
-      context.handle(
-        _formMeta,
-        form.isAcceptableOrUnknown(data['form']!, _formMeta),
-      );
+      context.handle(_formMeta, form.isAcceptableOrUnknown(data['form']!, _formMeta));
     } else if (isInserting) {
       context.missing(_formMeta);
     }
@@ -2512,26 +2111,11 @@ class Conjugations extends Table with TableInfo<Conjugations, Conjugation> {
   Conjugation map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Conjugation(
-      verbId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}verb_id'],
-      )!,
-      tense: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}tense'],
-      )!,
-      person: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}person'],
-      )!,
-      alt: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}alt'],
-      )!,
-      form: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}form'],
-      )!,
+      verbId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}verb_id'])!,
+      tense: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}tense'])!,
+      person: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}person'])!,
+      alt: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}alt'])!,
+      form: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}form'])!,
     );
   }
 
@@ -2543,9 +2127,7 @@ class Conjugations extends Table with TableInfo<Conjugations, Conjugation> {
   @override
   bool get withoutRowId => true;
   @override
-  List<String> get customConstraints => const [
-    'PRIMARY KEY (verb_id, tense, person, alt)',
-  ];
+  List<String> get customConstraints => const ['PRIMARY KEY (verb_id, tense, person, alt)'];
   @override
   bool get dontWriteConstraints => true;
 }
@@ -2584,10 +2166,7 @@ class Conjugation extends DataClass implements Insertable<Conjugation> {
     );
   }
 
-  factory Conjugation.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Conjugation.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Conjugation(
       verbId: serializer.fromJson<int>(json['verb_id']),
@@ -2609,13 +2188,7 @@ class Conjugation extends DataClass implements Insertable<Conjugation> {
     };
   }
 
-  Conjugation copyWith({
-    int? verbId,
-    String? tense,
-    int? person,
-    int? alt,
-    String? form,
-  }) => Conjugation(
+  Conjugation copyWith({int? verbId, String? tense, int? person, int? alt, String? form}) => Conjugation(
     verbId: verbId ?? this.verbId,
     tense: tense ?? this.tense,
     person: person ?? this.person,
@@ -2788,9 +2361,7 @@ class TheoryTopics extends Table with TableInfo<TheoryTopics, TheoryTopic> {
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL',
   );
-  static const VerificationMeta _summaryMeta = const VerificationMeta(
-    'summary',
-  );
+  static const VerificationMeta _summaryMeta = const VerificationMeta('summary');
   late final GeneratedColumn<String> summary = GeneratedColumn<String>(
     'summary',
     aliasedName,
@@ -2807,10 +2378,7 @@ class TheoryTopics extends Table with TableInfo<TheoryTopics, TheoryTopic> {
   String get actualTableName => $name;
   static const String $name = 'theory_topics';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<TheoryTopic> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<TheoryTopic> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -2819,34 +2387,22 @@ class TheoryTopics extends Table with TableInfo<TheoryTopics, TheoryTopic> {
       context.missing(_idMeta);
     }
     if (data.containsKey('level')) {
-      context.handle(
-        _levelMeta,
-        level.isAcceptableOrUnknown(data['level']!, _levelMeta),
-      );
+      context.handle(_levelMeta, level.isAcceptableOrUnknown(data['level']!, _levelMeta));
     } else if (isInserting) {
       context.missing(_levelMeta);
     }
     if (data.containsKey('ord')) {
-      context.handle(
-        _ordMeta,
-        ord.isAcceptableOrUnknown(data['ord']!, _ordMeta),
-      );
+      context.handle(_ordMeta, ord.isAcceptableOrUnknown(data['ord']!, _ordMeta));
     } else if (isInserting) {
       context.missing(_ordMeta);
     }
     if (data.containsKey('title')) {
-      context.handle(
-        _titleMeta,
-        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
-      );
+      context.handle(_titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
     } else if (isInserting) {
       context.missing(_titleMeta);
     }
     if (data.containsKey('summary')) {
-      context.handle(
-        _summaryMeta,
-        summary.isAcceptableOrUnknown(data['summary']!, _summaryMeta),
-      );
+      context.handle(_summaryMeta, summary.isAcceptableOrUnknown(data['summary']!, _summaryMeta));
     } else if (isInserting) {
       context.missing(_summaryMeta);
     }
@@ -2859,26 +2415,11 @@ class TheoryTopics extends Table with TableInfo<TheoryTopics, TheoryTopic> {
   TheoryTopic map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return TheoryTopic(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      level: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}level'],
-      )!,
-      ord: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}ord'],
-      )!,
-      title: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}title'],
-      )!,
-      summary: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}summary'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      level: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}level'])!,
+      ord: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}ord'])!,
+      title: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}title'])!,
+      summary: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}summary'])!,
     );
   }
 
@@ -2925,10 +2466,7 @@ class TheoryTopic extends DataClass implements Insertable<TheoryTopic> {
     );
   }
 
-  factory TheoryTopic.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory TheoryTopic.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return TheoryTopic(
       id: serializer.fromJson<String>(json['id']),
@@ -2950,13 +2488,7 @@ class TheoryTopic extends DataClass implements Insertable<TheoryTopic> {
     };
   }
 
-  TheoryTopic copyWith({
-    String? id,
-    String? level,
-    int? ord,
-    String? title,
-    String? summary,
-  }) => TheoryTopic(
+  TheoryTopic copyWith({String? id, String? level, int? ord, String? title, String? summary}) => TheoryTopic(
     id: id ?? this.id,
     level: level ?? this.level,
     ord: ord ?? this.ord,
@@ -3113,9 +2645,7 @@ class TheoryCards extends Table with TableInfo<TheoryCards, TheoryCard> {
     requiredDuringInsert: false,
     $customConstraints: 'NOT NULL PRIMARY KEY',
   );
-  static const VerificationMeta _topicIdMeta = const VerificationMeta(
-    'topicId',
-  );
+  static const VerificationMeta _topicIdMeta = const VerificationMeta('topicId');
   late final GeneratedColumn<String> topicId = GeneratedColumn<String>(
     'topic_id',
     aliasedName,
@@ -3151,9 +2681,7 @@ class TheoryCards extends Table with TableInfo<TheoryCards, TheoryCard> {
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL',
   );
-  static const VerificationMeta _tableJsonMeta = const VerificationMeta(
-    'tableJson',
-  );
+  static const VerificationMeta _tableJsonMeta = const VerificationMeta('tableJson');
   late final GeneratedColumn<String> tableJson = GeneratedColumn<String>(
     'table_json',
     aliasedName,
@@ -3162,9 +2690,7 @@ class TheoryCards extends Table with TableInfo<TheoryCards, TheoryCard> {
     requiredDuringInsert: false,
     $customConstraints: '',
   );
-  static const VerificationMeta _examplesJsonMeta = const VerificationMeta(
-    'examplesJson',
-  );
+  static const VerificationMeta _examplesJsonMeta = const VerificationMeta('examplesJson');
   late final GeneratedColumn<String> examplesJson = GeneratedColumn<String>(
     'examples_json',
     aliasedName,
@@ -3174,76 +2700,44 @@ class TheoryCards extends Table with TableInfo<TheoryCards, TheoryCard> {
     $customConstraints: 'NOT NULL',
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    topicId,
-    ord,
-    title,
-    body,
-    tableJson,
-    examplesJson,
-  ];
+  List<GeneratedColumn> get $columns => [id, topicId, ord, title, body, tableJson, examplesJson];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'theory_cards';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<TheoryCard> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<TheoryCard> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('topic_id')) {
-      context.handle(
-        _topicIdMeta,
-        topicId.isAcceptableOrUnknown(data['topic_id']!, _topicIdMeta),
-      );
+      context.handle(_topicIdMeta, topicId.isAcceptableOrUnknown(data['topic_id']!, _topicIdMeta));
     } else if (isInserting) {
       context.missing(_topicIdMeta);
     }
     if (data.containsKey('ord')) {
-      context.handle(
-        _ordMeta,
-        ord.isAcceptableOrUnknown(data['ord']!, _ordMeta),
-      );
+      context.handle(_ordMeta, ord.isAcceptableOrUnknown(data['ord']!, _ordMeta));
     } else if (isInserting) {
       context.missing(_ordMeta);
     }
     if (data.containsKey('title')) {
-      context.handle(
-        _titleMeta,
-        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
-      );
+      context.handle(_titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
     } else if (isInserting) {
       context.missing(_titleMeta);
     }
     if (data.containsKey('body')) {
-      context.handle(
-        _bodyMeta,
-        body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
-      );
+      context.handle(_bodyMeta, body.isAcceptableOrUnknown(data['body']!, _bodyMeta));
     } else if (isInserting) {
       context.missing(_bodyMeta);
     }
     if (data.containsKey('table_json')) {
-      context.handle(
-        _tableJsonMeta,
-        tableJson.isAcceptableOrUnknown(data['table_json']!, _tableJsonMeta),
-      );
+      context.handle(_tableJsonMeta, tableJson.isAcceptableOrUnknown(data['table_json']!, _tableJsonMeta));
     }
     if (data.containsKey('examples_json')) {
-      context.handle(
-        _examplesJsonMeta,
-        examplesJson.isAcceptableOrUnknown(
-          data['examples_json']!,
-          _examplesJsonMeta,
-        ),
-      );
+      context.handle(_examplesJsonMeta, examplesJson.isAcceptableOrUnknown(data['examples_json']!, _examplesJsonMeta));
     } else if (isInserting) {
       context.missing(_examplesJsonMeta);
     }
@@ -3256,34 +2750,13 @@ class TheoryCards extends Table with TableInfo<TheoryCards, TheoryCard> {
   TheoryCard map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return TheoryCard(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
-      )!,
-      topicId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}topic_id'],
-      )!,
-      ord: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}ord'],
-      )!,
-      title: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}title'],
-      )!,
-      body: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}body'],
-      )!,
-      tableJson: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}table_json'],
-      ),
-      examplesJson: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}examples_json'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      topicId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}topic_id'])!,
+      ord: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}ord'])!,
+      title: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}title'])!,
+      body: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}body'])!,
+      tableJson: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}table_json']),
+      examplesJson: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}examples_json'])!,
     );
   }
 
@@ -3335,17 +2808,12 @@ class TheoryCard extends DataClass implements Insertable<TheoryCard> {
       ord: Value(ord),
       title: Value(title),
       body: Value(body),
-      tableJson: tableJson == null && nullToAbsent
-          ? const Value.absent()
-          : Value(tableJson),
+      tableJson: tableJson == null && nullToAbsent ? const Value.absent() : Value(tableJson),
       examplesJson: Value(examplesJson),
     );
   }
 
-  factory TheoryCard.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory TheoryCard.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return TheoryCard(
       id: serializer.fromJson<int>(json['id']),
@@ -3396,9 +2864,7 @@ class TheoryCard extends DataClass implements Insertable<TheoryCard> {
       title: data.title.present ? data.title.value : this.title,
       body: data.body.present ? data.body.value : this.body,
       tableJson: data.tableJson.present ? data.tableJson.value : this.tableJson,
-      examplesJson: data.examplesJson.present
-          ? data.examplesJson.value
-          : this.examplesJson,
+      examplesJson: data.examplesJson.present ? data.examplesJson.value : this.examplesJson,
     );
   }
 
@@ -3417,8 +2883,7 @@ class TheoryCard extends DataClass implements Insertable<TheoryCard> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, topicId, ord, title, body, tableJson, examplesJson);
+  int get hashCode => Object.hash(id, topicId, ord, title, body, tableJson, examplesJson);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3603,9 +3068,7 @@ class StarterBooks extends Table with TableInfo<StarterBooks, StarterBook> {
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL',
   );
-  static const VerificationMeta _descriptionMeta = const VerificationMeta(
-    'description',
-  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta('description');
   late final GeneratedColumn<String> description = GeneratedColumn<String>(
     'description',
     aliasedName,
@@ -3633,96 +3096,56 @@ class StarterBooks extends Table with TableInfo<StarterBooks, StarterBook> {
     $customConstraints: 'NOT NULL',
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    ord,
-    title,
-    author,
-    year,
-    level,
-    description,
-    source,
-    body,
-  ];
+  List<GeneratedColumn> get $columns => [id, ord, title, author, year, level, description, source, body];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'starter_books';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<StarterBook> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<StarterBook> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('ord')) {
-      context.handle(
-        _ordMeta,
-        ord.isAcceptableOrUnknown(data['ord']!, _ordMeta),
-      );
+      context.handle(_ordMeta, ord.isAcceptableOrUnknown(data['ord']!, _ordMeta));
     } else if (isInserting) {
       context.missing(_ordMeta);
     }
     if (data.containsKey('title')) {
-      context.handle(
-        _titleMeta,
-        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
-      );
+      context.handle(_titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
     } else if (isInserting) {
       context.missing(_titleMeta);
     }
     if (data.containsKey('author')) {
-      context.handle(
-        _authorMeta,
-        author.isAcceptableOrUnknown(data['author']!, _authorMeta),
-      );
+      context.handle(_authorMeta, author.isAcceptableOrUnknown(data['author']!, _authorMeta));
     } else if (isInserting) {
       context.missing(_authorMeta);
     }
     if (data.containsKey('year')) {
-      context.handle(
-        _yearMeta,
-        year.isAcceptableOrUnknown(data['year']!, _yearMeta),
-      );
+      context.handle(_yearMeta, year.isAcceptableOrUnknown(data['year']!, _yearMeta));
     } else if (isInserting) {
       context.missing(_yearMeta);
     }
     if (data.containsKey('level')) {
-      context.handle(
-        _levelMeta,
-        level.isAcceptableOrUnknown(data['level']!, _levelMeta),
-      );
+      context.handle(_levelMeta, level.isAcceptableOrUnknown(data['level']!, _levelMeta));
     } else if (isInserting) {
       context.missing(_levelMeta);
     }
     if (data.containsKey('description')) {
-      context.handle(
-        _descriptionMeta,
-        description.isAcceptableOrUnknown(
-          data['description']!,
-          _descriptionMeta,
-        ),
-      );
+      context.handle(_descriptionMeta, description.isAcceptableOrUnknown(data['description']!, _descriptionMeta));
     } else if (isInserting) {
       context.missing(_descriptionMeta);
     }
     if (data.containsKey('source')) {
-      context.handle(
-        _sourceMeta,
-        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
-      );
+      context.handle(_sourceMeta, source.isAcceptableOrUnknown(data['source']!, _sourceMeta));
     } else if (isInserting) {
       context.missing(_sourceMeta);
     }
     if (data.containsKey('body')) {
-      context.handle(
-        _bodyMeta,
-        body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
-      );
+      context.handle(_bodyMeta, body.isAcceptableOrUnknown(data['body']!, _bodyMeta));
     } else if (isInserting) {
       context.missing(_bodyMeta);
     }
@@ -3735,42 +3158,15 @@ class StarterBooks extends Table with TableInfo<StarterBooks, StarterBook> {
   StarterBook map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return StarterBook(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
-      )!,
-      ord: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}ord'],
-      )!,
-      title: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}title'],
-      )!,
-      author: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}author'],
-      )!,
-      year: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}year'],
-      )!,
-      level: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}level'],
-      )!,
-      description: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}description'],
-      )!,
-      source: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}source'],
-      )!,
-      body: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}body'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      ord: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}ord'])!,
+      title: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}title'])!,
+      author: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}author'])!,
+      year: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}year'])!,
+      level: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}level'])!,
+      description: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}description'])!,
+      source: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}source'])!,
+      body: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}body'])!,
     );
   }
 
@@ -3833,10 +3229,7 @@ class StarterBook extends DataClass implements Insertable<StarterBook> {
     );
   }
 
-  factory StarterBook.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory StarterBook.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return StarterBook(
       id: serializer.fromJson<int>(json['id']),
@@ -3895,9 +3288,7 @@ class StarterBook extends DataClass implements Insertable<StarterBook> {
       author: data.author.present ? data.author.value : this.author,
       year: data.year.present ? data.year.value : this.year,
       level: data.level.present ? data.level.value : this.level,
-      description: data.description.present
-          ? data.description.value
-          : this.description,
+      description: data.description.present ? data.description.value : this.description,
       source: data.source.present ? data.source.value : this.source,
       body: data.body.present ? data.body.value : this.body,
     );
@@ -3920,17 +3311,7 @@ class StarterBook extends DataClass implements Insertable<StarterBook> {
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    ord,
-    title,
-    author,
-    year,
-    level,
-    description,
-    source,
-    body,
-  );
+  int get hashCode => Object.hash(id, ord, title, author, year, level, description, source, body);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -4114,25 +3495,16 @@ class Meta extends Table with TableInfo<Meta, MetaData> {
   String get actualTableName => $name;
   static const String $name = 'meta';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<MetaData> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<MetaData> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('name')) {
-      context.handle(
-        _nameMeta,
-        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
-      );
+      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
     } else if (isInserting) {
       context.missing(_nameMeta);
     }
     if (data.containsKey('value')) {
-      context.handle(
-        _valueMeta,
-        value.isAcceptableOrUnknown(data['value']!, _valueMeta),
-      );
+      context.handle(_valueMeta, value.isAcceptableOrUnknown(data['value']!, _valueMeta));
     } else if (isInserting) {
       context.missing(_valueMeta);
     }
@@ -4145,14 +3517,8 @@ class Meta extends Table with TableInfo<Meta, MetaData> {
   MetaData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return MetaData(
-      name: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}name'],
-      )!,
-      value: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}value'],
-      )!,
+      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      value: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}value'])!,
     );
   }
 
@@ -4181,27 +3547,17 @@ class MetaData extends DataClass implements Insertable<MetaData> {
     return MetaCompanion(name: Value(name), value: Value(value));
   }
 
-  factory MetaData.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory MetaData.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return MetaData(
-      name: serializer.fromJson<String>(json['name']),
-      value: serializer.fromJson<String>(json['value']),
-    );
+    return MetaData(name: serializer.fromJson<String>(json['name']), value: serializer.fromJson<String>(json['value']));
   }
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'name': serializer.toJson<String>(name),
-      'value': serializer.toJson<String>(value),
-    };
+    return <String, dynamic>{'name': serializer.toJson<String>(name), 'value': serializer.toJson<String>(value)};
   }
 
-  MetaData copyWith({String? name, String? value}) =>
-      MetaData(name: name ?? this.name, value: value ?? this.value);
+  MetaData copyWith({String? name, String? value}) => MetaData(name: name ?? this.name, value: value ?? this.value);
   MetaData copyWithCompanion(MetaCompanion data) {
     return MetaData(
       name: data.name.present ? data.name.value : this.name,
@@ -4222,10 +3578,7 @@ class MetaData extends DataClass implements Insertable<MetaData> {
   int get hashCode => Object.hash(name, value);
   @override
   bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is MetaData &&
-          other.name == this.name &&
-          other.value == this.value);
+      identical(this, other) || (other is MetaData && other.name == this.name && other.value == this.value);
 }
 
 class MetaCompanion extends UpdateCompanion<MetaData> {
@@ -4237,17 +3590,10 @@ class MetaCompanion extends UpdateCompanion<MetaData> {
     this.value = const Value.absent(),
     this.rowid = const Value.absent(),
   });
-  MetaCompanion.insert({
-    required String name,
-    required String value,
-    this.rowid = const Value.absent(),
-  }) : name = Value(name),
-       value = Value(value);
-  static Insertable<MetaData> custom({
-    Expression<String>? name,
-    Expression<String>? value,
-    Expression<int>? rowid,
-  }) {
+  MetaCompanion.insert({required String name, required String value, this.rowid = const Value.absent()})
+    : name = Value(name),
+      value = Value(value);
+  static Insertable<MetaData> custom({Expression<String>? name, Expression<String>? value, Expression<int>? rowid}) {
     return RawValuesInsertable({
       if (name != null) 'name': name,
       if (value != null) 'value': value,
@@ -4255,16 +3601,8 @@ class MetaCompanion extends UpdateCompanion<MetaData> {
     });
   }
 
-  MetaCompanion copyWith({
-    Value<String>? name,
-    Value<String>? value,
-    Value<int>? rowid,
-  }) {
-    return MetaCompanion(
-      name: name ?? this.name,
-      value: value ?? this.value,
-      rowid: rowid ?? this.rowid,
-    );
+  MetaCompanion copyWith({Value<String>? name, Value<String>? value, Value<int>? rowid}) {
+    return MetaCompanion(name: name ?? this.name, value: value ?? this.value, rowid: rowid ?? this.rowid);
   }
 
   @override
@@ -4308,34 +3646,13 @@ abstract class _$ContentDb extends GeneratedDatabase {
   late final TheoryCards theoryCards = TheoryCards(this);
   late final StarterBooks starterBooks = StarterBooks(this);
   late final Meta meta = Meta(this);
-  late final Index wordsWord = Index(
-    'words_word',
-    'CREATE INDEX words_word ON words (word)',
-  );
-  late final Index wordsRank = Index(
-    'words_rank',
-    'CREATE INDEX words_rank ON words (rank)',
-  );
-  late final Index sensesWord = Index(
-    'senses_word',
-    'CREATE INDEX senses_word ON senses (word_id)',
-  );
-  late final Index answersAnswer = Index(
-    'answers_answer',
-    'CREATE INDEX answers_answer ON answers (answer)',
-  );
-  late final Index answersSense = Index(
-    'answers_sense',
-    'CREATE INDEX answers_sense ON answers (sense_id)',
-  );
-  late final Index wordFormsForm = Index(
-    'word_forms_form',
-    'CREATE INDEX word_forms_form ON word_forms (form)',
-  );
-  late final Index phrasesRank = Index(
-    'phrases_rank',
-    'CREATE INDEX phrases_rank ON phrases (rank)',
-  );
+  late final Index wordsWord = Index('words_word', 'CREATE INDEX words_word ON words (word)');
+  late final Index wordsRank = Index('words_rank', 'CREATE INDEX words_rank ON words (rank)');
+  late final Index sensesWord = Index('senses_word', 'CREATE INDEX senses_word ON senses (word_id)');
+  late final Index answersAnswer = Index('answers_answer', 'CREATE INDEX answers_answer ON answers (answer)');
+  late final Index answersSense = Index('answers_sense', 'CREATE INDEX answers_sense ON answers (sense_id)');
+  late final Index wordFormsForm = Index('word_forms_form', 'CREATE INDEX word_forms_form ON word_forms (form)');
+  late final Index phrasesRank = Index('phrases_rank', 'CREATE INDEX phrases_rank ON phrases (rank)');
   late final Index phraseTranslationsPhrase = Index(
     'phrase_translations_phrase',
     'CREATE INDEX phrase_translations_phrase ON phrase_translations (phrase_id)',
@@ -4344,14 +3661,8 @@ abstract class _$ContentDb extends GeneratedDatabase {
     'phrase_translations_english',
     'CREATE INDEX phrase_translations_english ON phrase_translations (english)',
   );
-  late final Index verbsInfinitive = Index(
-    'verbs_infinitive',
-    'CREATE INDEX verbs_infinitive ON verbs (infinitive)',
-  );
-  late final Index verbsRank = Index(
-    'verbs_rank',
-    'CREATE INDEX verbs_rank ON verbs (rank)',
-  );
+  late final Index verbsInfinitive = Index('verbs_infinitive', 'CREATE INDEX verbs_infinitive ON verbs (infinitive)');
+  late final Index verbsRank = Index('verbs_rank', 'CREATE INDEX verbs_rank ON verbs (rank)');
   late final Index conjugationsForm = Index(
     'conjugations_form',
     'CREATE INDEX conjugations_form ON conjugations (form)',
@@ -4413,12 +3724,7 @@ abstract class _$ContentDb extends GeneratedDatabase {
       'SELECT a.answer, s.region FROM answers AS a INNER JOIN senses AS s ON s.id = a.sense_id WHERE a.word_id = ?1',
       variables: [Variable<int>(wordId)],
       readsFrom: {this.answers, this.senses},
-    ).map(
-      (QueryRow row) => AnswersForWordResult(
-        answer: row.read<String>('answer'),
-        region: row.read<int>('region'),
-      ),
-    );
+    ).map((QueryRow row) => AnswersForWordResult(answer: row.read<String>('answer'), region: row.read<int>('region')));
   }
 
   Selectable<String> answersForSense(int senseId) {
@@ -4532,11 +3838,7 @@ abstract class _$ContentDb extends GeneratedDatabase {
   Selectable<String> conjugationCell(int verbId, String tense, int person) {
     return customSelect(
       'SELECT form FROM conjugations WHERE verb_id = ?1 AND tense = ?2 AND person = ?3 ORDER BY alt',
-      variables: [
-        Variable<int>(verbId),
-        Variable<String>(tense),
-        Variable<int>(person),
-      ],
+      variables: [Variable<int>(verbId), Variable<String>(tense), Variable<int>(person)],
       readsFrom: {this.conjugations},
     ).map((QueryRow row) => row.read<String>('form'));
   }
@@ -4593,12 +3895,7 @@ abstract class _$ContentDb extends GeneratedDatabase {
       'SELECT level, COUNT(*) AS topics FROM theory_topics GROUP BY level',
       variables: [],
       readsFrom: {this.theoryTopics},
-    ).map(
-      (QueryRow row) => TopicCountsResult(
-        level: row.read<String>('level'),
-        topics: row.read<int>('topics'),
-      ),
-    );
+    ).map((QueryRow row) => TopicCountsResult(level: row.read<String>('level'), topics: row.read<int>('topics')));
   }
 
   Selectable<StarterBookListResult> starterBookList() {
@@ -4630,8 +3927,7 @@ abstract class _$ContentDb extends GeneratedDatabase {
   }
 
   @override
-  Iterable<TableInfo<Table, Object?>> get allTables =>
-      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  Iterable<TableInfo<Table, Object?>> get allTables => allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     words,
@@ -4689,40 +3985,22 @@ class $WordsFilterComposer extends Composer<_$ContentDb, Words> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get word => $composableBuilder(
-    column: $table.word,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get word => $composableBuilder(column: $table.word, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get rank => $composableBuilder(
-    column: $table.rank,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get rank => $composableBuilder(column: $table.rank, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get pos => $composableBuilder(
-    column: $table.pos,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get pos => $composableBuilder(column: $table.pos, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get gender => $composableBuilder(
-    column: $table.gender,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get gender =>
+      $composableBuilder(column: $table.gender, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get region => $composableBuilder(
-    column: $table.region,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get region =>
+      $composableBuilder(column: $table.region, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get promptable => $composableBuilder(
-    column: $table.promptable,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get promptable =>
+      $composableBuilder(column: $table.promptable, builder: (column) => ColumnFilters(column));
 }
 
 class $WordsOrderingComposer extends Composer<_$ContentDb, Words> {
@@ -4733,40 +4011,25 @@ class $WordsOrderingComposer extends Composer<_$ContentDb, Words> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get word => $composableBuilder(
-    column: $table.word,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get word =>
+      $composableBuilder(column: $table.word, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get rank => $composableBuilder(
-    column: $table.rank,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get rank =>
+      $composableBuilder(column: $table.rank, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get pos => $composableBuilder(
-    column: $table.pos,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get pos =>
+      $composableBuilder(column: $table.pos, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get gender => $composableBuilder(
-    column: $table.gender,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get gender =>
+      $composableBuilder(column: $table.gender, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get region => $composableBuilder(
-    column: $table.region,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get region =>
+      $composableBuilder(column: $table.region, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get promptable => $composableBuilder(
-    column: $table.promptable,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get promptable =>
+      $composableBuilder(column: $table.promptable, builder: (column) => ColumnOrderings(column));
 }
 
 class $WordsAnnotationComposer extends Composer<_$ContentDb, Words> {
@@ -4777,28 +4040,19 @@ class $WordsAnnotationComposer extends Composer<_$ContentDb, Words> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get word =>
-      $composableBuilder(column: $table.word, builder: (column) => column);
+  GeneratedColumn<String> get word => $composableBuilder(column: $table.word, builder: (column) => column);
 
-  GeneratedColumn<int> get rank =>
-      $composableBuilder(column: $table.rank, builder: (column) => column);
+  GeneratedColumn<int> get rank => $composableBuilder(column: $table.rank, builder: (column) => column);
 
-  GeneratedColumn<String> get pos =>
-      $composableBuilder(column: $table.pos, builder: (column) => column);
+  GeneratedColumn<String> get pos => $composableBuilder(column: $table.pos, builder: (column) => column);
 
-  GeneratedColumn<String> get gender =>
-      $composableBuilder(column: $table.gender, builder: (column) => column);
+  GeneratedColumn<String> get gender => $composableBuilder(column: $table.gender, builder: (column) => column);
 
-  GeneratedColumn<int> get region =>
-      $composableBuilder(column: $table.region, builder: (column) => column);
+  GeneratedColumn<int> get region => $composableBuilder(column: $table.region, builder: (column) => column);
 
-  GeneratedColumn<int> get promptable => $composableBuilder(
-    column: $table.promptable,
-    builder: (column) => column,
-  );
+  GeneratedColumn<int> get promptable => $composableBuilder(column: $table.promptable, builder: (column) => column);
 }
 
 class $WordsTableManager
@@ -4821,12 +4075,9 @@ class $WordsTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $WordsFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $WordsOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $WordsAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $WordsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $WordsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $WordsAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
@@ -4864,12 +4115,7 @@ class $WordsTableManager
                 promptable: promptable,
               ),
           withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<Words, Word>(table),
-                  BaseReferences<_$ContentDb, Words, Word>(db, table, e),
-                ),
-              )
+              .map((e) => (e.readTable<Words, Word>(table), BaseReferences<_$ContentDb, Words, Word>(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -4909,15 +4155,10 @@ class $WordFormsFilterComposer extends Composer<_$ContentDb, WordForms> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get form => $composableBuilder(
-    column: $table.form,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get form => $composableBuilder(column: $table.form, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get wordId => $composableBuilder(
-    column: $table.wordId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get wordId =>
+      $composableBuilder(column: $table.wordId, builder: (column) => ColumnFilters(column));
 }
 
 class $WordFormsOrderingComposer extends Composer<_$ContentDb, WordForms> {
@@ -4928,15 +4169,11 @@ class $WordFormsOrderingComposer extends Composer<_$ContentDb, WordForms> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get form => $composableBuilder(
-    column: $table.form,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get form =>
+      $composableBuilder(column: $table.form, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get wordId => $composableBuilder(
-    column: $table.wordId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get wordId =>
+      $composableBuilder(column: $table.wordId, builder: (column) => ColumnOrderings(column));
 }
 
 class $WordFormsAnnotationComposer extends Composer<_$ContentDb, WordForms> {
@@ -4947,11 +4184,9 @@ class $WordFormsAnnotationComposer extends Composer<_$ContentDb, WordForms> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get form =>
-      $composableBuilder(column: $table.form, builder: (column) => column);
+  GeneratedColumn<String> get form => $composableBuilder(column: $table.form, builder: (column) => column);
 
-  GeneratedColumn<int> get wordId =>
-      $composableBuilder(column: $table.wordId, builder: (column) => column);
+  GeneratedColumn<int> get wordId => $composableBuilder(column: $table.wordId, builder: (column) => column);
 }
 
 class $WordFormsTableManager
@@ -4974,36 +4209,24 @@ class $WordFormsTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $WordFormsFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $WordFormsOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $WordFormsAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $WordFormsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $WordFormsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $WordFormsAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
             Value<String> form = const Value.absent(),
             Value<int> wordId = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) => WordFormsCompanion(form: form, wordId: wordId, rowid: rowid),
-          createCompanionCallback:
-              ({
-                required String form,
-                required int wordId,
-                Value<int> rowid = const Value.absent(),
-              }) => WordFormsCompanion.insert(
-                form: form,
-                wordId: wordId,
-                rowid: rowid,
-              ),
+          createCompanionCallback: ({
+            required String form,
+            required int wordId,
+            Value<int> rowid = const Value.absent(),
+          }) => WordFormsCompanion.insert(form: form, wordId: wordId, rowid: rowid),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
                   e.readTable<WordForms, WordForm>(table),
-                  BaseReferences<_$ContentDb, WordForms, WordForm>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  BaseReferences<_$ContentDb, WordForms, WordForm>(db, table, e),
                 ),
               )
               .toList(),
@@ -5057,50 +4280,28 @@ class $SensesFilterComposer extends Composer<_$ContentDb, Senses> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get wordId => $composableBuilder(
-    column: $table.wordId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get wordId =>
+      $composableBuilder(column: $table.wordId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get ord => $composableBuilder(
-    column: $table.ord,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get ord => $composableBuilder(column: $table.ord, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get pos => $composableBuilder(
-    column: $table.pos,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get pos => $composableBuilder(column: $table.pos, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get gloss => $composableBuilder(
-    column: $table.gloss,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get gloss =>
+      $composableBuilder(column: $table.gloss, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get labels => $composableBuilder(
-    column: $table.labels,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get labels =>
+      $composableBuilder(column: $table.labels, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get region => $composableBuilder(
-    column: $table.region,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get region =>
+      $composableBuilder(column: $table.region, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get rare => $composableBuilder(
-    column: $table.rare,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get rare => $composableBuilder(column: $table.rare, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get prompt => $composableBuilder(
-    column: $table.prompt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get prompt =>
+      $composableBuilder(column: $table.prompt, builder: (column) => ColumnFilters(column));
 }
 
 class $SensesOrderingComposer extends Composer<_$ContentDb, Senses> {
@@ -5111,50 +4312,30 @@ class $SensesOrderingComposer extends Composer<_$ContentDb, Senses> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get wordId => $composableBuilder(
-    column: $table.wordId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get wordId =>
+      $composableBuilder(column: $table.wordId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get ord => $composableBuilder(
-    column: $table.ord,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get ord => $composableBuilder(column: $table.ord, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get pos => $composableBuilder(
-    column: $table.pos,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get pos =>
+      $composableBuilder(column: $table.pos, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get gloss => $composableBuilder(
-    column: $table.gloss,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get gloss =>
+      $composableBuilder(column: $table.gloss, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get labels => $composableBuilder(
-    column: $table.labels,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get labels =>
+      $composableBuilder(column: $table.labels, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get region => $composableBuilder(
-    column: $table.region,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get region =>
+      $composableBuilder(column: $table.region, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get rare => $composableBuilder(
-    column: $table.rare,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get rare =>
+      $composableBuilder(column: $table.rare, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get prompt => $composableBuilder(
-    column: $table.prompt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get prompt =>
+      $composableBuilder(column: $table.prompt, builder: (column) => ColumnOrderings(column));
 }
 
 class $SensesAnnotationComposer extends Composer<_$ContentDb, Senses> {
@@ -5165,32 +4346,23 @@ class $SensesAnnotationComposer extends Composer<_$ContentDb, Senses> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<int> get wordId =>
-      $composableBuilder(column: $table.wordId, builder: (column) => column);
+  GeneratedColumn<int> get wordId => $composableBuilder(column: $table.wordId, builder: (column) => column);
 
-  GeneratedColumn<int> get ord =>
-      $composableBuilder(column: $table.ord, builder: (column) => column);
+  GeneratedColumn<int> get ord => $composableBuilder(column: $table.ord, builder: (column) => column);
 
-  GeneratedColumn<String> get pos =>
-      $composableBuilder(column: $table.pos, builder: (column) => column);
+  GeneratedColumn<String> get pos => $composableBuilder(column: $table.pos, builder: (column) => column);
 
-  GeneratedColumn<String> get gloss =>
-      $composableBuilder(column: $table.gloss, builder: (column) => column);
+  GeneratedColumn<String> get gloss => $composableBuilder(column: $table.gloss, builder: (column) => column);
 
-  GeneratedColumn<String> get labels =>
-      $composableBuilder(column: $table.labels, builder: (column) => column);
+  GeneratedColumn<String> get labels => $composableBuilder(column: $table.labels, builder: (column) => column);
 
-  GeneratedColumn<int> get region =>
-      $composableBuilder(column: $table.region, builder: (column) => column);
+  GeneratedColumn<int> get region => $composableBuilder(column: $table.region, builder: (column) => column);
 
-  GeneratedColumn<int> get rare =>
-      $composableBuilder(column: $table.rare, builder: (column) => column);
+  GeneratedColumn<int> get rare => $composableBuilder(column: $table.rare, builder: (column) => column);
 
-  GeneratedColumn<String> get prompt =>
-      $composableBuilder(column: $table.prompt, builder: (column) => column);
+  GeneratedColumn<String> get prompt => $composableBuilder(column: $table.prompt, builder: (column) => column);
 }
 
 class $SensesTableManager
@@ -5213,12 +4385,9 @@ class $SensesTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $SensesFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $SensesOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $SensesAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $SensesFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $SensesOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $SensesAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
@@ -5264,12 +4433,7 @@ class $SensesTableManager
                 prompt: prompt,
               ),
           withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<Senses, Sense>(table),
-                  BaseReferences<_$ContentDb, Senses, Sense>(db, table, e),
-                ),
-              )
+              .map((e) => (e.readTable<Senses, Sense>(table), BaseReferences<_$ContentDb, Senses, Sense>(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -5311,20 +4475,14 @@ class $AnswersFilterComposer extends Composer<_$ContentDb, Answers> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get answer => $composableBuilder(
-    column: $table.answer,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get answer =>
+      $composableBuilder(column: $table.answer, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get senseId => $composableBuilder(
-    column: $table.senseId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get senseId =>
+      $composableBuilder(column: $table.senseId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get wordId => $composableBuilder(
-    column: $table.wordId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get wordId =>
+      $composableBuilder(column: $table.wordId, builder: (column) => ColumnFilters(column));
 }
 
 class $AnswersOrderingComposer extends Composer<_$ContentDb, Answers> {
@@ -5335,20 +4493,14 @@ class $AnswersOrderingComposer extends Composer<_$ContentDb, Answers> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get answer => $composableBuilder(
-    column: $table.answer,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get answer =>
+      $composableBuilder(column: $table.answer, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get senseId => $composableBuilder(
-    column: $table.senseId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get senseId =>
+      $composableBuilder(column: $table.senseId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get wordId => $composableBuilder(
-    column: $table.wordId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get wordId =>
+      $composableBuilder(column: $table.wordId, builder: (column) => ColumnOrderings(column));
 }
 
 class $AnswersAnnotationComposer extends Composer<_$ContentDb, Answers> {
@@ -5359,14 +4511,11 @@ class $AnswersAnnotationComposer extends Composer<_$ContentDb, Answers> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get answer =>
-      $composableBuilder(column: $table.answer, builder: (column) => column);
+  GeneratedColumn<String> get answer => $composableBuilder(column: $table.answer, builder: (column) => column);
 
-  GeneratedColumn<int> get senseId =>
-      $composableBuilder(column: $table.senseId, builder: (column) => column);
+  GeneratedColumn<int> get senseId => $composableBuilder(column: $table.senseId, builder: (column) => column);
 
-  GeneratedColumn<int> get wordId =>
-      $composableBuilder(column: $table.wordId, builder: (column) => column);
+  GeneratedColumn<int> get wordId => $composableBuilder(column: $table.wordId, builder: (column) => column);
 }
 
 class $AnswersTableManager
@@ -5389,42 +4538,25 @@ class $AnswersTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $AnswersFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $AnswersOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $AnswersAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<String> answer = const Value.absent(),
-                Value<int> senseId = const Value.absent(),
-                Value<int> wordId = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => AnswersCompanion(
-                answer: answer,
-                senseId: senseId,
-                wordId: wordId,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required String answer,
-                required int senseId,
-                required int wordId,
-                Value<int> rowid = const Value.absent(),
-              }) => AnswersCompanion.insert(
-                answer: answer,
-                senseId: senseId,
-                wordId: wordId,
-                rowid: rowid,
-              ),
+          createFilteringComposer: () => $AnswersFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $AnswersOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $AnswersAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> answer = const Value.absent(),
+            Value<int> senseId = const Value.absent(),
+            Value<int> wordId = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => AnswersCompanion(answer: answer, senseId: senseId, wordId: wordId, rowid: rowid),
+          createCompanionCallback: ({
+            required String answer,
+            required int senseId,
+            required int wordId,
+            Value<int> rowid = const Value.absent(),
+          }) => AnswersCompanion.insert(answer: answer, senseId: senseId, wordId: wordId, rowid: rowid),
           withReferenceMapper: (p0) => p0
               .map(
-                (e) => (
-                  e.readTable<Answers, Answer>(table),
-                  BaseReferences<_$ContentDb, Answers, Answer>(db, table, e),
-                ),
+                (e) =>
+                    (e.readTable<Answers, Answer>(table), BaseReferences<_$ContentDb, Answers, Answer>(db, table, e)),
               )
               .toList(),
           prefetchHooksCallback: null,
@@ -5465,20 +4597,12 @@ class $PhrasesFilterComposer extends Composer<_$ContentDb, Phrases> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get spanish => $composableBuilder(
-    column: $table.spanish,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get spanish =>
+      $composableBuilder(column: $table.spanish, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get rank => $composableBuilder(
-    column: $table.rank,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get rank => $composableBuilder(column: $table.rank, builder: (column) => ColumnFilters(column));
 }
 
 class $PhrasesOrderingComposer extends Composer<_$ContentDb, Phrases> {
@@ -5489,20 +4613,13 @@ class $PhrasesOrderingComposer extends Composer<_$ContentDb, Phrases> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get spanish => $composableBuilder(
-    column: $table.spanish,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get spanish =>
+      $composableBuilder(column: $table.spanish, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get rank => $composableBuilder(
-    column: $table.rank,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get rank =>
+      $composableBuilder(column: $table.rank, builder: (column) => ColumnOrderings(column));
 }
 
 class $PhrasesAnnotationComposer extends Composer<_$ContentDb, Phrases> {
@@ -5513,14 +4630,11 @@ class $PhrasesAnnotationComposer extends Composer<_$ContentDb, Phrases> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get spanish =>
-      $composableBuilder(column: $table.spanish, builder: (column) => column);
+  GeneratedColumn<String> get spanish => $composableBuilder(column: $table.spanish, builder: (column) => column);
 
-  GeneratedColumn<int> get rank =>
-      $composableBuilder(column: $table.rank, builder: (column) => column);
+  GeneratedColumn<int> get rank => $composableBuilder(column: $table.rank, builder: (column) => column);
 }
 
 class $PhrasesTableManager
@@ -5543,12 +4657,9 @@ class $PhrasesTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $PhrasesFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $PhrasesOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $PhrasesAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $PhrasesFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $PhrasesOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $PhrasesAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
             Value<int> id = const Value.absent(),
             Value<String> spanish = const Value.absent(),
@@ -5561,10 +4672,8 @@ class $PhrasesTableManager
           }) => PhrasesCompanion.insert(id: id, spanish: spanish, rank: rank),
           withReferenceMapper: (p0) => p0
               .map(
-                (e) => (
-                  e.readTable<Phrases, Phrase>(table),
-                  BaseReferences<_$ContentDb, Phrases, Phrase>(db, table, e),
-                ),
+                (e) =>
+                    (e.readTable<Phrases, Phrase>(table), BaseReferences<_$ContentDb, Phrases, Phrase>(db, table, e)),
               )
               .toList(),
           prefetchHooksCallback: null,
@@ -5586,21 +4695,18 @@ typedef $PhrasesProcessedTableManager =
       Phrase,
       PrefetchHooks Function()
     >;
-typedef $PhraseTranslationsCreateCompanionBuilder =
-    PhraseTranslationsCompanion Function({
-      required int phraseId,
-      required String english,
-      Value<int> rowid,
-    });
-typedef $PhraseTranslationsUpdateCompanionBuilder =
-    PhraseTranslationsCompanion Function({
-      Value<int> phraseId,
-      Value<String> english,
-      Value<int> rowid,
-    });
+typedef $PhraseTranslationsCreateCompanionBuilder = PhraseTranslationsCompanion Function({
+  required int phraseId,
+  required String english,
+  Value<int> rowid,
+});
+typedef $PhraseTranslationsUpdateCompanionBuilder = PhraseTranslationsCompanion Function({
+  Value<int> phraseId,
+  Value<String> english,
+  Value<int> rowid,
+});
 
-class $PhraseTranslationsFilterComposer
-    extends Composer<_$ContentDb, PhraseTranslations> {
+class $PhraseTranslationsFilterComposer extends Composer<_$ContentDb, PhraseTranslations> {
   $PhraseTranslationsFilterComposer({
     required super.$db,
     required super.$table,
@@ -5608,19 +4714,14 @@ class $PhraseTranslationsFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get phraseId => $composableBuilder(
-    column: $table.phraseId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get phraseId =>
+      $composableBuilder(column: $table.phraseId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get english => $composableBuilder(
-    column: $table.english,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get english =>
+      $composableBuilder(column: $table.english, builder: (column) => ColumnFilters(column));
 }
 
-class $PhraseTranslationsOrderingComposer
-    extends Composer<_$ContentDb, PhraseTranslations> {
+class $PhraseTranslationsOrderingComposer extends Composer<_$ContentDb, PhraseTranslations> {
   $PhraseTranslationsOrderingComposer({
     required super.$db,
     required super.$table,
@@ -5628,19 +4729,14 @@ class $PhraseTranslationsOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get phraseId => $composableBuilder(
-    column: $table.phraseId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get phraseId =>
+      $composableBuilder(column: $table.phraseId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get english => $composableBuilder(
-    column: $table.english,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get english =>
+      $composableBuilder(column: $table.english, builder: (column) => ColumnOrderings(column));
 }
 
-class $PhraseTranslationsAnnotationComposer
-    extends Composer<_$ContentDb, PhraseTranslations> {
+class $PhraseTranslationsAnnotationComposer extends Composer<_$ContentDb, PhraseTranslations> {
   $PhraseTranslationsAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -5648,11 +4744,9 @@ class $PhraseTranslationsAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get phraseId =>
-      $composableBuilder(column: $table.phraseId, builder: (column) => column);
+  GeneratedColumn<int> get phraseId => $composableBuilder(column: $table.phraseId, builder: (column) => column);
 
-  GeneratedColumn<String> get english =>
-      $composableBuilder(column: $table.english, builder: (column) => column);
+  GeneratedColumn<String> get english => $composableBuilder(column: $table.english, builder: (column) => column);
 }
 
 class $PhraseTranslationsTableManager
@@ -5666,10 +4760,7 @@ class $PhraseTranslationsTableManager
           $PhraseTranslationsAnnotationComposer,
           $PhraseTranslationsCreateCompanionBuilder,
           $PhraseTranslationsUpdateCompanionBuilder,
-          (
-            PhraseTranslation,
-            BaseReferences<_$ContentDb, PhraseTranslations, PhraseTranslation>,
-          ),
+          (PhraseTranslation, BaseReferences<_$ContentDb, PhraseTranslations, PhraseTranslation>),
           PhraseTranslation,
           PrefetchHooks Function()
         > {
@@ -5678,41 +4769,24 @@ class $PhraseTranslationsTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $PhraseTranslationsFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $PhraseTranslationsOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $PhraseTranslationsAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<int> phraseId = const Value.absent(),
-                Value<String> english = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => PhraseTranslationsCompanion(
-                phraseId: phraseId,
-                english: english,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required int phraseId,
-                required String english,
-                Value<int> rowid = const Value.absent(),
-              }) => PhraseTranslationsCompanion.insert(
-                phraseId: phraseId,
-                english: english,
-                rowid: rowid,
-              ),
+          createFilteringComposer: () => $PhraseTranslationsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $PhraseTranslationsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $PhraseTranslationsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> phraseId = const Value.absent(),
+            Value<String> english = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => PhraseTranslationsCompanion(phraseId: phraseId, english: english, rowid: rowid),
+          createCompanionCallback: ({
+            required int phraseId,
+            required String english,
+            Value<int> rowid = const Value.absent(),
+          }) => PhraseTranslationsCompanion.insert(phraseId: phraseId, english: english, rowid: rowid),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
                   e.readTable<PhraseTranslations, PhraseTranslation>(table),
-                  BaseReferences<
-                    _$ContentDb,
-                    PhraseTranslations,
-                    PhraseTranslation
-                  >(db, table, e),
+                  BaseReferences<_$ContentDb, PhraseTranslations, PhraseTranslation>(db, table, e),
                 ),
               )
               .toList(),
@@ -5731,10 +4805,7 @@ typedef $PhraseTranslationsProcessedTableManager =
       $PhraseTranslationsAnnotationComposer,
       $PhraseTranslationsCreateCompanionBuilder,
       $PhraseTranslationsUpdateCompanionBuilder,
-      (
-        PhraseTranslation,
-        BaseReferences<_$ContentDb, PhraseTranslations, PhraseTranslation>,
-      ),
+      (PhraseTranslation, BaseReferences<_$ContentDb, PhraseTranslations, PhraseTranslation>),
       PhraseTranslation,
       PrefetchHooks Function()
     >;
@@ -5767,45 +4838,27 @@ class $VerbsFilterComposer extends Composer<_$ContentDb, Verbs> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get infinitive => $composableBuilder(
-    column: $table.infinitive,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get infinitive =>
+      $composableBuilder(column: $table.infinitive, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get wordId => $composableBuilder(
-    column: $table.wordId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get wordId =>
+      $composableBuilder(column: $table.wordId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get english => $composableBuilder(
-    column: $table.english,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get english =>
+      $composableBuilder(column: $table.english, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get rank => $composableBuilder(
-    column: $table.rank,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get rank => $composableBuilder(column: $table.rank, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get gerund => $composableBuilder(
-    column: $table.gerund,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get gerund =>
+      $composableBuilder(column: $table.gerund, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get participle => $composableBuilder(
-    column: $table.participle,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get participle =>
+      $composableBuilder(column: $table.participle, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get source => $composableBuilder(
-    column: $table.source,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => ColumnFilters(column));
 }
 
 class $VerbsOrderingComposer extends Composer<_$ContentDb, Verbs> {
@@ -5816,45 +4869,28 @@ class $VerbsOrderingComposer extends Composer<_$ContentDb, Verbs> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get infinitive => $composableBuilder(
-    column: $table.infinitive,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get infinitive =>
+      $composableBuilder(column: $table.infinitive, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get wordId => $composableBuilder(
-    column: $table.wordId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get wordId =>
+      $composableBuilder(column: $table.wordId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get english => $composableBuilder(
-    column: $table.english,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get english =>
+      $composableBuilder(column: $table.english, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get rank => $composableBuilder(
-    column: $table.rank,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get rank =>
+      $composableBuilder(column: $table.rank, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get gerund => $composableBuilder(
-    column: $table.gerund,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get gerund =>
+      $composableBuilder(column: $table.gerund, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get participle => $composableBuilder(
-    column: $table.participle,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get participle =>
+      $composableBuilder(column: $table.participle, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get source => $composableBuilder(
-    column: $table.source,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => ColumnOrderings(column));
 }
 
 class $VerbsAnnotationComposer extends Composer<_$ContentDb, Verbs> {
@@ -5865,33 +4901,21 @@ class $VerbsAnnotationComposer extends Composer<_$ContentDb, Verbs> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get infinitive => $composableBuilder(
-    column: $table.infinitive,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get infinitive => $composableBuilder(column: $table.infinitive, builder: (column) => column);
 
-  GeneratedColumn<int> get wordId =>
-      $composableBuilder(column: $table.wordId, builder: (column) => column);
+  GeneratedColumn<int> get wordId => $composableBuilder(column: $table.wordId, builder: (column) => column);
 
-  GeneratedColumn<String> get english =>
-      $composableBuilder(column: $table.english, builder: (column) => column);
+  GeneratedColumn<String> get english => $composableBuilder(column: $table.english, builder: (column) => column);
 
-  GeneratedColumn<int> get rank =>
-      $composableBuilder(column: $table.rank, builder: (column) => column);
+  GeneratedColumn<int> get rank => $composableBuilder(column: $table.rank, builder: (column) => column);
 
-  GeneratedColumn<String> get gerund =>
-      $composableBuilder(column: $table.gerund, builder: (column) => column);
+  GeneratedColumn<String> get gerund => $composableBuilder(column: $table.gerund, builder: (column) => column);
 
-  GeneratedColumn<String> get participle => $composableBuilder(
-    column: $table.participle,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get participle => $composableBuilder(column: $table.participle, builder: (column) => column);
 
-  GeneratedColumn<String> get source =>
-      $composableBuilder(column: $table.source, builder: (column) => column);
+  GeneratedColumn<String> get source => $composableBuilder(column: $table.source, builder: (column) => column);
 }
 
 class $VerbsTableManager
@@ -5914,12 +4938,9 @@ class $VerbsTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $VerbsFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $VerbsOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $VerbsAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $VerbsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $VerbsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $VerbsAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
@@ -5961,12 +4982,7 @@ class $VerbsTableManager
                 source: source,
               ),
           withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<Verbs, Verb>(table),
-                  BaseReferences<_$ContentDb, Verbs, Verb>(db, table, e),
-                ),
-              )
+              .map((e) => (e.readTable<Verbs, Verb>(table), BaseReferences<_$ContentDb, Verbs, Verb>(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -6010,34 +5026,21 @@ class $ConjugationsFilterComposer extends Composer<_$ContentDb, Conjugations> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get verbId => $composableBuilder(
-    column: $table.verbId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get verbId =>
+      $composableBuilder(column: $table.verbId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get tense => $composableBuilder(
-    column: $table.tense,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get tense =>
+      $composableBuilder(column: $table.tense, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get person => $composableBuilder(
-    column: $table.person,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get person =>
+      $composableBuilder(column: $table.person, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get alt => $composableBuilder(
-    column: $table.alt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get alt => $composableBuilder(column: $table.alt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get form => $composableBuilder(
-    column: $table.form,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get form => $composableBuilder(column: $table.form, builder: (column) => ColumnFilters(column));
 }
 
-class $ConjugationsOrderingComposer
-    extends Composer<_$ContentDb, Conjugations> {
+class $ConjugationsOrderingComposer extends Composer<_$ContentDb, Conjugations> {
   $ConjugationsOrderingComposer({
     required super.$db,
     required super.$table,
@@ -6045,34 +5048,22 @@ class $ConjugationsOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get verbId => $composableBuilder(
-    column: $table.verbId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get verbId =>
+      $composableBuilder(column: $table.verbId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get tense => $composableBuilder(
-    column: $table.tense,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get tense =>
+      $composableBuilder(column: $table.tense, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get person => $composableBuilder(
-    column: $table.person,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get person =>
+      $composableBuilder(column: $table.person, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get alt => $composableBuilder(
-    column: $table.alt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get alt => $composableBuilder(column: $table.alt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get form => $composableBuilder(
-    column: $table.form,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get form =>
+      $composableBuilder(column: $table.form, builder: (column) => ColumnOrderings(column));
 }
 
-class $ConjugationsAnnotationComposer
-    extends Composer<_$ContentDb, Conjugations> {
+class $ConjugationsAnnotationComposer extends Composer<_$ContentDb, Conjugations> {
   $ConjugationsAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -6080,20 +5071,15 @@ class $ConjugationsAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get verbId =>
-      $composableBuilder(column: $table.verbId, builder: (column) => column);
+  GeneratedColumn<int> get verbId => $composableBuilder(column: $table.verbId, builder: (column) => column);
 
-  GeneratedColumn<String> get tense =>
-      $composableBuilder(column: $table.tense, builder: (column) => column);
+  GeneratedColumn<String> get tense => $composableBuilder(column: $table.tense, builder: (column) => column);
 
-  GeneratedColumn<int> get person =>
-      $composableBuilder(column: $table.person, builder: (column) => column);
+  GeneratedColumn<int> get person => $composableBuilder(column: $table.person, builder: (column) => column);
 
-  GeneratedColumn<int> get alt =>
-      $composableBuilder(column: $table.alt, builder: (column) => column);
+  GeneratedColumn<int> get alt => $composableBuilder(column: $table.alt, builder: (column) => column);
 
-  GeneratedColumn<String> get form =>
-      $composableBuilder(column: $table.form, builder: (column) => column);
+  GeneratedColumn<String> get form => $composableBuilder(column: $table.form, builder: (column) => column);
 }
 
 class $ConjugationsTableManager
@@ -6116,49 +5102,28 @@ class $ConjugationsTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $ConjugationsFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $ConjugationsOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $ConjugationsAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<int> verbId = const Value.absent(),
-                Value<String> tense = const Value.absent(),
-                Value<int> person = const Value.absent(),
-                Value<int> alt = const Value.absent(),
-                Value<String> form = const Value.absent(),
-              }) => ConjugationsCompanion(
-                verbId: verbId,
-                tense: tense,
-                person: person,
-                alt: alt,
-                form: form,
-              ),
-          createCompanionCallback:
-              ({
-                required int verbId,
-                required String tense,
-                required int person,
-                required int alt,
-                required String form,
-              }) => ConjugationsCompanion.insert(
-                verbId: verbId,
-                tense: tense,
-                person: person,
-                alt: alt,
-                form: form,
-              ),
+          createFilteringComposer: () => $ConjugationsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $ConjugationsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $ConjugationsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> verbId = const Value.absent(),
+            Value<String> tense = const Value.absent(),
+            Value<int> person = const Value.absent(),
+            Value<int> alt = const Value.absent(),
+            Value<String> form = const Value.absent(),
+          }) => ConjugationsCompanion(verbId: verbId, tense: tense, person: person, alt: alt, form: form),
+          createCompanionCallback: ({
+            required int verbId,
+            required String tense,
+            required int person,
+            required int alt,
+            required String form,
+          }) => ConjugationsCompanion.insert(verbId: verbId, tense: tense, person: person, alt: alt, form: form),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
                   e.readTable<Conjugations, Conjugation>(table),
-                  BaseReferences<_$ContentDb, Conjugations, Conjugation>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  BaseReferences<_$ContentDb, Conjugations, Conjugation>(db, table, e),
                 ),
               )
               .toList(),
@@ -6206,34 +5171,21 @@ class $TheoryTopicsFilterComposer extends Composer<_$ContentDb, TheoryTopics> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get level => $composableBuilder(
-    column: $table.level,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get level =>
+      $composableBuilder(column: $table.level, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get ord => $composableBuilder(
-    column: $table.ord,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get ord => $composableBuilder(column: $table.ord, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get title => $composableBuilder(
-    column: $table.title,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get summary => $composableBuilder(
-    column: $table.summary,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get summary =>
+      $composableBuilder(column: $table.summary, builder: (column) => ColumnFilters(column));
 }
 
-class $TheoryTopicsOrderingComposer
-    extends Composer<_$ContentDb, TheoryTopics> {
+class $TheoryTopicsOrderingComposer extends Composer<_$ContentDb, TheoryTopics> {
   $TheoryTopicsOrderingComposer({
     required super.$db,
     required super.$table,
@@ -6241,34 +5193,21 @@ class $TheoryTopicsOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get level => $composableBuilder(
-    column: $table.level,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get level =>
+      $composableBuilder(column: $table.level, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get ord => $composableBuilder(
-    column: $table.ord,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get ord => $composableBuilder(column: $table.ord, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get title => $composableBuilder(
-    column: $table.title,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get summary => $composableBuilder(
-    column: $table.summary,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get summary =>
+      $composableBuilder(column: $table.summary, builder: (column) => ColumnOrderings(column));
 }
 
-class $TheoryTopicsAnnotationComposer
-    extends Composer<_$ContentDb, TheoryTopics> {
+class $TheoryTopicsAnnotationComposer extends Composer<_$ContentDb, TheoryTopics> {
   $TheoryTopicsAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -6276,20 +5215,15 @@ class $TheoryTopicsAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get level =>
-      $composableBuilder(column: $table.level, builder: (column) => column);
+  GeneratedColumn<String> get level => $composableBuilder(column: $table.level, builder: (column) => column);
 
-  GeneratedColumn<int> get ord =>
-      $composableBuilder(column: $table.ord, builder: (column) => column);
+  GeneratedColumn<int> get ord => $composableBuilder(column: $table.ord, builder: (column) => column);
 
-  GeneratedColumn<String> get title =>
-      $composableBuilder(column: $table.title, builder: (column) => column);
+  GeneratedColumn<String> get title => $composableBuilder(column: $table.title, builder: (column) => column);
 
-  GeneratedColumn<String> get summary =>
-      $composableBuilder(column: $table.summary, builder: (column) => column);
+  GeneratedColumn<String> get summary => $composableBuilder(column: $table.summary, builder: (column) => column);
 }
 
 class $TheoryTopicsTableManager
@@ -6312,28 +5246,17 @@ class $TheoryTopicsTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $TheoryTopicsFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $TheoryTopicsOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $TheoryTopicsAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<String> id = const Value.absent(),
-                Value<String> level = const Value.absent(),
-                Value<int> ord = const Value.absent(),
-                Value<String> title = const Value.absent(),
-                Value<String> summary = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => TheoryTopicsCompanion(
-                id: id,
-                level: level,
-                ord: ord,
-                title: title,
-                summary: summary,
-                rowid: rowid,
-              ),
+          createFilteringComposer: () => $TheoryTopicsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $TheoryTopicsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $TheoryTopicsAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> level = const Value.absent(),
+            Value<int> ord = const Value.absent(),
+            Value<String> title = const Value.absent(),
+            Value<String> summary = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => TheoryTopicsCompanion(id: id, level: level, ord: ord, title: title, summary: summary, rowid: rowid),
           createCompanionCallback:
               ({
                 required String id,
@@ -6354,11 +5277,7 @@ class $TheoryTopicsTableManager
               .map(
                 (e) => (
                   e.readTable<TheoryTopics, TheoryTopic>(table),
-                  BaseReferences<_$ContentDb, TheoryTopics, TheoryTopic>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  BaseReferences<_$ContentDb, TheoryTopics, TheoryTopic>(db, table, e),
                 ),
               )
               .toList(),
@@ -6408,40 +5327,23 @@ class $TheoryCardsFilterComposer extends Composer<_$ContentDb, TheoryCards> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get topicId => $composableBuilder(
-    column: $table.topicId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get topicId =>
+      $composableBuilder(column: $table.topicId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get ord => $composableBuilder(
-    column: $table.ord,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get ord => $composableBuilder(column: $table.ord, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get title => $composableBuilder(
-    column: $table.title,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get body => $composableBuilder(
-    column: $table.body,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get body => $composableBuilder(column: $table.body, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get tableJson => $composableBuilder(
-    column: $table.tableJson,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get tableJson =>
+      $composableBuilder(column: $table.tableJson, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get examplesJson => $composableBuilder(
-    column: $table.examplesJson,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get examplesJson =>
+      $composableBuilder(column: $table.examplesJson, builder: (column) => ColumnFilters(column));
 }
 
 class $TheoryCardsOrderingComposer extends Composer<_$ContentDb, TheoryCards> {
@@ -6452,44 +5354,27 @@ class $TheoryCardsOrderingComposer extends Composer<_$ContentDb, TheoryCards> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get topicId => $composableBuilder(
-    column: $table.topicId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get topicId =>
+      $composableBuilder(column: $table.topicId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get ord => $composableBuilder(
-    column: $table.ord,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get ord => $composableBuilder(column: $table.ord, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get title => $composableBuilder(
-    column: $table.title,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get body => $composableBuilder(
-    column: $table.body,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get tableJson => $composableBuilder(
-    column: $table.tableJson,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get tableJson =>
+      $composableBuilder(column: $table.tableJson, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get examplesJson => $composableBuilder(
-    column: $table.examplesJson,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get examplesJson =>
+      $composableBuilder(column: $table.examplesJson, builder: (column) => ColumnOrderings(column));
 }
 
-class $TheoryCardsAnnotationComposer
-    extends Composer<_$ContentDb, TheoryCards> {
+class $TheoryCardsAnnotationComposer extends Composer<_$ContentDb, TheoryCards> {
   $TheoryCardsAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -6497,28 +5382,20 @@ class $TheoryCardsAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get topicId =>
-      $composableBuilder(column: $table.topicId, builder: (column) => column);
+  GeneratedColumn<String> get topicId => $composableBuilder(column: $table.topicId, builder: (column) => column);
 
-  GeneratedColumn<int> get ord =>
-      $composableBuilder(column: $table.ord, builder: (column) => column);
+  GeneratedColumn<int> get ord => $composableBuilder(column: $table.ord, builder: (column) => column);
 
-  GeneratedColumn<String> get title =>
-      $composableBuilder(column: $table.title, builder: (column) => column);
+  GeneratedColumn<String> get title => $composableBuilder(column: $table.title, builder: (column) => column);
 
-  GeneratedColumn<String> get body =>
-      $composableBuilder(column: $table.body, builder: (column) => column);
+  GeneratedColumn<String> get body => $composableBuilder(column: $table.body, builder: (column) => column);
 
-  GeneratedColumn<String> get tableJson =>
-      $composableBuilder(column: $table.tableJson, builder: (column) => column);
+  GeneratedColumn<String> get tableJson => $composableBuilder(column: $table.tableJson, builder: (column) => column);
 
-  GeneratedColumn<String> get examplesJson => $composableBuilder(
-    column: $table.examplesJson,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get examplesJson =>
+      $composableBuilder(column: $table.examplesJson, builder: (column) => column);
 }
 
 class $TheoryCardsTableManager
@@ -6541,12 +5418,9 @@ class $TheoryCardsTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $TheoryCardsFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $TheoryCardsOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $TheoryCardsAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $TheoryCardsFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $TheoryCardsOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $TheoryCardsAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
@@ -6587,11 +5461,7 @@ class $TheoryCardsTableManager
               .map(
                 (e) => (
                   e.readTable<TheoryCards, TheoryCard>(table),
-                  BaseReferences<_$ContentDb, TheoryCards, TheoryCard>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  BaseReferences<_$ContentDb, TheoryCards, TheoryCard>(db, table, e),
                 ),
               )
               .toList(),
@@ -6645,54 +5515,31 @@ class $StarterBooksFilterComposer extends Composer<_$ContentDb, StarterBooks> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get ord => $composableBuilder(
-    column: $table.ord,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get ord => $composableBuilder(column: $table.ord, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get title => $composableBuilder(
-    column: $table.title,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get author => $composableBuilder(
-    column: $table.author,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get author =>
+      $composableBuilder(column: $table.author, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get year => $composableBuilder(
-    column: $table.year,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get year => $composableBuilder(column: $table.year, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get level => $composableBuilder(
-    column: $table.level,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get level =>
+      $composableBuilder(column: $table.level, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get description => $composableBuilder(
-    column: $table.description,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get description =>
+      $composableBuilder(column: $table.description, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get source => $composableBuilder(
-    column: $table.source,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get body => $composableBuilder(
-    column: $table.body,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get body => $composableBuilder(column: $table.body, builder: (column) => ColumnFilters(column));
 }
 
-class $StarterBooksOrderingComposer
-    extends Composer<_$ContentDb, StarterBooks> {
+class $StarterBooksOrderingComposer extends Composer<_$ContentDb, StarterBooks> {
   $StarterBooksOrderingComposer({
     required super.$db,
     required super.$table,
@@ -6700,54 +5547,33 @@ class $StarterBooksOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get ord => $composableBuilder(
-    column: $table.ord,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get ord => $composableBuilder(column: $table.ord, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get title => $composableBuilder(
-    column: $table.title,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get author => $composableBuilder(
-    column: $table.author,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get author =>
+      $composableBuilder(column: $table.author, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get year => $composableBuilder(
-    column: $table.year,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get year =>
+      $composableBuilder(column: $table.year, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get level => $composableBuilder(
-    column: $table.level,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get level =>
+      $composableBuilder(column: $table.level, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get description => $composableBuilder(
-    column: $table.description,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get description =>
+      $composableBuilder(column: $table.description, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get source => $composableBuilder(
-    column: $table.source,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get body => $composableBuilder(
-    column: $table.body,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => ColumnOrderings(column));
 }
 
-class $StarterBooksAnnotationComposer
-    extends Composer<_$ContentDb, StarterBooks> {
+class $StarterBooksAnnotationComposer extends Composer<_$ContentDb, StarterBooks> {
   $StarterBooksAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -6755,34 +5581,24 @@ class $StarterBooksAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<int> get ord =>
-      $composableBuilder(column: $table.ord, builder: (column) => column);
+  GeneratedColumn<int> get ord => $composableBuilder(column: $table.ord, builder: (column) => column);
 
-  GeneratedColumn<String> get title =>
-      $composableBuilder(column: $table.title, builder: (column) => column);
+  GeneratedColumn<String> get title => $composableBuilder(column: $table.title, builder: (column) => column);
 
-  GeneratedColumn<String> get author =>
-      $composableBuilder(column: $table.author, builder: (column) => column);
+  GeneratedColumn<String> get author => $composableBuilder(column: $table.author, builder: (column) => column);
 
-  GeneratedColumn<String> get year =>
-      $composableBuilder(column: $table.year, builder: (column) => column);
+  GeneratedColumn<String> get year => $composableBuilder(column: $table.year, builder: (column) => column);
 
-  GeneratedColumn<String> get level =>
-      $composableBuilder(column: $table.level, builder: (column) => column);
+  GeneratedColumn<String> get level => $composableBuilder(column: $table.level, builder: (column) => column);
 
-  GeneratedColumn<String> get description => $composableBuilder(
-    column: $table.description,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get description =>
+      $composableBuilder(column: $table.description, builder: (column) => column);
 
-  GeneratedColumn<String> get source =>
-      $composableBuilder(column: $table.source, builder: (column) => column);
+  GeneratedColumn<String> get source => $composableBuilder(column: $table.source, builder: (column) => column);
 
-  GeneratedColumn<String> get body =>
-      $composableBuilder(column: $table.body, builder: (column) => column);
+  GeneratedColumn<String> get body => $composableBuilder(column: $table.body, builder: (column) => column);
 }
 
 class $StarterBooksTableManager
@@ -6805,12 +5621,9 @@ class $StarterBooksTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $StarterBooksFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $StarterBooksOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $StarterBooksAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $StarterBooksFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $StarterBooksOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $StarterBooksAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
@@ -6859,11 +5672,7 @@ class $StarterBooksTableManager
               .map(
                 (e) => (
                   e.readTable<StarterBooks, StarterBook>(table),
-                  BaseReferences<_$ContentDb, StarterBooks, StarterBook>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  BaseReferences<_$ContentDb, StarterBooks, StarterBook>(db, table, e),
                 ),
               )
               .toList(),
@@ -6905,15 +5714,10 @@ class $MetaFilterComposer extends Composer<_$ContentDb, Meta> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get name => $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get value => $composableBuilder(
-    column: $table.value,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => ColumnFilters(column));
 }
 
 class $MetaOrderingComposer extends Composer<_$ContentDb, Meta> {
@@ -6924,15 +5728,11 @@ class $MetaOrderingComposer extends Composer<_$ContentDb, Meta> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get value => $composableBuilder(
-    column: $table.value,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => ColumnOrderings(column));
 }
 
 class $MetaAnnotationComposer extends Composer<_$ContentDb, Meta> {
@@ -6943,11 +5743,9 @@ class $MetaAnnotationComposer extends Composer<_$ContentDb, Meta> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => column);
+  GeneratedColumn<String> get name => $composableBuilder(column: $table.name, builder: (column) => column);
 
-  GeneratedColumn<String> get value =>
-      $composableBuilder(column: $table.value, builder: (column) => column);
+  GeneratedColumn<String> get value => $composableBuilder(column: $table.value, builder: (column) => column);
 }
 
 class $MetaTableManager
@@ -6970,12 +5768,9 @@ class $MetaTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $MetaFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $MetaOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $MetaAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $MetaFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $MetaOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $MetaAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
             Value<String> name = const Value.absent(),
             Value<String> value = const Value.absent(),
@@ -6988,10 +5783,7 @@ class $MetaTableManager
           }) => MetaCompanion.insert(name: name, value: value, rowid: rowid),
           withReferenceMapper: (p0) => p0
               .map(
-                (e) => (
-                  e.readTable<Meta, MetaData>(table),
-                  BaseReferences<_$ContentDb, Meta, MetaData>(db, table, e),
-                ),
+                (e) => (e.readTable<Meta, MetaData>(table), BaseReferences<_$ContentDb, Meta, MetaData>(db, table, e)),
               )
               .toList(),
           prefetchHooksCallback: null,
@@ -7018,22 +5810,17 @@ class $ContentDbManager {
   final _$ContentDb _db;
   $ContentDbManager(this._db);
   $WordsTableManager get words => $WordsTableManager(_db, _db.words);
-  $WordFormsTableManager get wordForms =>
-      $WordFormsTableManager(_db, _db.wordForms);
+  $WordFormsTableManager get wordForms => $WordFormsTableManager(_db, _db.wordForms);
   $SensesTableManager get senses => $SensesTableManager(_db, _db.senses);
   $AnswersTableManager get answers => $AnswersTableManager(_db, _db.answers);
   $PhrasesTableManager get phrases => $PhrasesTableManager(_db, _db.phrases);
   $PhraseTranslationsTableManager get phraseTranslations =>
       $PhraseTranslationsTableManager(_db, _db.phraseTranslations);
   $VerbsTableManager get verbs => $VerbsTableManager(_db, _db.verbs);
-  $ConjugationsTableManager get conjugations =>
-      $ConjugationsTableManager(_db, _db.conjugations);
-  $TheoryTopicsTableManager get theoryTopics =>
-      $TheoryTopicsTableManager(_db, _db.theoryTopics);
-  $TheoryCardsTableManager get theoryCards =>
-      $TheoryCardsTableManager(_db, _db.theoryCards);
-  $StarterBooksTableManager get starterBooks =>
-      $StarterBooksTableManager(_db, _db.starterBooks);
+  $ConjugationsTableManager get conjugations => $ConjugationsTableManager(_db, _db.conjugations);
+  $TheoryTopicsTableManager get theoryTopics => $TheoryTopicsTableManager(_db, _db.theoryTopics);
+  $TheoryCardsTableManager get theoryCards => $TheoryCardsTableManager(_db, _db.theoryCards);
+  $StarterBooksTableManager get starterBooks => $StarterBooksTableManager(_db, _db.starterBooks);
   $MetaTableManager get meta => $MetaTableManager(_db, _db.meta);
 }
 
@@ -7047,11 +5834,7 @@ class WordsForAnswersResult {
   final String word;
   final int wordId;
   final int region;
-  WordsForAnswersResult({
-    required this.word,
-    required this.wordId,
-    required this.region,
-  });
+  WordsForAnswersResult({required this.word, required this.wordId, required this.region});
 }
 
 class FormsLookupResult {
@@ -7059,12 +5842,7 @@ class FormsLookupResult {
   final String tense;
   final int person;
   final String infinitive;
-  FormsLookupResult({
-    required this.verbId,
-    required this.tense,
-    required this.person,
-    required this.infinitive,
-  });
+  FormsLookupResult({required this.verbId, required this.tense, required this.person, required this.infinitive});
 }
 
 class TopicCountsResult {

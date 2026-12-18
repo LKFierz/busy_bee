@@ -34,25 +34,16 @@ class $SettingsTable extends Settings with TableInfo<$SettingsTable, Setting> {
   String get actualTableName => $name;
   static const String $name = 'settings';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Setting> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Setting> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('name')) {
-      context.handle(
-        _nameMeta,
-        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
-      );
+      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
     } else if (isInserting) {
       context.missing(_nameMeta);
     }
     if (data.containsKey('value')) {
-      context.handle(
-        _valueMeta,
-        value.isAcceptableOrUnknown(data['value']!, _valueMeta),
-      );
+      context.handle(_valueMeta, value.isAcceptableOrUnknown(data['value']!, _valueMeta));
     } else if (isInserting) {
       context.missing(_valueMeta);
     }
@@ -65,14 +56,8 @@ class $SettingsTable extends Settings with TableInfo<$SettingsTable, Setting> {
   Setting map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Setting(
-      name: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}name'],
-      )!,
-      value: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}value'],
-      )!,
+      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      value: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}value'])!,
     );
   }
 
@@ -98,27 +83,17 @@ class Setting extends DataClass implements Insertable<Setting> {
     return SettingsCompanion(name: Value(name), value: Value(value));
   }
 
-  factory Setting.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Setting.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return Setting(
-      name: serializer.fromJson<String>(json['name']),
-      value: serializer.fromJson<String>(json['value']),
-    );
+    return Setting(name: serializer.fromJson<String>(json['name']), value: serializer.fromJson<String>(json['value']));
   }
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'name': serializer.toJson<String>(name),
-      'value': serializer.toJson<String>(value),
-    };
+    return <String, dynamic>{'name': serializer.toJson<String>(name), 'value': serializer.toJson<String>(value)};
   }
 
-  Setting copyWith({String? name, String? value}) =>
-      Setting(name: name ?? this.name, value: value ?? this.value);
+  Setting copyWith({String? name, String? value}) => Setting(name: name ?? this.name, value: value ?? this.value);
   Setting copyWithCompanion(SettingsCompanion data) {
     return Setting(
       name: data.name.present ? data.name.value : this.name,
@@ -139,10 +114,7 @@ class Setting extends DataClass implements Insertable<Setting> {
   int get hashCode => Object.hash(name, value);
   @override
   bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is Setting &&
-          other.name == this.name &&
-          other.value == this.value);
+      identical(this, other) || (other is Setting && other.name == this.name && other.value == this.value);
 }
 
 class SettingsCompanion extends UpdateCompanion<Setting> {
@@ -154,17 +126,10 @@ class SettingsCompanion extends UpdateCompanion<Setting> {
     this.value = const Value.absent(),
     this.rowid = const Value.absent(),
   });
-  SettingsCompanion.insert({
-    required String name,
-    required String value,
-    this.rowid = const Value.absent(),
-  }) : name = Value(name),
-       value = Value(value);
-  static Insertable<Setting> custom({
-    Expression<String>? name,
-    Expression<String>? value,
-    Expression<int>? rowid,
-  }) {
+  SettingsCompanion.insert({required String name, required String value, this.rowid = const Value.absent()})
+    : name = Value(name),
+      value = Value(value);
+  static Insertable<Setting> custom({Expression<String>? name, Expression<String>? value, Expression<int>? rowid}) {
     return RawValuesInsertable({
       if (name != null) 'name': name,
       if (value != null) 'value': value,
@@ -172,16 +137,8 @@ class SettingsCompanion extends UpdateCompanion<Setting> {
     });
   }
 
-  SettingsCompanion copyWith({
-    Value<String>? name,
-    Value<String>? value,
-    Value<int>? rowid,
-  }) {
-    return SettingsCompanion(
-      name: name ?? this.name,
-      value: value ?? this.value,
-      rowid: rowid ?? this.rowid,
-    );
+  SettingsCompanion copyWith({Value<String>? name, Value<String>? value, Value<int>? rowid}) {
+    return SettingsCompanion(name: name ?? this.name, value: value ?? this.value, rowid: rowid ?? this.rowid);
   }
 
   @override
@@ -210,8 +167,7 @@ class SettingsCompanion extends UpdateCompanion<Setting> {
   }
 }
 
-class $VocabCardsTable extends VocabCards
-    with TableInfo<$VocabCardsTable, VocabCard> {
+class $VocabCardsTable extends VocabCards with TableInfo<$VocabCardsTable, VocabCard> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -235,9 +191,7 @@ class $VocabCardsTable extends VocabCards
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _reviewsMeta = const VerificationMeta(
-    'reviews',
-  );
+  static const VerificationMeta _reviewsMeta = const VerificationMeta('reviews');
   @override
   late final GeneratedColumn<int> reviews = GeneratedColumn<int>(
     'reviews',
@@ -257,9 +211,7 @@ class $VocabCardsTable extends VocabCards
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _lastReviewedMeta = const VerificationMeta(
-    'lastReviewed',
-  );
+  static const VerificationMeta _lastReviewedMeta = const VerificationMeta('lastReviewed');
   @override
   late final GeneratedColumn<DateTime> lastReviewed = GeneratedColumn<DateTime>(
     'last_reviewed',
@@ -268,9 +220,7 @@ class $VocabCardsTable extends VocabCards
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -288,9 +238,7 @@ class $VocabCardsTable extends VocabCards
     hasAutoIncrement: true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
   );
   static const VerificationMeta _kindMeta = const VerificationMeta('kind');
   @override
@@ -310,9 +258,7 @@ class $VocabCardsTable extends VocabCards
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _phraseIdMeta = const VerificationMeta(
-    'phraseId',
-  );
+  static const VerificationMeta _phraseIdMeta = const VerificationMeta('phraseId');
   @override
   late final GeneratedColumn<int> phraseId = GeneratedColumn<int>(
     'phrase_id',
@@ -321,9 +267,7 @@ class $VocabCardsTable extends VocabCards
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _spanishMeta = const VerificationMeta(
-    'spanish',
-  );
+  static const VerificationMeta _spanishMeta = const VerificationMeta('spanish');
   @override
   late final GeneratedColumn<String> spanish = GeneratedColumn<String>(
     'spanish',
@@ -332,9 +276,7 @@ class $VocabCardsTable extends VocabCards
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _englishMeta = const VerificationMeta(
-    'english',
-  );
+  static const VerificationMeta _englishMeta = const VerificationMeta('english');
   @override
   late final GeneratedColumn<String> english = GeneratedColumn<String>(
     'english',
@@ -343,9 +285,7 @@ class $VocabCardsTable extends VocabCards
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _contextMeta = const VerificationMeta(
-    'context',
-  );
+  static const VerificationMeta _contextMeta = const VerificationMeta('context');
   @override
   late final GeneratedColumn<String> context = GeneratedColumn<String>(
     'context',
@@ -386,50 +326,26 @@ class $VocabCardsTable extends VocabCards
   String get actualTableName => $name;
   static const String $name = 'vocab_cards';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<VocabCard> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<VocabCard> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('step')) {
-      context.handle(
-        _stepMeta,
-        step.isAcceptableOrUnknown(data['step']!, _stepMeta),
-      );
+      context.handle(_stepMeta, step.isAcceptableOrUnknown(data['step']!, _stepMeta));
     }
     if (data.containsKey('due_day')) {
-      context.handle(
-        _dueDayMeta,
-        dueDay.isAcceptableOrUnknown(data['due_day']!, _dueDayMeta),
-      );
+      context.handle(_dueDayMeta, dueDay.isAcceptableOrUnknown(data['due_day']!, _dueDayMeta));
     }
     if (data.containsKey('reviews')) {
-      context.handle(
-        _reviewsMeta,
-        reviews.isAcceptableOrUnknown(data['reviews']!, _reviewsMeta),
-      );
+      context.handle(_reviewsMeta, reviews.isAcceptableOrUnknown(data['reviews']!, _reviewsMeta));
     }
     if (data.containsKey('lapses')) {
-      context.handle(
-        _lapsesMeta,
-        lapses.isAcceptableOrUnknown(data['lapses']!, _lapsesMeta),
-      );
+      context.handle(_lapsesMeta, lapses.isAcceptableOrUnknown(data['lapses']!, _lapsesMeta));
     }
     if (data.containsKey('last_reviewed')) {
-      context.handle(
-        _lastReviewedMeta,
-        lastReviewed.isAcceptableOrUnknown(
-          data['last_reviewed']!,
-          _lastReviewedMeta,
-        ),
-      );
+      context.handle(_lastReviewedMeta, lastReviewed.isAcceptableOrUnknown(data['last_reviewed']!, _lastReviewedMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
@@ -437,52 +353,31 @@ class $VocabCardsTable extends VocabCards
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('kind')) {
-      context.handle(
-        _kindMeta,
-        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
-      );
+      context.handle(_kindMeta, kind.isAcceptableOrUnknown(data['kind']!, _kindMeta));
     } else if (isInserting) {
       context.missing(_kindMeta);
     }
     if (data.containsKey('word_id')) {
-      context.handle(
-        _wordIdMeta,
-        wordId.isAcceptableOrUnknown(data['word_id']!, _wordIdMeta),
-      );
+      context.handle(_wordIdMeta, wordId.isAcceptableOrUnknown(data['word_id']!, _wordIdMeta));
     }
     if (data.containsKey('phrase_id')) {
-      context.handle(
-        _phraseIdMeta,
-        phraseId.isAcceptableOrUnknown(data['phrase_id']!, _phraseIdMeta),
-      );
+      context.handle(_phraseIdMeta, phraseId.isAcceptableOrUnknown(data['phrase_id']!, _phraseIdMeta));
     }
     if (data.containsKey('spanish')) {
-      context.handle(
-        _spanishMeta,
-        spanish.isAcceptableOrUnknown(data['spanish']!, _spanishMeta),
-      );
+      context.handle(_spanishMeta, spanish.isAcceptableOrUnknown(data['spanish']!, _spanishMeta));
     } else if (isInserting) {
       context.missing(_spanishMeta);
     }
     if (data.containsKey('english')) {
-      context.handle(
-        _englishMeta,
-        english.isAcceptableOrUnknown(data['english']!, _englishMeta),
-      );
+      context.handle(_englishMeta, english.isAcceptableOrUnknown(data['english']!, _englishMeta));
     } else if (isInserting) {
       context.missing(_englishMeta);
     }
     if (data.containsKey('context')) {
-      context.handle(
-        _contextMeta,
-        this.context.isAcceptableOrUnknown(data['context']!, _contextMeta),
-      );
+      context.handle(_contextMeta, this.context.isAcceptableOrUnknown(data['context']!, _contextMeta));
     }
     if (data.containsKey('source')) {
-      context.handle(
-        _sourceMeta,
-        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
-      );
+      context.handle(_sourceMeta, source.isAcceptableOrUnknown(data['source']!, _sourceMeta));
     }
     return context;
   }
@@ -493,62 +388,20 @@ class $VocabCardsTable extends VocabCards
   VocabCard map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return VocabCard(
-      step: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}step'],
-      )!,
-      dueDay: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}due_day'],
-      ),
-      reviews: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}reviews'],
-      )!,
-      lapses: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}lapses'],
-      )!,
-      lastReviewed: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}last_reviewed'],
-      ),
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
-      )!,
-      kind: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}kind'],
-      )!,
-      wordId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}word_id'],
-      ),
-      phraseId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}phrase_id'],
-      ),
-      spanish: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}spanish'],
-      )!,
-      english: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}english'],
-      )!,
-      context: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}context'],
-      ),
-      source: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}source'],
-      ),
+      step: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}step'])!,
+      dueDay: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}due_day']),
+      reviews: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}reviews'])!,
+      lapses: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}lapses'])!,
+      lastReviewed: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}last_reviewed']),
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      kind: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
+      wordId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}word_id']),
+      phraseId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}phrase_id']),
+      spanish: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}spanish'])!,
+      english: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}english'])!,
+      context: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}context']),
+      source: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}source']),
     );
   }
 
@@ -630,38 +483,23 @@ class VocabCard extends DataClass implements Insertable<VocabCard> {
   VocabCardsCompanion toCompanion(bool nullToAbsent) {
     return VocabCardsCompanion(
       step: Value(step),
-      dueDay: dueDay == null && nullToAbsent
-          ? const Value.absent()
-          : Value(dueDay),
+      dueDay: dueDay == null && nullToAbsent ? const Value.absent() : Value(dueDay),
       reviews: Value(reviews),
       lapses: Value(lapses),
-      lastReviewed: lastReviewed == null && nullToAbsent
-          ? const Value.absent()
-          : Value(lastReviewed),
+      lastReviewed: lastReviewed == null && nullToAbsent ? const Value.absent() : Value(lastReviewed),
       createdAt: Value(createdAt),
       id: Value(id),
       kind: Value(kind),
-      wordId: wordId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(wordId),
-      phraseId: phraseId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(phraseId),
+      wordId: wordId == null && nullToAbsent ? const Value.absent() : Value(wordId),
+      phraseId: phraseId == null && nullToAbsent ? const Value.absent() : Value(phraseId),
       spanish: Value(spanish),
       english: Value(english),
-      context: context == null && nullToAbsent
-          ? const Value.absent()
-          : Value(context),
-      source: source == null && nullToAbsent
-          ? const Value.absent()
-          : Value(source),
+      context: context == null && nullToAbsent ? const Value.absent() : Value(context),
+      source: source == null && nullToAbsent ? const Value.absent() : Value(source),
     );
   }
 
-  factory VocabCard.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory VocabCard.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return VocabCard(
       step: serializer.fromJson<int>(json['step']),
@@ -738,9 +576,7 @@ class VocabCard extends DataClass implements Insertable<VocabCard> {
       dueDay: data.dueDay.present ? data.dueDay.value : this.dueDay,
       reviews: data.reviews.present ? data.reviews.value : this.reviews,
       lapses: data.lapses.present ? data.lapses.value : this.lapses,
-      lastReviewed: data.lastReviewed.present
-          ? data.lastReviewed.value
-          : this.lastReviewed,
+      lastReviewed: data.lastReviewed.present ? data.lastReviewed.value : this.lastReviewed,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       id: data.id.present ? data.id.value : this.id,
       kind: data.kind.present ? data.kind.value : this.kind,
@@ -999,8 +835,7 @@ class VocabCardsCompanion extends UpdateCompanion<VocabCard> {
   }
 }
 
-class $ConjCardsTable extends ConjCards
-    with TableInfo<$ConjCardsTable, ConjCard> {
+class $ConjCardsTable extends ConjCards with TableInfo<$ConjCardsTable, ConjCard> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -1024,9 +859,7 @@ class $ConjCardsTable extends ConjCards
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _reviewsMeta = const VerificationMeta(
-    'reviews',
-  );
+  static const VerificationMeta _reviewsMeta = const VerificationMeta('reviews');
   @override
   late final GeneratedColumn<int> reviews = GeneratedColumn<int>(
     'reviews',
@@ -1046,9 +879,7 @@ class $ConjCardsTable extends ConjCards
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _lastReviewedMeta = const VerificationMeta(
-    'lastReviewed',
-  );
+  static const VerificationMeta _lastReviewedMeta = const VerificationMeta('lastReviewed');
   @override
   late final GeneratedColumn<DateTime> lastReviewed = GeneratedColumn<DateTime>(
     'last_reviewed',
@@ -1057,9 +888,7 @@ class $ConjCardsTable extends ConjCards
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -1077,9 +906,7 @@ class $ConjCardsTable extends ConjCards
     hasAutoIncrement: true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
   );
   static const VerificationMeta _verbIdMeta = const VerificationMeta('verbId');
   @override
@@ -1090,9 +917,7 @@ class $ConjCardsTable extends ConjCards
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _infinitiveMeta = const VerificationMeta(
-    'infinitive',
-  );
+  static const VerificationMeta _infinitiveMeta = const VerificationMeta('infinitive');
   @override
   late final GeneratedColumn<String> infinitive = GeneratedColumn<String>(
     'infinitive',
@@ -1139,50 +964,26 @@ class $ConjCardsTable extends ConjCards
   String get actualTableName => $name;
   static const String $name = 'conj_cards';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<ConjCard> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<ConjCard> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('step')) {
-      context.handle(
-        _stepMeta,
-        step.isAcceptableOrUnknown(data['step']!, _stepMeta),
-      );
+      context.handle(_stepMeta, step.isAcceptableOrUnknown(data['step']!, _stepMeta));
     }
     if (data.containsKey('due_day')) {
-      context.handle(
-        _dueDayMeta,
-        dueDay.isAcceptableOrUnknown(data['due_day']!, _dueDayMeta),
-      );
+      context.handle(_dueDayMeta, dueDay.isAcceptableOrUnknown(data['due_day']!, _dueDayMeta));
     }
     if (data.containsKey('reviews')) {
-      context.handle(
-        _reviewsMeta,
-        reviews.isAcceptableOrUnknown(data['reviews']!, _reviewsMeta),
-      );
+      context.handle(_reviewsMeta, reviews.isAcceptableOrUnknown(data['reviews']!, _reviewsMeta));
     }
     if (data.containsKey('lapses')) {
-      context.handle(
-        _lapsesMeta,
-        lapses.isAcceptableOrUnknown(data['lapses']!, _lapsesMeta),
-      );
+      context.handle(_lapsesMeta, lapses.isAcceptableOrUnknown(data['lapses']!, _lapsesMeta));
     }
     if (data.containsKey('last_reviewed')) {
-      context.handle(
-        _lastReviewedMeta,
-        lastReviewed.isAcceptableOrUnknown(
-          data['last_reviewed']!,
-          _lastReviewedMeta,
-        ),
-      );
+      context.handle(_lastReviewedMeta, lastReviewed.isAcceptableOrUnknown(data['last_reviewed']!, _lastReviewedMeta));
     }
     if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
@@ -1190,34 +991,22 @@ class $ConjCardsTable extends ConjCards
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('verb_id')) {
-      context.handle(
-        _verbIdMeta,
-        verbId.isAcceptableOrUnknown(data['verb_id']!, _verbIdMeta),
-      );
+      context.handle(_verbIdMeta, verbId.isAcceptableOrUnknown(data['verb_id']!, _verbIdMeta));
     } else if (isInserting) {
       context.missing(_verbIdMeta);
     }
     if (data.containsKey('infinitive')) {
-      context.handle(
-        _infinitiveMeta,
-        infinitive.isAcceptableOrUnknown(data['infinitive']!, _infinitiveMeta),
-      );
+      context.handle(_infinitiveMeta, infinitive.isAcceptableOrUnknown(data['infinitive']!, _infinitiveMeta));
     } else if (isInserting) {
       context.missing(_infinitiveMeta);
     }
     if (data.containsKey('tense')) {
-      context.handle(
-        _tenseMeta,
-        tense.isAcceptableOrUnknown(data['tense']!, _tenseMeta),
-      );
+      context.handle(_tenseMeta, tense.isAcceptableOrUnknown(data['tense']!, _tenseMeta));
     } else if (isInserting) {
       context.missing(_tenseMeta);
     }
     if (data.containsKey('source')) {
-      context.handle(
-        _sourceMeta,
-        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
-      );
+      context.handle(_sourceMeta, source.isAcceptableOrUnknown(data['source']!, _sourceMeta));
     }
     return context;
   }
@@ -1228,50 +1017,17 @@ class $ConjCardsTable extends ConjCards
   ConjCard map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return ConjCard(
-      step: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}step'],
-      )!,
-      dueDay: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}due_day'],
-      ),
-      reviews: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}reviews'],
-      )!,
-      lapses: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}lapses'],
-      )!,
-      lastReviewed: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}last_reviewed'],
-      ),
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
-      )!,
-      verbId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}verb_id'],
-      )!,
-      infinitive: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}infinitive'],
-      )!,
-      tense: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}tense'],
-      )!,
-      source: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}source'],
-      ),
+      step: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}step'])!,
+      dueDay: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}due_day']),
+      reviews: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}reviews'])!,
+      lapses: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}lapses'])!,
+      lastReviewed: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}last_reviewed']),
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      verbId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}verb_id'])!,
+      infinitive: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}infinitive'])!,
+      tense: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}tense'])!,
+      source: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}source']),
     );
   }
 
@@ -1332,29 +1088,20 @@ class ConjCard extends DataClass implements Insertable<ConjCard> {
   ConjCardsCompanion toCompanion(bool nullToAbsent) {
     return ConjCardsCompanion(
       step: Value(step),
-      dueDay: dueDay == null && nullToAbsent
-          ? const Value.absent()
-          : Value(dueDay),
+      dueDay: dueDay == null && nullToAbsent ? const Value.absent() : Value(dueDay),
       reviews: Value(reviews),
       lapses: Value(lapses),
-      lastReviewed: lastReviewed == null && nullToAbsent
-          ? const Value.absent()
-          : Value(lastReviewed),
+      lastReviewed: lastReviewed == null && nullToAbsent ? const Value.absent() : Value(lastReviewed),
       createdAt: Value(createdAt),
       id: Value(id),
       verbId: Value(verbId),
       infinitive: Value(infinitive),
       tense: Value(tense),
-      source: source == null && nullToAbsent
-          ? const Value.absent()
-          : Value(source),
+      source: source == null && nullToAbsent ? const Value.absent() : Value(source),
     );
   }
 
-  factory ConjCard.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory ConjCard.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return ConjCard(
       step: serializer.fromJson<int>(json['step']),
@@ -1419,15 +1166,11 @@ class ConjCard extends DataClass implements Insertable<ConjCard> {
       dueDay: data.dueDay.present ? data.dueDay.value : this.dueDay,
       reviews: data.reviews.present ? data.reviews.value : this.reviews,
       lapses: data.lapses.present ? data.lapses.value : this.lapses,
-      lastReviewed: data.lastReviewed.present
-          ? data.lastReviewed.value
-          : this.lastReviewed,
+      lastReviewed: data.lastReviewed.present ? data.lastReviewed.value : this.lastReviewed,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       id: data.id.present ? data.id.value : this.id,
       verbId: data.verbId.present ? data.verbId.value : this.verbId,
-      infinitive: data.infinitive.present
-          ? data.infinitive.value
-          : this.infinitive,
+      infinitive: data.infinitive.present ? data.infinitive.value : this.infinitive,
       tense: data.tense.present ? data.tense.value : this.tense,
       source: data.source.present ? data.source.value : this.source,
     );
@@ -1452,19 +1195,8 @@ class ConjCard extends DataClass implements Insertable<ConjCard> {
   }
 
   @override
-  int get hashCode => Object.hash(
-    step,
-    dueDay,
-    reviews,
-    lapses,
-    lastReviewed,
-    createdAt,
-    id,
-    verbId,
-    infinitive,
-    tense,
-    source,
-  );
+  int get hashCode =>
+      Object.hash(step, dueDay, reviews, lapses, lastReviewed, createdAt, id, verbId, infinitive, tense, source);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1637,8 +1369,7 @@ class ConjCardsCompanion extends UpdateCompanion<ConjCard> {
   }
 }
 
-class $ReviewLogTable extends ReviewLog
-    with TableInfo<$ReviewLogTable, ReviewLogData> {
+class $ReviewLogTable extends ReviewLog with TableInfo<$ReviewLogTable, ReviewLogData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -1652,13 +1383,9 @@ class $ReviewLogTable extends ReviewLog
     hasAutoIncrement: true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
   );
-  static const VerificationMeta _cardTypeMeta = const VerificationMeta(
-    'cardType',
-  );
+  static const VerificationMeta _cardTypeMeta = const VerificationMeta('cardType');
   @override
   late final GeneratedColumn<String> cardType = GeneratedColumn<String>(
     'card_type',
@@ -1685,9 +1412,7 @@ class $ReviewLogTable extends ReviewLog
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _correctMeta = const VerificationMeta(
-    'correct',
-  );
+  static const VerificationMeta _correctMeta = const VerificationMeta('correct');
   @override
   late final GeneratedColumn<bool> correct = GeneratedColumn<bool>(
     'correct',
@@ -1695,13 +1420,9 @@ class $ReviewLogTable extends ReviewLog
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("correct" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("correct" IN (0, 1))'),
   );
-  static const VerificationMeta _reviewedAtMeta = const VerificationMeta(
-    'reviewedAt',
-  );
+  static const VerificationMeta _reviewedAtMeta = const VerificationMeta('reviewedAt');
   @override
   late final GeneratedColumn<DateTime> reviewedAt = GeneratedColumn<DateTime>(
     'reviewed_at',
@@ -1711,66 +1432,41 @@ class $ReviewLogTable extends ReviewLog
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    cardType,
-    cardId,
-    day,
-    correct,
-    reviewedAt,
-  ];
+  List<GeneratedColumn> get $columns => [id, cardType, cardId, day, correct, reviewedAt];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'review_log';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<ReviewLogData> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<ReviewLogData> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('card_type')) {
-      context.handle(
-        _cardTypeMeta,
-        cardType.isAcceptableOrUnknown(data['card_type']!, _cardTypeMeta),
-      );
+      context.handle(_cardTypeMeta, cardType.isAcceptableOrUnknown(data['card_type']!, _cardTypeMeta));
     } else if (isInserting) {
       context.missing(_cardTypeMeta);
     }
     if (data.containsKey('card_id')) {
-      context.handle(
-        _cardIdMeta,
-        cardId.isAcceptableOrUnknown(data['card_id']!, _cardIdMeta),
-      );
+      context.handle(_cardIdMeta, cardId.isAcceptableOrUnknown(data['card_id']!, _cardIdMeta));
     } else if (isInserting) {
       context.missing(_cardIdMeta);
     }
     if (data.containsKey('day')) {
-      context.handle(
-        _dayMeta,
-        day.isAcceptableOrUnknown(data['day']!, _dayMeta),
-      );
+      context.handle(_dayMeta, day.isAcceptableOrUnknown(data['day']!, _dayMeta));
     } else if (isInserting) {
       context.missing(_dayMeta);
     }
     if (data.containsKey('correct')) {
-      context.handle(
-        _correctMeta,
-        correct.isAcceptableOrUnknown(data['correct']!, _correctMeta),
-      );
+      context.handle(_correctMeta, correct.isAcceptableOrUnknown(data['correct']!, _correctMeta));
     } else if (isInserting) {
       context.missing(_correctMeta);
     }
     if (data.containsKey('reviewed_at')) {
-      context.handle(
-        _reviewedAtMeta,
-        reviewedAt.isAcceptableOrUnknown(data['reviewed_at']!, _reviewedAtMeta),
-      );
+      context.handle(_reviewedAtMeta, reviewedAt.isAcceptableOrUnknown(data['reviewed_at']!, _reviewedAtMeta));
     } else if (isInserting) {
       context.missing(_reviewedAtMeta);
     }
@@ -1783,30 +1479,12 @@ class $ReviewLogTable extends ReviewLog
   ReviewLogData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return ReviewLogData(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
-      )!,
-      cardType: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}card_type'],
-      )!,
-      cardId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}card_id'],
-      )!,
-      day: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}day'],
-      )!,
-      correct: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}correct'],
-      )!,
-      reviewedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}reviewed_at'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      cardType: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}card_type'])!,
+      cardId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}card_id'])!,
+      day: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}day'])!,
+      correct: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}correct'])!,
+      reviewedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}reviewed_at'])!,
     );
   }
 
@@ -1856,10 +1534,7 @@ class ReviewLogData extends DataClass implements Insertable<ReviewLogData> {
     );
   }
 
-  factory ReviewLogData.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory ReviewLogData.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return ReviewLogData(
       id: serializer.fromJson<int>(json['id']),
@@ -1883,21 +1558,15 @@ class ReviewLogData extends DataClass implements Insertable<ReviewLogData> {
     };
   }
 
-  ReviewLogData copyWith({
-    int? id,
-    String? cardType,
-    int? cardId,
-    int? day,
-    bool? correct,
-    DateTime? reviewedAt,
-  }) => ReviewLogData(
-    id: id ?? this.id,
-    cardType: cardType ?? this.cardType,
-    cardId: cardId ?? this.cardId,
-    day: day ?? this.day,
-    correct: correct ?? this.correct,
-    reviewedAt: reviewedAt ?? this.reviewedAt,
-  );
+  ReviewLogData copyWith({int? id, String? cardType, int? cardId, int? day, bool? correct, DateTime? reviewedAt}) =>
+      ReviewLogData(
+        id: id ?? this.id,
+        cardType: cardType ?? this.cardType,
+        cardId: cardId ?? this.cardId,
+        day: day ?? this.day,
+        correct: correct ?? this.correct,
+        reviewedAt: reviewedAt ?? this.reviewedAt,
+      );
   ReviewLogData copyWithCompanion(ReviewLogCompanion data) {
     return ReviewLogData(
       id: data.id.present ? data.id.value : this.id,
@@ -1905,9 +1574,7 @@ class ReviewLogData extends DataClass implements Insertable<ReviewLogData> {
       cardId: data.cardId.present ? data.cardId.value : this.cardId,
       day: data.day.present ? data.day.value : this.day,
       correct: data.correct.present ? data.correct.value : this.correct,
-      reviewedAt: data.reviewedAt.present
-          ? data.reviewedAt.value
-          : this.reviewedAt,
+      reviewedAt: data.reviewedAt.present ? data.reviewedAt.value : this.reviewedAt,
     );
   }
 
@@ -1925,8 +1592,7 @@ class ReviewLogData extends DataClass implements Insertable<ReviewLogData> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, cardType, cardId, day, correct, reviewedAt);
+  int get hashCode => Object.hash(id, cardType, cardId, day, correct, reviewedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2054,9 +1720,7 @@ class $BooksTable extends Books with TableInfo<$BooksTable, Book> {
     hasAutoIncrement: true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
   );
   static const VerificationMeta _titleMeta = const VerificationMeta('title');
   @override
@@ -2085,9 +1749,7 @@ class $BooksTable extends Books with TableInfo<$BooksTable, Book> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _fileNameMeta = const VerificationMeta(
-    'fileName',
-  );
+  static const VerificationMeta _fileNameMeta = const VerificationMeta('fileName');
   @override
   late final GeneratedColumn<String> fileName = GeneratedColumn<String>(
     'file_name',
@@ -2096,9 +1758,7 @@ class $BooksTable extends Books with TableInfo<$BooksTable, Book> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _positionMeta = const VerificationMeta(
-    'position',
-  );
+  static const VerificationMeta _positionMeta = const VerificationMeta('position');
   @override
   late final GeneratedColumn<int> position = GeneratedColumn<int>(
     'position',
@@ -2108,9 +1768,7 @@ class $BooksTable extends Books with TableInfo<$BooksTable, Book> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _progressMeta = const VerificationMeta(
-    'progress',
-  );
+  static const VerificationMeta _progressMeta = const VerificationMeta('progress');
   @override
   late final GeneratedColumn<double> progress = GeneratedColumn<double>(
     'progress',
@@ -2120,9 +1778,7 @@ class $BooksTable extends Books with TableInfo<$BooksTable, Book> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _starterIdMeta = const VerificationMeta(
-    'starterId',
-  );
+  static const VerificationMeta _starterIdMeta = const VerificationMeta('starterId');
   @override
   late final GeneratedColumn<int> starterId = GeneratedColumn<int>(
     'starter_id',
@@ -2131,9 +1787,7 @@ class $BooksTable extends Books with TableInfo<$BooksTable, Book> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _addedAtMeta = const VerificationMeta(
-    'addedAt',
-  );
+  static const VerificationMeta _addedAtMeta = const VerificationMeta('addedAt');
   @override
   late final GeneratedColumn<DateTime> addedAt = GeneratedColumn<DateTime>(
     'added_at',
@@ -2142,9 +1796,7 @@ class $BooksTable extends Books with TableInfo<$BooksTable, Book> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _lastOpenedAtMeta = const VerificationMeta(
-    'lastOpenedAt',
-  );
+  static const VerificationMeta _lastOpenedAtMeta = const VerificationMeta('lastOpenedAt');
   @override
   late final GeneratedColumn<DateTime> lastOpenedAt = GeneratedColumn<DateTime>(
     'last_opened_at',
@@ -2172,79 +1824,46 @@ class $BooksTable extends Books with TableInfo<$BooksTable, Book> {
   String get actualTableName => $name;
   static const String $name = 'books';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<Book> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<Book> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('title')) {
-      context.handle(
-        _titleMeta,
-        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
-      );
+      context.handle(_titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
     } else if (isInserting) {
       context.missing(_titleMeta);
     }
     if (data.containsKey('author')) {
-      context.handle(
-        _authorMeta,
-        author.isAcceptableOrUnknown(data['author']!, _authorMeta),
-      );
+      context.handle(_authorMeta, author.isAcceptableOrUnknown(data['author']!, _authorMeta));
     }
     if (data.containsKey('format')) {
-      context.handle(
-        _formatMeta,
-        format.isAcceptableOrUnknown(data['format']!, _formatMeta),
-      );
+      context.handle(_formatMeta, format.isAcceptableOrUnknown(data['format']!, _formatMeta));
     } else if (isInserting) {
       context.missing(_formatMeta);
     }
     if (data.containsKey('file_name')) {
-      context.handle(
-        _fileNameMeta,
-        fileName.isAcceptableOrUnknown(data['file_name']!, _fileNameMeta),
-      );
+      context.handle(_fileNameMeta, fileName.isAcceptableOrUnknown(data['file_name']!, _fileNameMeta));
     } else if (isInserting) {
       context.missing(_fileNameMeta);
     }
     if (data.containsKey('position')) {
-      context.handle(
-        _positionMeta,
-        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
-      );
+      context.handle(_positionMeta, position.isAcceptableOrUnknown(data['position']!, _positionMeta));
     }
     if (data.containsKey('progress')) {
-      context.handle(
-        _progressMeta,
-        progress.isAcceptableOrUnknown(data['progress']!, _progressMeta),
-      );
+      context.handle(_progressMeta, progress.isAcceptableOrUnknown(data['progress']!, _progressMeta));
     }
     if (data.containsKey('starter_id')) {
-      context.handle(
-        _starterIdMeta,
-        starterId.isAcceptableOrUnknown(data['starter_id']!, _starterIdMeta),
-      );
+      context.handle(_starterIdMeta, starterId.isAcceptableOrUnknown(data['starter_id']!, _starterIdMeta));
     }
     if (data.containsKey('added_at')) {
-      context.handle(
-        _addedAtMeta,
-        addedAt.isAcceptableOrUnknown(data['added_at']!, _addedAtMeta),
-      );
+      context.handle(_addedAtMeta, addedAt.isAcceptableOrUnknown(data['added_at']!, _addedAtMeta));
     } else if (isInserting) {
       context.missing(_addedAtMeta);
     }
     if (data.containsKey('last_opened_at')) {
-      context.handle(
-        _lastOpenedAtMeta,
-        lastOpenedAt.isAcceptableOrUnknown(
-          data['last_opened_at']!,
-          _lastOpenedAtMeta,
-        ),
-      );
+      context.handle(_lastOpenedAtMeta, lastOpenedAt.isAcceptableOrUnknown(data['last_opened_at']!, _lastOpenedAtMeta));
     }
     return context;
   }
@@ -2255,46 +1874,16 @@ class $BooksTable extends Books with TableInfo<$BooksTable, Book> {
   Book map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Book(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
-      )!,
-      title: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}title'],
-      )!,
-      author: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}author'],
-      ),
-      format: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}format'],
-      )!,
-      fileName: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}file_name'],
-      )!,
-      position: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}position'],
-      )!,
-      progress: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}progress'],
-      )!,
-      starterId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}starter_id'],
-      ),
-      addedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}added_at'],
-      )!,
-      lastOpenedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}last_opened_at'],
-      ),
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      title: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}title'])!,
+      author: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}author']),
+      format: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}format'])!,
+      fileName: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}file_name'])!,
+      position: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}position'])!,
+      progress: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}progress'])!,
+      starterId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}starter_id']),
+      addedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}added_at'])!,
+      lastOpenedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}last_opened_at']),
     );
   }
 
@@ -2360,27 +1949,18 @@ class Book extends DataClass implements Insertable<Book> {
     return BooksCompanion(
       id: Value(id),
       title: Value(title),
-      author: author == null && nullToAbsent
-          ? const Value.absent()
-          : Value(author),
+      author: author == null && nullToAbsent ? const Value.absent() : Value(author),
       format: Value(format),
       fileName: Value(fileName),
       position: Value(position),
       progress: Value(progress),
-      starterId: starterId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(starterId),
+      starterId: starterId == null && nullToAbsent ? const Value.absent() : Value(starterId),
       addedAt: Value(addedAt),
-      lastOpenedAt: lastOpenedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(lastOpenedAt),
+      lastOpenedAt: lastOpenedAt == null && nullToAbsent ? const Value.absent() : Value(lastOpenedAt),
     );
   }
 
-  factory Book.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory Book.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Book(
       id: serializer.fromJson<int>(json['id']),
@@ -2446,9 +2026,7 @@ class Book extends DataClass implements Insertable<Book> {
       progress: data.progress.present ? data.progress.value : this.progress,
       starterId: data.starterId.present ? data.starterId.value : this.starterId,
       addedAt: data.addedAt.present ? data.addedAt.value : this.addedAt,
-      lastOpenedAt: data.lastOpenedAt.present
-          ? data.lastOpenedAt.value
-          : this.lastOpenedAt,
+      lastOpenedAt: data.lastOpenedAt.present ? data.lastOpenedAt.value : this.lastOpenedAt,
     );
   }
 
@@ -2470,18 +2048,8 @@ class Book extends DataClass implements Insertable<Book> {
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    title,
-    author,
-    format,
-    fileName,
-    position,
-    progress,
-    starterId,
-    addedAt,
-    lastOpenedAt,
-  );
+  int get hashCode =>
+      Object.hash(id, title, author, format, fileName, position, progress, starterId, addedAt, lastOpenedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2656,9 +2224,7 @@ class $NoteTabsTable extends NoteTabs with TableInfo<$NoteTabsTable, NoteTab> {
     hasAutoIncrement: true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
   );
   static const VerificationMeta _titleMeta = const VerificationMeta('title');
   @override
@@ -2688,9 +2254,7 @@ class $NoteTabsTable extends NoteTabs with TableInfo<$NoteTabsTable, NoteTab> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
     'updated_at',
@@ -2707,42 +2271,27 @@ class $NoteTabsTable extends NoteTabs with TableInfo<$NoteTabsTable, NoteTab> {
   String get actualTableName => $name;
   static const String $name = 'note_tabs';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<NoteTab> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<NoteTab> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('title')) {
-      context.handle(
-        _titleMeta,
-        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
-      );
+      context.handle(_titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
     } else if (isInserting) {
       context.missing(_titleMeta);
     }
     if (data.containsKey('body')) {
-      context.handle(
-        _bodyMeta,
-        body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
-      );
+      context.handle(_bodyMeta, body.isAcceptableOrUnknown(data['body']!, _bodyMeta));
     }
     if (data.containsKey('ord')) {
-      context.handle(
-        _ordMeta,
-        ord.isAcceptableOrUnknown(data['ord']!, _ordMeta),
-      );
+      context.handle(_ordMeta, ord.isAcceptableOrUnknown(data['ord']!, _ordMeta));
     } else if (isInserting) {
       context.missing(_ordMeta);
     }
     if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
@@ -2755,26 +2304,11 @@ class $NoteTabsTable extends NoteTabs with TableInfo<$NoteTabsTable, NoteTab> {
   NoteTab map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return NoteTab(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
-      )!,
-      title: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}title'],
-      )!,
-      body: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}body'],
-      )!,
-      ord: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}ord'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      title: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}title'])!,
+      body: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}body'])!,
+      ord: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}ord'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}updated_at'])!,
     );
   }
 
@@ -2818,10 +2352,7 @@ class NoteTab extends DataClass implements Insertable<NoteTab> {
     );
   }
 
-  factory NoteTab.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory NoteTab.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return NoteTab(
       id: serializer.fromJson<int>(json['id']),
@@ -2843,13 +2374,7 @@ class NoteTab extends DataClass implements Insertable<NoteTab> {
     };
   }
 
-  NoteTab copyWith({
-    int? id,
-    String? title,
-    String? body,
-    int? ord,
-    DateTime? updatedAt,
-  }) => NoteTab(
+  NoteTab copyWith({int? id, String? title, String? body, int? ord, DateTime? updatedAt}) => NoteTab(
     id: id ?? this.id,
     title: title ?? this.title,
     body: body ?? this.body,
@@ -2993,8 +2518,7 @@ abstract class _$UserDb extends GeneratedDatabase {
     'CREATE UNIQUE INDEX conj_cards_verb_tense ON conj_cards (verb_id, tense)',
   );
   @override
-  Iterable<TableInfo<Table, Object?>> get allTables =>
-      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  Iterable<TableInfo<Table, Object?>> get allTables => allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     settings,
@@ -3026,19 +2550,13 @@ class $$SettingsTableFilterComposer extends Composer<_$UserDb, $SettingsTable> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get name => $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get value => $composableBuilder(
-    column: $table.value,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => ColumnFilters(column));
 }
 
-class $$SettingsTableOrderingComposer
-    extends Composer<_$UserDb, $SettingsTable> {
+class $$SettingsTableOrderingComposer extends Composer<_$UserDb, $SettingsTable> {
   $$SettingsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -3046,19 +2564,14 @@ class $$SettingsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get value => $composableBuilder(
-    column: $table.value,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => ColumnOrderings(column));
 }
 
-class $$SettingsTableAnnotationComposer
-    extends Composer<_$UserDb, $SettingsTable> {
+class $$SettingsTableAnnotationComposer extends Composer<_$UserDb, $SettingsTable> {
   $$SettingsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -3066,11 +2579,9 @@ class $$SettingsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => column);
+  GeneratedColumn<String> get name => $composableBuilder(column: $table.name, builder: (column) => column);
 
-  GeneratedColumn<String> get value =>
-      $composableBuilder(column: $table.value, builder: (column) => column);
+  GeneratedColumn<String> get value => $composableBuilder(column: $table.value, builder: (column) => column);
 }
 
 class $$SettingsTableTableManager
@@ -3093,36 +2604,24 @@ class $$SettingsTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$SettingsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$SettingsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$SettingsTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$SettingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$SettingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$SettingsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback: ({
             Value<String> name = const Value.absent(),
             Value<String> value = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) => SettingsCompanion(name: name, value: value, rowid: rowid),
-          createCompanionCallback:
-              ({
-                required String name,
-                required String value,
-                Value<int> rowid = const Value.absent(),
-              }) => SettingsCompanion.insert(
-                name: name,
-                value: value,
-                rowid: rowid,
-              ),
+          createCompanionCallback: ({
+            required String name,
+            required String value,
+            Value<int> rowid = const Value.absent(),
+          }) => SettingsCompanion.insert(name: name, value: value, rowid: rowid),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
                   e.readTable<$SettingsTable, Setting>(table),
-                  BaseReferences<_$UserDb, $SettingsTable, Setting>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  BaseReferences<_$UserDb, $SettingsTable, Setting>(db, table, e),
                 ),
               )
               .toList(),
@@ -3178,8 +2677,7 @@ typedef $$VocabCardsTableUpdateCompanionBuilder = VocabCardsCompanion Function({
   Value<String?> source,
 });
 
-class $$VocabCardsTableFilterComposer
-    extends Composer<_$UserDb, $VocabCardsTable> {
+class $$VocabCardsTableFilterComposer extends Composer<_$UserDb, $VocabCardsTable> {
   $$VocabCardsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -3187,79 +2685,47 @@ class $$VocabCardsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get step => $composableBuilder(
-    column: $table.step,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get step => $composableBuilder(column: $table.step, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get dueDay => $composableBuilder(
-    column: $table.dueDay,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get dueDay =>
+      $composableBuilder(column: $table.dueDay, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get reviews => $composableBuilder(
-    column: $table.reviews,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get reviews =>
+      $composableBuilder(column: $table.reviews, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get lapses => $composableBuilder(
-    column: $table.lapses,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get lapses =>
+      $composableBuilder(column: $table.lapses, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get lastReviewed => $composableBuilder(
-    column: $table.lastReviewed,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get lastReviewed =>
+      $composableBuilder(column: $table.lastReviewed, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get kind => $composableBuilder(
-    column: $table.kind,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get kind => $composableBuilder(column: $table.kind, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get wordId => $composableBuilder(
-    column: $table.wordId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get wordId =>
+      $composableBuilder(column: $table.wordId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get phraseId => $composableBuilder(
-    column: $table.phraseId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get phraseId =>
+      $composableBuilder(column: $table.phraseId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get spanish => $composableBuilder(
-    column: $table.spanish,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get spanish =>
+      $composableBuilder(column: $table.spanish, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get english => $composableBuilder(
-    column: $table.english,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get english =>
+      $composableBuilder(column: $table.english, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get context => $composableBuilder(
-    column: $table.context,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get context =>
+      $composableBuilder(column: $table.context, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get source => $composableBuilder(
-    column: $table.source,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => ColumnFilters(column));
 }
 
-class $$VocabCardsTableOrderingComposer
-    extends Composer<_$UserDb, $VocabCardsTable> {
+class $$VocabCardsTableOrderingComposer extends Composer<_$UserDb, $VocabCardsTable> {
   $$VocabCardsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -3267,79 +2733,49 @@ class $$VocabCardsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get step => $composableBuilder(
-    column: $table.step,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get step =>
+      $composableBuilder(column: $table.step, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get dueDay => $composableBuilder(
-    column: $table.dueDay,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get dueDay =>
+      $composableBuilder(column: $table.dueDay, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get reviews => $composableBuilder(
-    column: $table.reviews,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get reviews =>
+      $composableBuilder(column: $table.reviews, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get lapses => $composableBuilder(
-    column: $table.lapses,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get lapses =>
+      $composableBuilder(column: $table.lapses, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get lastReviewed => $composableBuilder(
-    column: $table.lastReviewed,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get lastReviewed =>
+      $composableBuilder(column: $table.lastReviewed, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get kind => $composableBuilder(
-    column: $table.kind,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get wordId => $composableBuilder(
-    column: $table.wordId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get wordId =>
+      $composableBuilder(column: $table.wordId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get phraseId => $composableBuilder(
-    column: $table.phraseId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get phraseId =>
+      $composableBuilder(column: $table.phraseId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get spanish => $composableBuilder(
-    column: $table.spanish,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get spanish =>
+      $composableBuilder(column: $table.spanish, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get english => $composableBuilder(
-    column: $table.english,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get english =>
+      $composableBuilder(column: $table.english, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get context => $composableBuilder(
-    column: $table.context,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get context =>
+      $composableBuilder(column: $table.context, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get source => $composableBuilder(
-    column: $table.source,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => ColumnOrderings(column));
 }
 
-class $$VocabCardsTableAnnotationComposer
-    extends Composer<_$UserDb, $VocabCardsTable> {
+class $$VocabCardsTableAnnotationComposer extends Composer<_$UserDb, $VocabCardsTable> {
   $$VocabCardsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -3347,49 +2783,34 @@ class $$VocabCardsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get step =>
-      $composableBuilder(column: $table.step, builder: (column) => column);
+  GeneratedColumn<int> get step => $composableBuilder(column: $table.step, builder: (column) => column);
 
-  GeneratedColumn<int> get dueDay =>
-      $composableBuilder(column: $table.dueDay, builder: (column) => column);
+  GeneratedColumn<int> get dueDay => $composableBuilder(column: $table.dueDay, builder: (column) => column);
 
-  GeneratedColumn<int> get reviews =>
-      $composableBuilder(column: $table.reviews, builder: (column) => column);
+  GeneratedColumn<int> get reviews => $composableBuilder(column: $table.reviews, builder: (column) => column);
 
-  GeneratedColumn<int> get lapses =>
-      $composableBuilder(column: $table.lapses, builder: (column) => column);
+  GeneratedColumn<int> get lapses => $composableBuilder(column: $table.lapses, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get lastReviewed => $composableBuilder(
-    column: $table.lastReviewed,
-    builder: (column) => column,
-  );
+  GeneratedColumn<DateTime> get lastReviewed =>
+      $composableBuilder(column: $table.lastReviewed, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get kind =>
-      $composableBuilder(column: $table.kind, builder: (column) => column);
+  GeneratedColumn<String> get kind => $composableBuilder(column: $table.kind, builder: (column) => column);
 
-  GeneratedColumn<int> get wordId =>
-      $composableBuilder(column: $table.wordId, builder: (column) => column);
+  GeneratedColumn<int> get wordId => $composableBuilder(column: $table.wordId, builder: (column) => column);
 
-  GeneratedColumn<int> get phraseId =>
-      $composableBuilder(column: $table.phraseId, builder: (column) => column);
+  GeneratedColumn<int> get phraseId => $composableBuilder(column: $table.phraseId, builder: (column) => column);
 
-  GeneratedColumn<String> get spanish =>
-      $composableBuilder(column: $table.spanish, builder: (column) => column);
+  GeneratedColumn<String> get spanish => $composableBuilder(column: $table.spanish, builder: (column) => column);
 
-  GeneratedColumn<String> get english =>
-      $composableBuilder(column: $table.english, builder: (column) => column);
+  GeneratedColumn<String> get english => $composableBuilder(column: $table.english, builder: (column) => column);
 
-  GeneratedColumn<String> get context =>
-      $composableBuilder(column: $table.context, builder: (column) => column);
+  GeneratedColumn<String> get context => $composableBuilder(column: $table.context, builder: (column) => column);
 
-  GeneratedColumn<String> get source =>
-      $composableBuilder(column: $table.source, builder: (column) => column);
+  GeneratedColumn<String> get source => $composableBuilder(column: $table.source, builder: (column) => column);
 }
 
 class $$VocabCardsTableTableManager
@@ -3412,12 +2833,9 @@ class $$VocabCardsTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$VocabCardsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$VocabCardsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$VocabCardsTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$VocabCardsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$VocabCardsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$VocabCardsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> step = const Value.absent(),
@@ -3486,11 +2904,7 @@ class $$VocabCardsTableTableManager
               .map(
                 (e) => (
                   e.readTable<$VocabCardsTable, VocabCard>(table),
-                  BaseReferences<_$UserDb, $VocabCardsTable, VocabCard>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  BaseReferences<_$UserDb, $VocabCardsTable, VocabCard>(db, table, e),
                 ),
               )
               .toList(),
@@ -3540,8 +2954,7 @@ typedef $$ConjCardsTableUpdateCompanionBuilder = ConjCardsCompanion Function({
   Value<String?> source,
 });
 
-class $$ConjCardsTableFilterComposer
-    extends Composer<_$UserDb, $ConjCardsTable> {
+class $$ConjCardsTableFilterComposer extends Composer<_$UserDb, $ConjCardsTable> {
   $$ConjCardsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -3549,64 +2962,39 @@ class $$ConjCardsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get step => $composableBuilder(
-    column: $table.step,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get step => $composableBuilder(column: $table.step, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get dueDay => $composableBuilder(
-    column: $table.dueDay,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get dueDay =>
+      $composableBuilder(column: $table.dueDay, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get reviews => $composableBuilder(
-    column: $table.reviews,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get reviews =>
+      $composableBuilder(column: $table.reviews, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get lapses => $composableBuilder(
-    column: $table.lapses,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get lapses =>
+      $composableBuilder(column: $table.lapses, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get lastReviewed => $composableBuilder(
-    column: $table.lastReviewed,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get lastReviewed =>
+      $composableBuilder(column: $table.lastReviewed, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get verbId => $composableBuilder(
-    column: $table.verbId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get verbId =>
+      $composableBuilder(column: $table.verbId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get infinitive => $composableBuilder(
-    column: $table.infinitive,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get infinitive =>
+      $composableBuilder(column: $table.infinitive, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get tense => $composableBuilder(
-    column: $table.tense,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get tense =>
+      $composableBuilder(column: $table.tense, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get source => $composableBuilder(
-    column: $table.source,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => ColumnFilters(column));
 }
 
-class $$ConjCardsTableOrderingComposer
-    extends Composer<_$UserDb, $ConjCardsTable> {
+class $$ConjCardsTableOrderingComposer extends Composer<_$UserDb, $ConjCardsTable> {
   $$ConjCardsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -3614,64 +3002,40 @@ class $$ConjCardsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get step => $composableBuilder(
-    column: $table.step,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get step =>
+      $composableBuilder(column: $table.step, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get dueDay => $composableBuilder(
-    column: $table.dueDay,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get dueDay =>
+      $composableBuilder(column: $table.dueDay, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get reviews => $composableBuilder(
-    column: $table.reviews,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get reviews =>
+      $composableBuilder(column: $table.reviews, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get lapses => $composableBuilder(
-    column: $table.lapses,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get lapses =>
+      $composableBuilder(column: $table.lapses, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get lastReviewed => $composableBuilder(
-    column: $table.lastReviewed,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get lastReviewed =>
+      $composableBuilder(column: $table.lastReviewed, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get verbId => $composableBuilder(
-    column: $table.verbId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get verbId =>
+      $composableBuilder(column: $table.verbId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get infinitive => $composableBuilder(
-    column: $table.infinitive,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get infinitive =>
+      $composableBuilder(column: $table.infinitive, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get tense => $composableBuilder(
-    column: $table.tense,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get tense =>
+      $composableBuilder(column: $table.tense, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get source => $composableBuilder(
-    column: $table.source,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => ColumnOrderings(column));
 }
 
-class $$ConjCardsTableAnnotationComposer
-    extends Composer<_$UserDb, $ConjCardsTable> {
+class $$ConjCardsTableAnnotationComposer extends Composer<_$UserDb, $ConjCardsTable> {
   $$ConjCardsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -3679,42 +3043,28 @@ class $$ConjCardsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get step =>
-      $composableBuilder(column: $table.step, builder: (column) => column);
+  GeneratedColumn<int> get step => $composableBuilder(column: $table.step, builder: (column) => column);
 
-  GeneratedColumn<int> get dueDay =>
-      $composableBuilder(column: $table.dueDay, builder: (column) => column);
+  GeneratedColumn<int> get dueDay => $composableBuilder(column: $table.dueDay, builder: (column) => column);
 
-  GeneratedColumn<int> get reviews =>
-      $composableBuilder(column: $table.reviews, builder: (column) => column);
+  GeneratedColumn<int> get reviews => $composableBuilder(column: $table.reviews, builder: (column) => column);
 
-  GeneratedColumn<int> get lapses =>
-      $composableBuilder(column: $table.lapses, builder: (column) => column);
+  GeneratedColumn<int> get lapses => $composableBuilder(column: $table.lapses, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get lastReviewed => $composableBuilder(
-    column: $table.lastReviewed,
-    builder: (column) => column,
-  );
+  GeneratedColumn<DateTime> get lastReviewed =>
+      $composableBuilder(column: $table.lastReviewed, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<int> get verbId =>
-      $composableBuilder(column: $table.verbId, builder: (column) => column);
+  GeneratedColumn<int> get verbId => $composableBuilder(column: $table.verbId, builder: (column) => column);
 
-  GeneratedColumn<String> get infinitive => $composableBuilder(
-    column: $table.infinitive,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get infinitive => $composableBuilder(column: $table.infinitive, builder: (column) => column);
 
-  GeneratedColumn<String> get tense =>
-      $composableBuilder(column: $table.tense, builder: (column) => column);
+  GeneratedColumn<String> get tense => $composableBuilder(column: $table.tense, builder: (column) => column);
 
-  GeneratedColumn<String> get source =>
-      $composableBuilder(column: $table.source, builder: (column) => column);
+  GeneratedColumn<String> get source => $composableBuilder(column: $table.source, builder: (column) => column);
 }
 
 class $$ConjCardsTableTableManager
@@ -3737,12 +3087,9 @@ class $$ConjCardsTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$ConjCardsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$ConjCardsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$ConjCardsTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$ConjCardsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$ConjCardsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$ConjCardsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> step = const Value.absent(),
@@ -3799,11 +3146,7 @@ class $$ConjCardsTableTableManager
               .map(
                 (e) => (
                   e.readTable<$ConjCardsTable, ConjCard>(table),
-                  BaseReferences<_$UserDb, $ConjCardsTable, ConjCard>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  BaseReferences<_$UserDb, $ConjCardsTable, ConjCard>(db, table, e),
                 ),
               )
               .toList(),
@@ -3843,8 +3186,7 @@ typedef $$ReviewLogTableUpdateCompanionBuilder = ReviewLogCompanion Function({
   Value<DateTime> reviewedAt,
 });
 
-class $$ReviewLogTableFilterComposer
-    extends Composer<_$UserDb, $ReviewLogTable> {
+class $$ReviewLogTableFilterComposer extends Composer<_$UserDb, $ReviewLogTable> {
   $$ReviewLogTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -3852,39 +3194,24 @@ class $$ReviewLogTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get cardType => $composableBuilder(
-    column: $table.cardType,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get cardType =>
+      $composableBuilder(column: $table.cardType, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get cardId => $composableBuilder(
-    column: $table.cardId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get cardId =>
+      $composableBuilder(column: $table.cardId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get day => $composableBuilder(
-    column: $table.day,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get day => $composableBuilder(column: $table.day, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<bool> get correct => $composableBuilder(
-    column: $table.correct,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<bool> get correct =>
+      $composableBuilder(column: $table.correct, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get reviewedAt => $composableBuilder(
-    column: $table.reviewedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get reviewedAt =>
+      $composableBuilder(column: $table.reviewedAt, builder: (column) => ColumnFilters(column));
 }
 
-class $$ReviewLogTableOrderingComposer
-    extends Composer<_$UserDb, $ReviewLogTable> {
+class $$ReviewLogTableOrderingComposer extends Composer<_$UserDb, $ReviewLogTable> {
   $$ReviewLogTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -3892,39 +3219,24 @@ class $$ReviewLogTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get cardType => $composableBuilder(
-    column: $table.cardType,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get cardType =>
+      $composableBuilder(column: $table.cardType, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get cardId => $composableBuilder(
-    column: $table.cardId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get cardId =>
+      $composableBuilder(column: $table.cardId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get day => $composableBuilder(
-    column: $table.day,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get day => $composableBuilder(column: $table.day, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<bool> get correct => $composableBuilder(
-    column: $table.correct,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<bool> get correct =>
+      $composableBuilder(column: $table.correct, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get reviewedAt => $composableBuilder(
-    column: $table.reviewedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get reviewedAt =>
+      $composableBuilder(column: $table.reviewedAt, builder: (column) => ColumnOrderings(column));
 }
 
-class $$ReviewLogTableAnnotationComposer
-    extends Composer<_$UserDb, $ReviewLogTable> {
+class $$ReviewLogTableAnnotationComposer extends Composer<_$UserDb, $ReviewLogTable> {
   $$ReviewLogTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -3932,25 +3244,18 @@ class $$ReviewLogTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get cardType =>
-      $composableBuilder(column: $table.cardType, builder: (column) => column);
+  GeneratedColumn<String> get cardType => $composableBuilder(column: $table.cardType, builder: (column) => column);
 
-  GeneratedColumn<int> get cardId =>
-      $composableBuilder(column: $table.cardId, builder: (column) => column);
+  GeneratedColumn<int> get cardId => $composableBuilder(column: $table.cardId, builder: (column) => column);
 
-  GeneratedColumn<int> get day =>
-      $composableBuilder(column: $table.day, builder: (column) => column);
+  GeneratedColumn<int> get day => $composableBuilder(column: $table.day, builder: (column) => column);
 
-  GeneratedColumn<bool> get correct =>
-      $composableBuilder(column: $table.correct, builder: (column) => column);
+  GeneratedColumn<bool> get correct => $composableBuilder(column: $table.correct, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get reviewedAt => $composableBuilder(
-    column: $table.reviewedAt,
-    builder: (column) => column,
-  );
+  GeneratedColumn<DateTime> get reviewedAt =>
+      $composableBuilder(column: $table.reviewedAt, builder: (column) => column);
 }
 
 class $$ReviewLogTableTableManager
@@ -3964,10 +3269,7 @@ class $$ReviewLogTableTableManager
           $$ReviewLogTableAnnotationComposer,
           $$ReviewLogTableCreateCompanionBuilder,
           $$ReviewLogTableUpdateCompanionBuilder,
-          (
-            ReviewLogData,
-            BaseReferences<_$UserDb, $ReviewLogTable, ReviewLogData>,
-          ),
+          (ReviewLogData, BaseReferences<_$UserDb, $ReviewLogTable, ReviewLogData>),
           ReviewLogData,
           PrefetchHooks Function()
         > {
@@ -3976,12 +3278,9 @@ class $$ReviewLogTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$ReviewLogTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$ReviewLogTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$ReviewLogTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$ReviewLogTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$ReviewLogTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$ReviewLogTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
@@ -4018,11 +3317,7 @@ class $$ReviewLogTableTableManager
               .map(
                 (e) => (
                   e.readTable<$ReviewLogTable, ReviewLogData>(table),
-                  BaseReferences<_$UserDb, $ReviewLogTable, ReviewLogData>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  BaseReferences<_$UserDb, $ReviewLogTable, ReviewLogData>(db, table, e),
                 ),
               )
               .toList(),
@@ -4078,55 +3373,34 @@ class $$BooksTableFilterComposer extends Composer<_$UserDb, $BooksTable> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get title => $composableBuilder(
-    column: $table.title,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get author => $composableBuilder(
-    column: $table.author,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get author =>
+      $composableBuilder(column: $table.author, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get format => $composableBuilder(
-    column: $table.format,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get format =>
+      $composableBuilder(column: $table.format, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get fileName => $composableBuilder(
-    column: $table.fileName,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get fileName =>
+      $composableBuilder(column: $table.fileName, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get position => $composableBuilder(
-    column: $table.position,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<double> get progress => $composableBuilder(
-    column: $table.progress,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<double> get progress =>
+      $composableBuilder(column: $table.progress, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get starterId => $composableBuilder(
-    column: $table.starterId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get starterId =>
+      $composableBuilder(column: $table.starterId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get addedAt => $composableBuilder(
-    column: $table.addedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get addedAt =>
+      $composableBuilder(column: $table.addedAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get lastOpenedAt => $composableBuilder(
-    column: $table.lastOpenedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get lastOpenedAt =>
+      $composableBuilder(column: $table.lastOpenedAt, builder: (column) => ColumnFilters(column));
 }
 
 class $$BooksTableOrderingComposer extends Composer<_$UserDb, $BooksTable> {
@@ -4137,55 +3411,34 @@ class $$BooksTableOrderingComposer extends Composer<_$UserDb, $BooksTable> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get title => $composableBuilder(
-    column: $table.title,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get author => $composableBuilder(
-    column: $table.author,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get author =>
+      $composableBuilder(column: $table.author, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get format => $composableBuilder(
-    column: $table.format,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get format =>
+      $composableBuilder(column: $table.format, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get fileName => $composableBuilder(
-    column: $table.fileName,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get fileName =>
+      $composableBuilder(column: $table.fileName, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get position => $composableBuilder(
-    column: $table.position,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<double> get progress => $composableBuilder(
-    column: $table.progress,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<double> get progress =>
+      $composableBuilder(column: $table.progress, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get starterId => $composableBuilder(
-    column: $table.starterId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get starterId =>
+      $composableBuilder(column: $table.starterId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get addedAt => $composableBuilder(
-    column: $table.addedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get addedAt =>
+      $composableBuilder(column: $table.addedAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get lastOpenedAt => $composableBuilder(
-    column: $table.lastOpenedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get lastOpenedAt =>
+      $composableBuilder(column: $table.lastOpenedAt, builder: (column) => ColumnOrderings(column));
 }
 
 class $$BooksTableAnnotationComposer extends Composer<_$UserDb, $BooksTable> {
@@ -4196,37 +3449,26 @@ class $$BooksTableAnnotationComposer extends Composer<_$UserDb, $BooksTable> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get title =>
-      $composableBuilder(column: $table.title, builder: (column) => column);
+  GeneratedColumn<String> get title => $composableBuilder(column: $table.title, builder: (column) => column);
 
-  GeneratedColumn<String> get author =>
-      $composableBuilder(column: $table.author, builder: (column) => column);
+  GeneratedColumn<String> get author => $composableBuilder(column: $table.author, builder: (column) => column);
 
-  GeneratedColumn<String> get format =>
-      $composableBuilder(column: $table.format, builder: (column) => column);
+  GeneratedColumn<String> get format => $composableBuilder(column: $table.format, builder: (column) => column);
 
-  GeneratedColumn<String> get fileName =>
-      $composableBuilder(column: $table.fileName, builder: (column) => column);
+  GeneratedColumn<String> get fileName => $composableBuilder(column: $table.fileName, builder: (column) => column);
 
-  GeneratedColumn<int> get position =>
-      $composableBuilder(column: $table.position, builder: (column) => column);
+  GeneratedColumn<int> get position => $composableBuilder(column: $table.position, builder: (column) => column);
 
-  GeneratedColumn<double> get progress =>
-      $composableBuilder(column: $table.progress, builder: (column) => column);
+  GeneratedColumn<double> get progress => $composableBuilder(column: $table.progress, builder: (column) => column);
 
-  GeneratedColumn<int> get starterId =>
-      $composableBuilder(column: $table.starterId, builder: (column) => column);
+  GeneratedColumn<int> get starterId => $composableBuilder(column: $table.starterId, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get addedAt =>
-      $composableBuilder(column: $table.addedAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get addedAt => $composableBuilder(column: $table.addedAt, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get lastOpenedAt => $composableBuilder(
-    column: $table.lastOpenedAt,
-    builder: (column) => column,
-  );
+  GeneratedColumn<DateTime> get lastOpenedAt =>
+      $composableBuilder(column: $table.lastOpenedAt, builder: (column) => column);
 }
 
 class $$BooksTableTableManager
@@ -4249,12 +3491,9 @@ class $$BooksTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$BooksTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$BooksTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$BooksTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$BooksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$BooksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$BooksTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
@@ -4305,10 +3544,8 @@ class $$BooksTableTableManager
               ),
           withReferenceMapper: (p0) => p0
               .map(
-                (e) => (
-                  e.readTable<$BooksTable, Book>(table),
-                  BaseReferences<_$UserDb, $BooksTable, Book>(db, table, e),
-                ),
+                (e) =>
+                    (e.readTable<$BooksTable, Book>(table), BaseReferences<_$UserDb, $BooksTable, Book>(db, table, e)),
               )
               .toList(),
           prefetchHooksCallback: null,
@@ -4353,34 +3590,20 @@ class $$NoteTabsTableFilterComposer extends Composer<_$UserDb, $NoteTabsTable> {
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get title => $composableBuilder(
-    column: $table.title,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get body => $composableBuilder(
-    column: $table.body,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get body => $composableBuilder(column: $table.body, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get ord => $composableBuilder(
-    column: $table.ord,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get ord => $composableBuilder(column: $table.ord, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
 }
 
-class $$NoteTabsTableOrderingComposer
-    extends Composer<_$UserDb, $NoteTabsTable> {
+class $$NoteTabsTableOrderingComposer extends Composer<_$UserDb, $NoteTabsTable> {
   $$NoteTabsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -4388,34 +3611,21 @@ class $$NoteTabsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get title => $composableBuilder(
-    column: $table.title,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get body => $composableBuilder(
-    column: $table.body,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get ord => $composableBuilder(
-    column: $table.ord,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get ord => $composableBuilder(column: $table.ord, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
 }
 
-class $$NoteTabsTableAnnotationComposer
-    extends Composer<_$UserDb, $NoteTabsTable> {
+class $$NoteTabsTableAnnotationComposer extends Composer<_$UserDb, $NoteTabsTable> {
   $$NoteTabsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -4423,20 +3633,15 @@ class $$NoteTabsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get title =>
-      $composableBuilder(column: $table.title, builder: (column) => column);
+  GeneratedColumn<String> get title => $composableBuilder(column: $table.title, builder: (column) => column);
 
-  GeneratedColumn<String> get body =>
-      $composableBuilder(column: $table.body, builder: (column) => column);
+  GeneratedColumn<String> get body => $composableBuilder(column: $table.body, builder: (column) => column);
 
-  GeneratedColumn<int> get ord =>
-      $composableBuilder(column: $table.ord, builder: (column) => column);
+  GeneratedColumn<int> get ord => $composableBuilder(column: $table.ord, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 }
 
 class $$NoteTabsTableTableManager
@@ -4459,49 +3664,28 @@ class $$NoteTabsTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$NoteTabsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$NoteTabsTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$NoteTabsTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<int> id = const Value.absent(),
-                Value<String> title = const Value.absent(),
-                Value<String> body = const Value.absent(),
-                Value<int> ord = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-              }) => NoteTabsCompanion(
-                id: id,
-                title: title,
-                body: body,
-                ord: ord,
-                updatedAt: updatedAt,
-              ),
-          createCompanionCallback:
-              ({
-                Value<int> id = const Value.absent(),
-                required String title,
-                Value<String> body = const Value.absent(),
-                required int ord,
-                required DateTime updatedAt,
-              }) => NoteTabsCompanion.insert(
-                id: id,
-                title: title,
-                body: body,
-                ord: ord,
-                updatedAt: updatedAt,
-              ),
+          createFilteringComposer: () => $$NoteTabsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$NoteTabsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$NoteTabsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<String> title = const Value.absent(),
+            Value<String> body = const Value.absent(),
+            Value<int> ord = const Value.absent(),
+            Value<DateTime> updatedAt = const Value.absent(),
+          }) => NoteTabsCompanion(id: id, title: title, body: body, ord: ord, updatedAt: updatedAt),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            required String title,
+            Value<String> body = const Value.absent(),
+            required int ord,
+            required DateTime updatedAt,
+          }) => NoteTabsCompanion.insert(id: id, title: title, body: body, ord: ord, updatedAt: updatedAt),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
                   e.readTable<$NoteTabsTable, NoteTab>(table),
-                  BaseReferences<_$UserDb, $NoteTabsTable, NoteTab>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  BaseReferences<_$UserDb, $NoteTabsTable, NoteTab>(db, table, e),
                 ),
               )
               .toList(),
@@ -4528,16 +3712,10 @@ typedef $$NoteTabsTableProcessedTableManager =
 class $UserDbManager {
   final _$UserDb _db;
   $UserDbManager(this._db);
-  $$SettingsTableTableManager get settings =>
-      $$SettingsTableTableManager(_db, _db.settings);
-  $$VocabCardsTableTableManager get vocabCards =>
-      $$VocabCardsTableTableManager(_db, _db.vocabCards);
-  $$ConjCardsTableTableManager get conjCards =>
-      $$ConjCardsTableTableManager(_db, _db.conjCards);
-  $$ReviewLogTableTableManager get reviewLog =>
-      $$ReviewLogTableTableManager(_db, _db.reviewLog);
-  $$BooksTableTableManager get books =>
-      $$BooksTableTableManager(_db, _db.books);
-  $$NoteTabsTableTableManager get noteTabs =>
-      $$NoteTabsTableTableManager(_db, _db.noteTabs);
+  $$SettingsTableTableManager get settings => $$SettingsTableTableManager(_db, _db.settings);
+  $$VocabCardsTableTableManager get vocabCards => $$VocabCardsTableTableManager(_db, _db.vocabCards);
+  $$ConjCardsTableTableManager get conjCards => $$ConjCardsTableTableManager(_db, _db.conjCards);
+  $$ReviewLogTableTableManager get reviewLog => $$ReviewLogTableTableManager(_db, _db.reviewLog);
+  $$BooksTableTableManager get books => $$BooksTableTableManager(_db, _db.books);
+  $$NoteTabsTableTableManager get noteTabs => $$NoteTabsTableTableManager(_db, _db.noteTabs);
 }

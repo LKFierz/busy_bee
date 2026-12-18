@@ -1,16 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../widgets/bee_app_bar.dart';
+import 'books_explore_tab.dart';
+import 'conj_explore_tab.dart';
+import 'vocab_explore_tab.dart';
 
+/// Explore: free practice with random words, phrases and verbs, plus the
+/// starter books.
 class ExploreScreen extends StatelessWidget {
   const ExploreScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
+    return const DefaultTabController(
       length: 3,
       child: Scaffold(
-        appBar: const BeeAppBar(
+        appBar: BeeAppBar(
           title: 'Explore',
           bottom: TabBar(
             tabs: [
@@ -20,13 +25,7 @@ class ExploreScreen extends StatelessWidget {
             ],
           ),
         ),
-        body: const TabBarView(
-          children: [
-            Center(child: Text('Vocabulary')),
-            Center(child: Text('Conjugation')),
-            Center(child: Text('Books')),
-          ],
-        ),
+        body: TabBarView(children: [VocabExploreTab(), ConjExploreTab(), BooksExploreTab()]),
       ),
     );
   }

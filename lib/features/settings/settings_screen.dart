@@ -137,7 +137,11 @@ class SettingsScreen extends ConsumerWidget {
         ),
       );
       if (ok != true || !context.mounted) return;
-      await Bootstrap.restart(context, whileClosed: (closed) => Backup.restore(archive, closed.paths));
+      await Bootstrap.restart(
+        context,
+        whileClosed: (closed) => Backup.restore(archive, closed.paths),
+        notice: 'Backup restored',
+      );
     } on FormatException catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(e.message)));
     } catch (e) {

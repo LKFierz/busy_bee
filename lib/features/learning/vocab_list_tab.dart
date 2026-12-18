@@ -75,6 +75,8 @@ class VocabListTab extends ConsumerWidget {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Removed “${card.spanish}”'),
+        // Undo is only offered briefly; the snack bar must not stay until tapped.
+        persist: false,
         action: SnackBarAction(label: 'Undo', onPressed: () => repo.restoreVocab(card)),
       ),
     );

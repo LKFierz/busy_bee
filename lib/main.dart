@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,8 +18,13 @@ void main() {
 class Bootstrap extends StatefulWidget {
   const Bootstrap({super.key});
 
-  static Future<void> restart(BuildContext context, {Future<void> Function(AppServices closed)? whileClosed}) =>
-      context.findAncestorStateOfType<_BootstrapState>()!._restart(whileClosed);
+  /// Closes the databases, runs [whileClosed] (e.g. restoring a backup) and
+  /// starts the app again; [notice] is shown once it is back.
+  static Future<void> restart(
+    BuildContext context, {
+    Future<void> Function(AppServices closed)? whileClosed,
+    String? notice,
+  }) => context.findAncestorStateOfType<_BootstrapState>()!._restart(whileClosed, notice);
 
   @override
   State<Bootstrap> createState() => _BootstrapState();
@@ -26,20 +33,31 @@ class Bootstrap extends StatefulWidget {
 class _BootstrapState extends State<Bootstrap> {
   late Future<AppServices> _services = AppServices.open();
   int _generation = 0;
+  String? _notice;
 
-  Future<void> _restart(Future<void> Function(AppServices closed)? whileClosed) async {
+  Future<void> _restart(Future<void> Function(AppServices closed)? whileClosed, String? notice) async {
     final old = await _services;
-    Future<AppServices> reopen() async {
+    final reopened = Completer<AppServices>();
+    // Take the app down first, so nothing queries the databases while they close.
+    setState(() {
+      _services = reopened.future;
+      _generation++;
+      _notice = null;
+    });
+    await WidgetsBinding.instance.endOfFrame;
+    var message = notice;
+    try {
       await old.close();
       if (whileClosed != null) await whileClosed(old);
-      return AppServices.open();
+    } catch (e) {
+      message = 'Something went wrong: $e';
     }
-
-    setState(() {
-      _services = reopen();
-      _generation++;
-    });
-    await _services;
+    try {
+      reopened.complete(await AppServices.open());
+    } catch (e, stack) {
+      reopened.completeError(e, stack);
+    }
+    if (mounted) setState(() => _notice = message);
   }
 
   @override
@@ -47,11 +65,13 @@ class _BootstrapState extends State<Bootstrap> {
     return FutureBuilder<AppServices>(
       future: _services,
       builder: (context, snap) {
-        if (snap.hasData) {
+        // While a restart is pending the snapshot still holds the old (closed)
+        // services: wait for the new ones.
+        if (snap.connectionState == ConnectionState.done && snap.hasData) {
           return ProviderScope(
             key: ValueKey(_generation),
             overrides: [servicesProvider.overrideWithValue(snap.data!)],
-            child: const BusyBeeApp(),
+            child: BusyBeeApp(notice: _notice),
           );
         }
         return MaterialApp(

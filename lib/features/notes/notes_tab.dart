@@ -115,6 +115,8 @@ class _NotesTabState extends ConsumerState<NotesTab> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Deleted “${tab.title}”'),
+        // Undo is only offered briefly; the snack bar must not stay until tapped.
+        persist: false,
         action: SnackBarAction(label: 'Undo', onPressed: () => _repo.restore(saved)),
       ),
     );

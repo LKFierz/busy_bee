@@ -10,16 +10,25 @@ import '../../data/services.dart';
 import '../../data/user/user_db.dart';
 import '../drill/drill_repository.dart';
 import '../settings/settings.dart';
+import 'edit_vocab_dialog.dart';
 import 'learning_repository.dart';
 import 'list_widgets.dart';
 import 'today_header.dart';
 
-/// My learning → Vocabulary.
-class VocabListTab extends ConsumerWidget {
+/// My learning → Vocabulary: today's practice and every card, to look up,
+/// edit or remove.
+class VocabListTab extends ConsumerStatefulWidget {
   const VocabListTab({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<VocabListTab> createState() => _VocabListTabState();
+}
+
+class _VocabListTabState extends ConsumerState<VocabListTab> {
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
     final cards = ref.watch(vocabCardsProvider);
     final today = dayNumber();
     return Scaffold(
@@ -35,33 +44,63 @@ class VocabListTab extends ConsumerWidget {
             child: cards.when(
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (e, _) => Center(child: Text('$e')),
-              data: (list) => list.isEmpty
-                  ? const EmptyMessage(
-                      'No words yet.\nAfter a wrong answer in Explore, tap “Add”. In a book, long-press a word.',
-                    )
-                  : ListView.builder(
-                      padding: const EdgeInsets.only(bottom: 88),
-                      itemCount: list.length,
-                      itemBuilder: (context, i) {
-                        final c = list[i];
-                        return Dismissible(
-                          key: ValueKey(c.id),
-                          direction: DismissDirection.endToStart,
-                          background: const DeleteBackground(),
-                          onDismissed: (_) => _delete(context, ref, c),
-                          child: ListTile(
-                            title: Text(c.spanish),
-                            subtitle: Text(
-                              c.kind == 'custom' ? c.english.replaceAll(';', ', ') : c.english,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            trailing: DueChip(label: dueLabel(c.dueDay, today)),
-                            onTap: () => _details(context, c, today),
-                          ),
-                        );
-                      },
+              data: (all) {
+                if (all.isEmpty) {
+                  return const EmptyMessage(
+                    'No words yet.\nAfter a wrong answer in Explore, tap “Add”. In a book, long-press a word.',
+                  );
+                }
+                final list = _query.trim().isEmpty
+                    ? all
+                    : [
+                        for (final c in all)
+                          if (matchesQuery(c.spanish, _query) || matchesQuery(c.english, _query)) c,
+                      ];
+                final count = all.length == 1 ? '1 card' : '${all.length} cards';
+                return Column(
+                  children: [
+                    ListToolbar(
+                      label: _query.trim().isEmpty ? count : '${list.length} of $count',
+                      hint: 'Search Spanish or English',
+                      onQuery: (q) => setState(() => _query = q),
                     ),
+                    Expanded(
+                      child: list.isEmpty
+                          ? EmptyMessage('No card matches “${_query.trim()}”.')
+                          : ListView.builder(
+                              padding: const EdgeInsets.only(bottom: 88),
+                              itemCount: list.length,
+                              itemBuilder: (context, i) {
+                                final c = list[i];
+                                return Dismissible(
+                                  key: ValueKey(c.id),
+                                  direction: DismissDirection.endToStart,
+                                  background: const DeleteBackground(),
+                                  onDismissed: (_) => _remove(c),
+                                  child: ListTile(
+                                    contentPadding: const EdgeInsets.only(left: 16, right: 4),
+                                    title: Text(c.spanish),
+                                    subtitle: Text(
+                                      tidyAnswers(c.english),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    trailing: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        DueChip(label: dueLabel(c.dueDay, today)),
+                                        CardMenuButton(onEdit: () => _edit(c), onRemove: () => _remove(c)),
+                                      ],
+                                    ),
+                                    onTap: () => _details(c),
+                                  ),
+                                );
+                              },
+                            ),
+                    ),
+                  ],
+                );
+              },
             ),
           ),
         ],
@@ -69,54 +108,58 @@ class VocabListTab extends ConsumerWidget {
     );
   }
 
-  void _delete(BuildContext context, WidgetRef ref, VocabCard card) {
+  void _edit(VocabCard card) => showDialog(
+    context: context,
+    builder: (_) => EditVocabDialog(card: card),
+  );
+
+  void _remove(VocabCard card) {
     final repo = ref.read(learningRepositoryProvider);
     repo.deleteVocab(card.id);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Removed “${card.spanish}”'),
-        // Undo is only offered briefly; the snack bar must not stay until tapped.
-        persist: false,
-        action: SnackBarAction(label: 'Undo', onPressed: () => repo.restoreVocab(card)),
-      ),
-    );
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Removed “${card.spanish}”'),
+          // Undo is only offered briefly; the snack bar must not stay until tapped.
+          persist: false,
+          action: SnackBarAction(label: 'Undo', onPressed: () => repo.restoreVocab(card)),
+        ),
+      );
   }
 
-  void _details(BuildContext context, VocabCard c, int today) {
-    showModalBottomSheet(
-      context: context,
-      showDragHandle: true,
-      builder: (context) {
-        final theme = Theme.of(context);
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SelectableText(c.spanish, style: theme.textTheme.headlineSmall),
-              const SizedBox(height: 4),
-              SelectableText(c.english.replaceAll(';', ', '), style: theme.textTheme.titleMedium),
-              if (c.context != null) ...[
-                const SizedBox(height: 12),
-                Text('“${c.context}”', style: const TextStyle(fontStyle: FontStyle.italic)),
-              ],
-              const SizedBox(height: 16),
-              Text(
-                [
-                  if (c.source != null) 'From ${c.source}',
-                  'Reviewed ${c.reviews}×',
-                  if (c.lapses > 0) 'missed ${c.lapses}×',
-                  'next: ${dueLabel(c.dueDay, today)}',
-                ].join(' · '),
-                style: theme.textTheme.bodySmall,
-              ),
-            ],
+  void _details(VocabCard c) => showCardSheet(
+    context,
+    onEdit: () => _edit(c),
+    onRemove: () => _remove(c),
+    builder: (context) {
+      final theme = Theme.of(context);
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(switch (c.kind) {
+            'word' => 'Dictionary word',
+            'phrase' => 'Phrase',
+            _ => 'My card',
+          }, style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary)),
+          const SizedBox(height: 4),
+          SelectableText(c.spanish, style: theme.textTheme.headlineSmall),
+          const SizedBox(height: 4),
+          SelectableText(tidyAnswers(c.english), style: theme.textTheme.titleMedium),
+          if (c.context != null) ...[
+            const SizedBox(height: 12),
+            Text('“${c.context}”', style: const TextStyle(fontStyle: FontStyle.italic)),
+          ],
+          const SizedBox(height: 16),
+          Text(
+            cardFacts(source: c.source, reviews: c.reviews, lapses: c.lapses, dueDay: c.dueDay),
+            style: theme.textTheme.bodySmall,
           ),
-        );
-      },
-    );
-  }
+        ],
+      );
+    },
+  );
 }
 
 /// Adds a word by hand: words from the dictionary need no English; anything
@@ -201,7 +244,8 @@ class _AddVocabDialogState extends ConsumerState<AddVocabDialog> {
     if (!mounted) return;
     Navigator.pop(context);
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(added ? 'Added to My learning' : 'Already in My learning')));
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(added ? 'Added to My learning' : 'Already in My learning')));
   }
 
   @override

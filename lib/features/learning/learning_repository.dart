@@ -73,7 +73,7 @@ class LearningRepository {
           VocabCardsCompanion.insert(
             kind: 'custom',
             spanish: spanish,
-            english: answers,
+            english: tidyAnswers(answers),
             source: Value(source),
             context: Value(context),
             createdAt: DateTime.now(),
@@ -101,9 +101,53 @@ class LearningRepository {
     return true;
   }
 
-  Future<void> updateCustom(int id, String spanish, String answers) => (db.update(
-    db.vocabCards,
-  )..where((c) => c.id.equals(id))).write(VocabCardsCompanion(spanish: Value(spanish), english: Value(answers)));
+  // ---- editing ----------------------------------------------------------------
+
+  /// Saves an edited vocabulary card; its progress is kept.
+  ///
+  /// A dictionary word or phrase whose Spanish or English changes becomes a
+  /// card of your own, so practice asks exactly what the card shows. It keeps
+  /// its word or phrase id, so adding the same word again still says it is
+  /// already there. Returns false if another card already has this Spanish.
+  Future<bool> updateVocab(VocabCard card, {required String spanish, required String english, String? context}) async {
+    english = tidyAnswers(english);
+    final custom = card.kind == 'custom' || spanish != card.spanish || english != tidyAnswers(card.english);
+    if (spanish != card.spanish) {
+      final clash =
+          await (db.select(db.vocabCards)
+                ..where((c) => c.spanish.equals(spanish) & c.id.equals(card.id).not())
+                ..limit(1))
+              .getSingleOrNull();
+      if (clash != null) return false;
+    }
+    await (db.update(db.vocabCards)..where((c) => c.id.equals(card.id))).write(
+      VocabCardsCompanion(
+        kind: Value(custom ? 'custom' : card.kind),
+        spanish: Value(spanish),
+        english: Value(english),
+        context: Value(context),
+      ),
+    );
+    return true;
+  }
+
+  /// Moves a conjugation card to another verb or tense; its progress is kept.
+  /// Returns false if that verb and tense is already a card.
+  Future<bool> updateConj(
+    ConjCard card, {
+    required int verbId,
+    required String infinitive,
+    required Tense tense,
+  }) async {
+    final clash = await (db.select(
+      db.conjCards,
+    )..where((c) => c.verbId.equals(verbId) & c.tense.equals(tense.id) & c.id.equals(card.id).not())).getSingleOrNull();
+    if (clash != null) return false;
+    await (db.update(db.conjCards)..where((c) => c.id.equals(card.id))).write(
+      ConjCardsCompanion(verbId: Value(verbId), infinitive: Value(infinitive), tense: Value(tense.id)),
+    );
+    return true;
+  }
 
   // ---- lists ------------------------------------------------------------------
 
@@ -241,6 +285,9 @@ class LearningRepository {
     });
   }
 }
+
+/// Answers separated by ';', tidied: "house ;home;" → "house; home".
+String tidyAnswers(String answers) => answers.split(';').map((a) => a.trim()).where((a) => a.isNotEmpty).join('; ');
 
 final learningRepositoryProvider = Provider<LearningRepository>((ref) => LearningRepository(ref.watch(userDbProvider)));
 

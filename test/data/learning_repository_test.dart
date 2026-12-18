@@ -56,4 +56,42 @@ void main() {
     expect(await repo.todaysConj(10, {Tense.preterite}), hasLength(1));
     expect(await repo.todaysConj(10, Tense.values.toSet()), hasLength(2));
   });
+
+  test('editing a dictionary card: the sentence keeps it, new answers make it your own', () async {
+    await repo.addWord(7, 'casa', 'house; home', context: 'Mi casa es grande.');
+    final id = (await repo.watchVocab().first).single.id;
+    await repo.recordReview(CardType.vocab, id, correct: true);
+    var card = (await repo.vocabCard(id))!;
+
+    expect(await repo.updateVocab(card, spanish: 'casa', english: 'house;home ', context: null), isTrue);
+    card = (await repo.vocabCard(id))!;
+    expect((card.kind, card.context), ('word', null));
+
+    expect(await repo.updateVocab(card, spanish: 'casa', english: 'house; dwelling;', context: 'x'), isTrue);
+    card = (await repo.vocabCard(id))!;
+    expect((card.kind, card.english, card.wordId, card.step), ('custom', 'house; dwelling', 7, 1));
+    // Still counts as having the dictionary word.
+    expect(await repo.addWord(7, 'casa', 'house'), isFalse);
+  });
+
+  test('an edited card cannot take the Spanish of another card', () async {
+    await repo.addCustom('perro', 'dog');
+    await repo.addCustom('gato ', 'cat');
+    final gato = (await repo.watchVocab().first).firstWhere((c) => c.spanish.startsWith('gato'));
+    expect(await repo.updateVocab(gato, spanish: 'perro', english: 'cat'), isFalse);
+    expect(await repo.updateVocab(gato, spanish: 'gato', english: 'cat ; tomcat'), isTrue);
+    expect((await repo.vocabCard(gato.id))!.english, 'cat; tomcat');
+  });
+
+  test('editing a conjugation card keeps progress and refuses duplicates', () async {
+    await repo.addConjugation(1, 'tener', Tense.preterite);
+    await repo.addConjugation(1, 'tener', Tense.present);
+    final cards = await repo.watchConj().first;
+    final preterite = cards.firstWhere((c) => c.tense == Tense.preterite.id);
+    await repo.recordReview(CardType.conj, preterite.id, correct: true);
+    expect(await repo.updateConj(preterite, verbId: 1, infinitive: 'tener', tense: Tense.present), isFalse);
+    expect(await repo.updateConj(preterite, verbId: 2, infinitive: 'hacer', tense: Tense.present), isTrue);
+    final moved = (await repo.conjCard(preterite.id))!;
+    expect((moved.infinitive, moved.tense, moved.step), ('hacer', Tense.present.id, 1));
+  });
 }

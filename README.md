@@ -31,9 +31,20 @@ The cards are condensed from the free Spanish Grammar cheat sheets (see
 **My learning** has four tabs.
 
 - *Vocabulary* and *Conjugation*: your cards. The box at the top shows what is
-  due today; tap **Practise** to go through it. Swipe a card left to delete it
-  (with Undo). The **+** button adds a card by hand: dictionary words need only
-  the Spanish, anything else also needs the English.
+  due today; tap **Practise** to go through it. Below it is every card, newest
+  first, with the number of cards and a search (it ignores accents).
+  - Tap a card to see its details: the answers, the sentence it came from, how
+    often you practised it and when it is due. Verb cards show every form of
+    their tense.
+  - **Edit** and **Remove** are in the details and in each card's **⋮** menu.
+    Swiping a card to the left also removes it. Removing offers Undo.
+  - Editing keeps the card's progress. For a word card you can change the
+    Spanish, the English answers (separated by `;`) and the sentence. Dictionary
+    words accept every meaning the dictionary lists; once you change their
+    Spanish or English they become your own card, and only your answers count.
+    For a verb card you can change the verb or the tense.
+  - The **+** button adds a card by hand: dictionary words need only the
+    Spanish, anything else also needs the English.
 - *Books*: your books with reading progress. See [Books](#books).
 - *Notes*: free-text tabs for your own notes. Use **+** to add a tab and **⋮** to
   rename or delete one. Notes save themselves.

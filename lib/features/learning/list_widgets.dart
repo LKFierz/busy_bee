@@ -1,5 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/normalize.dart';
+import '../../core/srs.dart';
+import 'today_header.dart';
+
 /// "new", "due", "in 3 days".
 class DueChip extends StatelessWidget {
   const DueChip({super.key, required this.label});
@@ -55,4 +59,164 @@ class EmptyMessage extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// The ⋮ button on a card row: Edit or Remove.
+class CardMenuButton extends StatelessWidget {
+  const CardMenuButton({super.key, required this.onEdit, required this.onRemove});
+
+  final VoidCallback onEdit;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) => PopupMenuButton<VoidCallback>(
+    tooltip: 'Edit or remove',
+    onSelected: (action) => action(),
+    itemBuilder: (context) => [
+      PopupMenuItem(
+        value: onEdit,
+        child: const Row(children: [Icon(Icons.edit_outlined), SizedBox(width: 12), Text('Edit')]),
+      ),
+      PopupMenuItem(
+        value: onRemove,
+        child: const Row(children: [Icon(Icons.delete_outline), SizedBox(width: 12), Text('Remove')]),
+      ),
+    ],
+  );
+}
+
+/// Opens a card's details with Edit and Remove buttons. The chosen action
+/// runs after the sheet has closed, with the caller's context.
+Future<void> showCardSheet(
+  BuildContext context, {
+  required WidgetBuilder builder,
+  required VoidCallback onEdit,
+  required VoidCallback onRemove,
+}) async {
+  final action = await showModalBottomSheet<VoidCallback>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (sheet) {
+      final scheme = Theme.of(sheet).colorScheme;
+      return SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              builder(sheet),
+              const SizedBox(height: 24),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(foregroundColor: scheme.error),
+                      onPressed: () => Navigator.pop(sheet, onRemove),
+                      icon: const Icon(Icons.delete_outline),
+                      label: const Text('Remove'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: () => Navigator.pop(sheet, onEdit),
+                      icon: const Icon(Icons.edit_outlined),
+                      label: const Text('Edit'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+  action?.call();
+}
+
+/// "From Cuentos · Reviewed 4× · missed 1× · next: in 7 days".
+String cardFacts({String? source, required int reviews, required int lapses, required int? dueDay}) => [
+  if (source != null) 'From $source',
+  reviews == 0 ? 'Not practised yet' : 'Practised $reviews×',
+  if (lapses > 0) 'missed $lapses×',
+  'next: ${dueLabel(dueDay, dayNumber())}',
+].join(' · ');
+
+/// Whether [text] contains [query], ignoring case and accents.
+bool matchesQuery(String text, String query) =>
+    stripAccents(text.toLowerCase()).contains(stripAccents(query.trim().toLowerCase()));
+
+/// Above a card list: "12 words" and a search button that opens a search field.
+class ListToolbar extends StatefulWidget {
+  const ListToolbar({super.key, required this.label, required this.hint, required this.onQuery});
+
+  /// "12 words", or "3 of 12 words" while searching.
+  final String label;
+  final String hint;
+  final ValueChanged<String> onQuery;
+
+  @override
+  State<ListToolbar> createState() => _ListToolbarState();
+}
+
+class _ListToolbarState extends State<ListToolbar> {
+  final _controller = TextEditingController();
+  bool _searching = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _close() {
+    _controller.clear();
+    widget.onQuery('');
+    setState(() => _searching = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    if (_searching) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+        child: TextField(
+          controller: _controller,
+          autofocus: true,
+          onChanged: widget.onQuery,
+          textInputAction: TextInputAction.search,
+          decoration: InputDecoration(
+            isDense: true,
+            hintText: widget.hint,
+            helperText: widget.label,
+            prefixIcon: const Icon(Icons.search),
+            suffixIcon: IconButton(tooltip: 'Close search', onPressed: _close, icon: const Icon(Icons.close)),
+            border: const OutlineInputBorder(),
+          ),
+        ),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 4, 0),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              widget.label,
+              style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Search',
+            onPressed: () => setState(() => _searching = true),
+            icon: const Icon(Icons.search),
+          ),
+        ],
+      ),
+    );
+  }
 }

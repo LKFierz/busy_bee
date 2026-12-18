@@ -205,6 +205,17 @@ class DrillRepository {
     return db.conjugationCell(verb.id, tense.id, person.index_).get();
   }
 
+  /// Every person's forms of [verb] in [tense] ("tú", "tienes"), for the
+  /// persons the settings practise.
+  Future<List<(String, String)>> tenseTable(Verb verb, Tense tense, AppSettings s) async {
+    final rows = <(String, String)>[];
+    for (final p in s.personsFor(tense)) {
+      final f = await forms(verb, tense, p);
+      if (f.isNotEmpty) rows.add((p.labelFor(tense), f.join(' / ')));
+    }
+    return rows;
+  }
+
   /// A random verb, tense and person for Explore.
   Future<DrillItem?> randomConjugation(AppSettings s) async {
     final tenses = (s.tenses.isEmpty ? Tense.defaults : s.tenses).toList();
@@ -229,11 +240,7 @@ class DrillRepository {
     for (final p in person == null ? persons : [person]) {
       final accepted = await forms(verb, tense, p);
       if (accepted.isEmpty) continue;
-      final row = <(String, String)>[];
-      for (final q in s.personsFor(tense)) {
-        final f = q == p ? accepted : await forms(verb, tense, q);
-        if (f.isNotEmpty) row.add((q.labelFor(tense), f.join(' / ')));
-      }
+      final row = await tenseTable(verb, tense, s);
       final negative = tense == Tense.imperativeNegative;
       return DrillItem(
         prompt: verb.infinitive,

@@ -31,8 +31,10 @@ The cards are condensed from the free Spanish Grammar cheat sheets (see
 **My learning** has four tabs.
 
 - *Vocabulary* and *Conjugation*: your cards. The box at the top shows what is
-  due today; tap **Practise** to go through it. Below it is every card, newest
-  first, with the number of cards and a search (it ignores accents).
+  due today; tap **Practise** to go through it. Below it is every card in
+  alphabetical order (accents and case don't matter, *ñ* comes after *n*), with
+  the number of cards and a search (it ignores accents). Verb cards of the same
+  verb are listed in the usual order of tenses.
   - Tap a card to see its details: the answers, the sentence it came from, how
     often you practised it and when it is due. Verb cards show every form of
     their tense.

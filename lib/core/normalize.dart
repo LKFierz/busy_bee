@@ -51,6 +51,20 @@ String stripAccents(String s) {
   return out.toString();
 }
 
+final _leadingPunctuation = RegExp(r'^[^\p{L}\p{N}]+', unicode: true);
+
+/// Orders Spanish text alphabetically: case and accents don't matter, ñ comes
+/// after n, and leading punctuation (¿ ¡ “) is skipped. Ties fall back to the
+/// plain text, so the order is always the same.
+int compareSpanish(String a, String b) {
+  final byKey = _spanishSortKey(a).compareTo(_spanishSortKey(b));
+  return byKey != 0 ? byKey : a.compareTo(b);
+}
+
+/// "¿Qué tal?" → "que tal"; "año" → "an~o" ('~' sorts after every letter).
+String _spanishSortKey(String s) =>
+    stripAccents(s.trim().toLowerCase().replaceFirst(_leadingPunctuation, '').replaceAll('ñ', 'n~'));
+
 /// Lower case; curly quotes become straight; no accents, no punctuation;
 /// contractions expanded; leading "to", "a", "an", "the" removed.
 String normalizeEnglish(String s) {

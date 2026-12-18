@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/normalize.dart';
 import '../../core/srs.dart';
 import '../../core/tenses.dart';
 import '../../data/services.dart';
@@ -151,11 +152,31 @@ class LearningRepository {
 
   // ---- lists ------------------------------------------------------------------
 
-  Stream<List<VocabCard>> watchVocab() =>
-      (db.select(db.vocabCards)..orderBy([(c) => OrderingTerm.desc(c.createdAt)])).watch();
+  /// Every vocabulary card, alphabetically by its Spanish.
+  Stream<List<VocabCard>> watchVocab() => db
+      .select(db.vocabCards)
+      .watch()
+      .map((cards) => [...cards]..sort((a, b) => _thenById(compareSpanish(a.spanish, b.spanish), a.id, b.id)));
 
-  Stream<List<ConjCard>> watchConj() =>
-      (db.select(db.conjCards)..orderBy([(c) => OrderingTerm.desc(c.createdAt)])).watch();
+  /// Every conjugation card, alphabetically by verb; a verb's tenses in the
+  /// usual order (present, preterite, …).
+  Stream<List<ConjCard>> watchConj() => db
+      .select(db.conjCards)
+      .watch()
+      .map(
+        (cards) => [...cards]
+          ..sort((a, b) {
+            final byVerb = compareSpanish(a.infinitive, b.infinitive);
+            if (byVerb != 0) return byVerb;
+            return _thenById(_tenseOrder(a.tense).compareTo(_tenseOrder(b.tense)), a.id, b.id);
+          }),
+      );
+
+  /// Tenses in the order of [Tense]; unknown ones last.
+  static int _tenseOrder(String id) => Tense.byId(id)?.index ?? Tense.values.length;
+
+  /// [order], or the card ids when it is a tie, so equal cards keep one order.
+  static int _thenById(int order, int idA, int idB) => order != 0 ? order : idA.compareTo(idB);
 
   Future<void> deleteVocab(int id) => (db.delete(db.vocabCards)..where((c) => c.id.equals(id))).go();
   Future<void> deleteConj(int id) => (db.delete(db.conjCards)..where((c) => c.id.equals(id))).go();

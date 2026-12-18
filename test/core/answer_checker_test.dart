@@ -30,6 +30,22 @@ void main() {
     });
   });
 
+  test('compareSpanish: alphabetical, ignoring case, accents and leading ¿ ¡; ñ after n', () {
+    final words = ['ñu', 'Zapato', 'año', '¿Qué tal?', 'árbol', 'anzuelo', 'ano', 'casa', 'Casa', 'que'];
+    expect(words..sort(compareSpanish), [
+      'ano',
+      'anzuelo',
+      'año',
+      'árbol',
+      'Casa',
+      'casa',
+      'ñu',
+      'que',
+      '¿Qué tal?',
+      'Zapato',
+    ]);
+  });
+
   group('AnswerChecker', () {
     CheckResult es(String input, List<String> accepted, {List<String> other = const []}) =>
         AnswerChecker.check(input: input, accepted: accepted, language: AnswerLanguage.spanish, otherRegion: other);

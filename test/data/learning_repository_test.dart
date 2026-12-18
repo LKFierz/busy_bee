@@ -94,4 +94,27 @@ void main() {
     final moved = (await repo.conjCard(preterite.id))!;
     expect((moved.infinitive, moved.tense, moved.step), ('hacer', Tense.present.id, 1));
   });
+
+  test('card lists are alphabetical, not newest first', () async {
+    for (final s in ['perro', 'Árbol', 'casa', '¿Qué tal?', 'año', 'anzuelo']) {
+      await repo.addCustom(s, 'x');
+    }
+    expect((await repo.watchVocab().first).map((c) => c.spanish), [
+      'anzuelo',
+      'año',
+      'Árbol',
+      'casa',
+      'perro',
+      '¿Qué tal?',
+    ]);
+
+    await repo.addConjugation(2, 'tener', Tense.preterite);
+    await repo.addConjugation(1, 'hablar', Tense.future);
+    await repo.addConjugation(2, 'tener', Tense.present);
+    expect((await repo.watchConj().first).map((c) => (c.infinitive, c.tense)), [
+      ('hablar', Tense.future.id),
+      ('tener', Tense.present.id),
+      ('tener', Tense.preterite.id),
+    ]);
+  });
 }

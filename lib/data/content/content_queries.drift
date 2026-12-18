@@ -1,0 +1,58 @@
+import 'content_schema.drift';
+
+-- Words ----------------------------------------------------------------------
+
+wordById: SELECT * FROM words WHERE id = :id;
+wordsByText: SELECT * FROM words WHERE word = :word;
+wordsByForm: SELECT w.* FROM word_forms f INNER JOIN words w ON w.id = f.word_id WHERE f.form = :form;
+randomWord: SELECT * FROM words
+  WHERE rank <= :maxRank AND (region & :regions) != 0
+  ORDER BY random() LIMIT 1;
+randomPromptableWord: SELECT * FROM words
+  WHERE rank <= :maxRank AND (region & :regions) != 0 AND promptable = 1
+  ORDER BY random() LIMIT 1;
+sensesForWord: SELECT * FROM senses WHERE word_id = :wordId ORDER BY ord;
+answersForWord: SELECT a.answer, s.region FROM answers a INNER JOIN senses s ON s.id = a.sense_id
+  WHERE a.word_id = :wordId;
+answersForSense: SELECT answer FROM answers WHERE sense_id = :senseId;
+-- Spanish words that share one of the given English answers (for English -> Spanish).
+wordsForAnswers: SELECT DISTINCT w.word, w.id AS word_id, s.region FROM answers a
+  INNER JOIN senses s ON s.id = a.sense_id
+  INNER JOIN words w ON w.id = a.word_id
+  WHERE a.answer IN :answers;
+
+-- Phrases ----------------------------------------------------------------------
+
+phraseById: SELECT * FROM phrases WHERE id = :id;
+randomPhrase: SELECT * FROM phrases WHERE rank <= :maxRank ORDER BY random() LIMIT 1;
+translationsForPhrase: SELECT english FROM phrase_translations WHERE phrase_id = :phraseId;
+-- Every Spanish phrase that has the given English translation (for English -> Spanish).
+phrasesForEnglish: SELECT p.spanish FROM phrase_translations t
+  INNER JOIN phrases p ON p.id = t.phrase_id WHERE t.english IN :english;
+phrasesByText: SELECT * FROM phrases WHERE spanish = :spanish;
+
+-- Verbs ------------------------------------------------------------------------
+
+verbById: SELECT * FROM verbs WHERE id = :id;
+verbByInfinitive: SELECT * FROM verbs WHERE infinitive = :infinitive LIMIT 1;
+randomVerb: SELECT * FROM verbs WHERE rank <= :maxRank ORDER BY random() LIMIT 1;
+searchVerbs: SELECT * FROM verbs WHERE infinitive LIKE :prefix ORDER BY rank LIMIT 30;
+conjugationsForVerb: SELECT * FROM conjugations WHERE verb_id = :verbId ORDER BY tense, person, alt;
+conjugationCell: SELECT form FROM conjugations
+  WHERE verb_id = :verbId AND tense = :tense AND person = :person ORDER BY alt;
+formsLookup: SELECT c.verb_id, c.tense, c.person, v.infinitive FROM conjugations c
+  INNER JOIN verbs v ON v.id = c.verb_id WHERE c.form = :form ORDER BY v.rank;
+participleLookup: SELECT * FROM verbs WHERE participle = :form OR gerund = :form ORDER BY rank;
+
+-- Theory -----------------------------------------------------------------------
+
+topicsForLevel: SELECT * FROM theory_topics WHERE level = :level ORDER BY ord;
+topicById: SELECT * FROM theory_topics WHERE id = :id;
+cardsForTopic: SELECT * FROM theory_cards WHERE topic_id = :topicId ORDER BY ord;
+topicCounts: SELECT level, COUNT(*) AS topics FROM theory_topics GROUP BY level;
+
+-- Starter books ----------------------------------------------------------------
+
+starterBookList: SELECT id, ord, title, author, year, level, description, source, length(body) AS chars
+  FROM starter_books ORDER BY ord;
+starterBookById: SELECT * FROM starter_books WHERE id = :id;

@@ -14,15 +14,22 @@ class MyLearningScreen extends StatelessWidget {
           title: 'My learning',
           bottom: TabBar(
             isScrollable: true,
-            tabs: [Tab(text: 'Vocabulary'), Tab(text: 'Conjugation'), Tab(text: 'Books'), Tab(text: 'Notes')],
+            tabs: [
+              Tab(text: 'Vocabulary'),
+              Tab(text: 'Conjugation'),
+              Tab(text: 'Books'),
+              Tab(text: 'Notes'),
+            ],
           ),
         ),
-        body: const TabBarView(children: [
-          Center(child: Text('Vocabulary')),
-          Center(child: Text('Conjugation')),
-          Center(child: Text('Books')),
-          Center(child: Text('Notes')),
-        ]),
+        body: const TabBarView(
+          children: [
+            Center(child: Text('Vocabulary')),
+            Center(child: Text('Conjugation')),
+            Center(child: Text('Books')),
+            Center(child: Text('Notes')),
+          ],
+        ),
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,33 +7,31 @@ import 'features/learning/my_learning_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/theory/theory_screen.dart';
 
-final _rootKey = GlobalKey<NavigatorState>();
-
-final appRouter = GoRouter(
-  navigatorKey: _rootKey,
-  initialLocation: '/explore',
-  routes: [
-    StatefulShellRoute.indexedStack(
-      builder: (context, state, shell) => HomeShell(shell: shell),
-      branches: [
-        StatefulShellBranch(routes: [
-          GoRoute(path: '/explore', builder: (context, state) => const ExploreScreen()),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(path: '/theory', builder: (context, state) => const TheoryScreen()),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(path: '/learning', builder: (context, state) => const MyLearningScreen()),
-        ]),
-      ],
-    ),
-    GoRoute(
-      path: '/settings',
-      parentNavigatorKey: _rootKey,
-      builder: (context, state) => const SettingsScreen(),
-    ),
-  ],
-);
+/// One router per app instance (the app is rebuilt after a backup restore).
+final routerProvider = Provider<GoRouter>((ref) {
+  final rootKey = GlobalKey<NavigatorState>();
+  return GoRouter(
+    navigatorKey: rootKey,
+    initialLocation: '/explore',
+    routes: [
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => HomeShell(shell: shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/explore', builder: (context, state) => const ExploreScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/theory', builder: (context, state) => const TheoryScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/learning', builder: (context, state) => const MyLearningScreen())],
+          ),
+        ],
+      ),
+      GoRoute(path: '/settings', parentNavigatorKey: rootKey, builder: (context, state) => const SettingsScreen()),
+    ],
+  );
+});
 
 /// Bottom navigation: Explore · Theory · My learning.
 class HomeShell extends StatelessWidget {

@@ -17,13 +17,7 @@ class BeeAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      title: Row(
-        children: [
-          const BeeLogo(size: 32),
-          const SizedBox(width: 12),
-          Text(title),
-        ],
-      ),
+      title: Row(children: [const BeeLogo(size: 32), const SizedBox(width: 12), Text(title)]),
       actions: [
         ...actions,
         IconButton(

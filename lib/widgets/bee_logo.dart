@@ -9,11 +9,6 @@ class BeeLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SvgPicture.asset(
-      'assets/logo/bee.svg',
-      width: size,
-      height: size,
-      semanticsLabel: 'Busy Bee',
-    );
+    return SvgPicture.asset('assets/logo/bee.svg', width: size, height: size, semanticsLabel: 'Busy Bee');
   }
 }

@@ -12,13 +12,21 @@ class ExploreScreen extends StatelessWidget {
       child: Scaffold(
         appBar: const BeeAppBar(
           title: 'Explore',
-          bottom: TabBar(tabs: [Tab(text: 'Vocabulary'), Tab(text: 'Conjugation'), Tab(text: 'Books')]),
+          bottom: TabBar(
+            tabs: [
+              Tab(text: 'Vocabulary'),
+              Tab(text: 'Conjugation'),
+              Tab(text: 'Books'),
+            ],
+          ),
         ),
-        body: const TabBarView(children: [
-          Center(child: Text('Vocabulary')),
-          Center(child: Text('Conjugation')),
-          Center(child: Text('Books')),
-        ]),
+        body: const TabBarView(
+          children: [
+            Center(child: Text('Vocabulary')),
+            Center(child: Text('Conjugation')),
+            Center(child: Text('Books')),
+          ],
+        ),
       ),
     );
   }

@@ -19,11 +19,7 @@ ThemeData buildTheme(Brightness brightness) {
     useMaterial3: true,
     colorScheme: scheme,
     brightness: brightness,
-    appBarTheme: AppBarTheme(
-      centerTitle: false,
-      backgroundColor: scheme.surface,
-      surfaceTintColor: scheme.surfaceTint,
-    ),
+    appBarTheme: AppBarTheme(centerTitle: false, backgroundColor: scheme.surface, surfaceTintColor: scheme.surfaceTint),
     cardTheme: const CardThemeData(clipBehavior: Clip.antiAlias),
     inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),

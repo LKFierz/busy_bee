@@ -1,0 +1,127 @@
+-- Schema of the read-only content database (assets/db/content.db.gz).
+-- Single source of truth: drift generates the Dart API from this file and
+-- tools/build_db.py executes the same statements to create the database.
+-- Keep it to plain SQLite DDL (no drift-only syntax) so Python can run it.
+
+CREATE TABLE meta (
+  name TEXT NOT NULL PRIMARY KEY,
+  value TEXT NOT NULL
+);
+
+-- Region bitmask used by words, senses: 1 = Spain, 2 = Latin America, 3 = both.
+
+CREATE TABLE words (
+  id INTEGER NOT NULL PRIMARY KEY,
+  word TEXT NOT NULL,
+  rank INTEGER NOT NULL,
+  pos TEXT NOT NULL,
+  gender TEXT,
+  region INTEGER NOT NULL,
+  promptable INTEGER NOT NULL
+);
+CREATE INDEX words_word ON words(word);
+CREATE INDEX words_rank ON words(rank);
+
+CREATE TABLE senses (
+  id INTEGER NOT NULL PRIMARY KEY,
+  word_id INTEGER NOT NULL,
+  ord INTEGER NOT NULL,
+  pos TEXT NOT NULL,
+  gloss TEXT NOT NULL,
+  labels TEXT NOT NULL,
+  region INTEGER NOT NULL,
+  rare INTEGER NOT NULL,
+  prompt TEXT
+);
+CREATE INDEX senses_word ON senses(word_id);
+
+-- Normalised English answers ("speak", "car") for each sense.
+CREATE TABLE answers (
+  answer TEXT NOT NULL,
+  sense_id INTEGER NOT NULL,
+  word_id INTEGER NOT NULL
+);
+CREATE INDEX answers_answer ON answers(answer);
+CREATE INDEX answers_sense ON answers(sense_id);
+
+-- Inflected forms of nouns and adjectives (casas -> casa), for book lookups.
+CREATE TABLE word_forms (
+  form TEXT NOT NULL,
+  word_id INTEGER NOT NULL
+);
+CREATE INDEX word_forms_form ON word_forms(form);
+
+CREATE TABLE phrases (
+  id INTEGER NOT NULL PRIMARY KEY,
+  spanish TEXT NOT NULL,
+  rank INTEGER NOT NULL
+);
+CREATE INDEX phrases_rank ON phrases(rank);
+
+CREATE TABLE phrase_translations (
+  phrase_id INTEGER NOT NULL,
+  english TEXT NOT NULL
+);
+CREATE INDEX phrase_translations_phrase ON phrase_translations(phrase_id);
+CREATE INDEX phrase_translations_english ON phrase_translations(english);
+
+CREATE TABLE verbs (
+  id INTEGER NOT NULL PRIMARY KEY,
+  infinitive TEXT NOT NULL,
+  word_id INTEGER,
+  english TEXT NOT NULL,
+  rank INTEGER NOT NULL,
+  gerund TEXT NOT NULL,
+  participle TEXT NOT NULL,
+  source TEXT NOT NULL
+);
+CREATE INDEX verbs_infinitive ON verbs(infinitive);
+CREATE INDEX verbs_rank ON verbs(rank);
+
+-- Simple tenses only; compound tenses are built in the app from haber + participle.
+-- tense: present, preterite, imperfect, future, conditional, present_subjunctive,
+--        imperfect_subjunctive, imperative, imperative_negative
+-- person: 0 yo, 1 tú, 2 él/ella/usted, 3 nosotros, 4 vosotros, 5 ellos/ellas/ustedes
+-- alt: 0 for the main form, 1.. for accepted alternatives (hablase next to hablara)
+CREATE TABLE conjugations (
+  verb_id INTEGER NOT NULL,
+  tense TEXT NOT NULL,
+  person INTEGER NOT NULL,
+  alt INTEGER NOT NULL,
+  form TEXT NOT NULL,
+  PRIMARY KEY (verb_id, tense, person, alt)
+) WITHOUT ROWID;
+CREATE INDEX conjugations_form ON conjugations(form);
+
+CREATE TABLE theory_topics (
+  id TEXT NOT NULL PRIMARY KEY,
+  level TEXT NOT NULL,
+  ord INTEGER NOT NULL,
+  title TEXT NOT NULL,
+  summary TEXT NOT NULL
+);
+
+-- body: short text with **bold** marks; table_json: optional {"header":[...],"rows":[[...]]};
+-- examples_json: [["Spanish", "English"], ...]
+CREATE TABLE theory_cards (
+  id INTEGER NOT NULL PRIMARY KEY,
+  topic_id TEXT NOT NULL,
+  ord INTEGER NOT NULL,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  table_json TEXT,
+  examples_json TEXT NOT NULL
+);
+CREATE INDEX theory_cards_topic ON theory_cards(topic_id);
+
+CREATE TABLE starter_books (
+  id INTEGER NOT NULL PRIMARY KEY,
+  ord INTEGER NOT NULL,
+  title TEXT NOT NULL,
+  author TEXT NOT NULL,
+  year TEXT NOT NULL,
+  level TEXT NOT NULL,
+  description TEXT NOT NULL,
+  source TEXT NOT NULL,
+  body TEXT NOT NULL
+);

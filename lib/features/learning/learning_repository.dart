@@ -83,7 +83,11 @@ class LearningRepository {
   }
 
   Future<bool> addConjugation(int verbId, String infinitive, Tense tense, {String? source}) async {
-    final id = await db
+    final existing = await (db.select(
+      db.conjCards,
+    )..where((c) => c.verbId.equals(verbId) & c.tense.equals(tense.id))).getSingleOrNull();
+    if (existing != null) return false;
+    await db
         .into(db.conjCards)
         .insert(
           ConjCardsCompanion.insert(
@@ -93,9 +97,8 @@ class LearningRepository {
             source: Value(source),
             createdAt: DateTime.now(),
           ),
-          mode: InsertMode.insertOrIgnore,
         );
-    return id != 0;
+    return true;
   }
 
   Future<void> updateCustom(int id, String spanish, String answers) => (db.update(
@@ -240,3 +243,9 @@ class LearningRepository {
 }
 
 final learningRepositoryProvider = Provider<LearningRepository>((ref) => LearningRepository(ref.watch(userDbProvider)));
+
+final vocabCardsProvider = StreamProvider<List<VocabCard>>((ref) => ref.watch(learningRepositoryProvider).watchVocab());
+final conjCardsProvider = StreamProvider<List<ConjCard>>((ref) => ref.watch(learningRepositoryProvider).watchConj());
+final todayCountsProvider = StreamProvider.family<({int due, int fresh, int done}), CardType>(
+  (ref, type) => ref.watch(learningRepositoryProvider).watchTodayCounts(type),
+);

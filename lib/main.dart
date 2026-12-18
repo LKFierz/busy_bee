@@ -16,7 +16,8 @@ void main() {
 class Bootstrap extends StatefulWidget {
   const Bootstrap({super.key});
 
-  static Future<void> restart(BuildContext context) => context.findAncestorStateOfType<_BootstrapState>()!._restart();
+  static Future<void> restart(BuildContext context, {Future<void> Function(AppServices closed)? whileClosed}) =>
+      context.findAncestorStateOfType<_BootstrapState>()!._restart(whileClosed);
 
   @override
   State<Bootstrap> createState() => _BootstrapState();
@@ -26,10 +27,16 @@ class _BootstrapState extends State<Bootstrap> {
   late Future<AppServices> _services = AppServices.open();
   int _generation = 0;
 
-  Future<void> _restart() async {
+  Future<void> _restart(Future<void> Function(AppServices closed)? whileClosed) async {
     final old = await _services;
+    Future<AppServices> reopen() async {
+      await old.close();
+      if (whileClosed != null) await whileClosed(old);
+      return AppServices.open();
+    }
+
     setState(() {
-      _services = old.close().then((_) => AppServices.open());
+      _services = reopen();
       _generation++;
     });
     await _services;

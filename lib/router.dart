@@ -3,7 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'features/explore/explore_screen.dart';
+import 'features/learning/learning_repository.dart';
 import 'features/learning/my_learning_screen.dart';
+import 'features/learning/practice_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/theory/theory_screen.dart';
 
@@ -29,6 +31,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(path: '/settings', parentNavigatorKey: rootKey, builder: (context, state) => const SettingsScreen()),
+      GoRoute(
+        path: '/practice/:type',
+        parentNavigatorKey: rootKey,
+        builder: (context, state) => PracticeScreen(type: CardType.values.byName(state.pathParameters['type']!)),
+      ),
     ],
   );
 });

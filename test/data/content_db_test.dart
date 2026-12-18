@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:busy_bee/data/content/content_db.dart';
+import 'package:busy_bee/features/theory/theory_repository.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -41,5 +42,24 @@ void main() {
     expect(await db.translationsForPhrase(p.id).get(), isNotEmpty);
     final books = await db.starterBookList().get();
     expect(books, hasLength(5));
+  });
+
+  test('theory topics cover every level and their cards parse', () async {
+    final topics = await db.allTopics().get();
+    expect(topics.map((t) => t.level).toSet(), theoryLevels.keys.toSet());
+    for (final topic in topics) {
+      final rows = await db.cardsForTopic(topic.id).get();
+      expect(rows, hasLength(topic.cards));
+      for (final row in rows) {
+        final card = TheoryCardData.fromRow(row);
+        expect(card.body.split('**').length.isOdd, isTrue, reason: 'unbalanced ** in ${card.title}');
+        final table = card.table;
+        if (table != null) {
+          for (final r in table.rows) {
+            expect(r, hasLength(table.columns), reason: 'row length in ${card.title}');
+          }
+        }
+      }
+    }
   });
 }

@@ -1,0 +1,656 @@
+{
+  "source": "Condensed from the Spanish Grammar cheat sheets (11 topic sheets and the 7-section summary).",
+  "topics": [
+    {
+      "id": "a1-nouns", "level": "A1", "title": "Nouns and articles",
+      "summary": "Gender, plurals and the words for “the” and “a”.",
+      "cards": [
+        {
+          "title": "Masculine or feminine",
+          "body": "Every noun is **masculine** or **feminine**. Nouns in **-o** are usually masculine; nouns in **-a**, **-ción** and **-dad** usually feminine. Learn exceptions with their article: **el día, el problema, la mano, la foto**.",
+          "examples": [["el libro, la mesa", "the book, the table"], ["la canción, la ciudad", "the song, the city"], ["el mapa, la foto", "the map, the photo (exceptions)"]]
+        },
+        {
+          "title": "Plurals",
+          "body": "After a vowel add **-s**, after a consonant **-es**. A final **-z** becomes **-ces**.",
+          "examples": [["la casa → las casas", "the house → the houses"], ["el árbol → los árboles", "the tree → the trees"], ["el lápiz → los lápices", "the pencil → the pencils"]]
+        },
+        {
+          "title": "Articles",
+          "body": "The article matches its noun in gender and number. **a + el = al**, **de + el = del**.",
+          "table": {"header": ["", "masculine", "feminine"], "rows": [["the", "el · los", "la · las"], ["a, some", "un · unos", "una · unas"]]},
+          "examples": [["El perro y la gata duermen.", "The dog and the cat are sleeping."], ["Tengo unos amigos en Madrid.", "I have some friends in Madrid."], ["Voy al cine del barrio.", "I'm going to the local cinema."]]
+        }
+      ]
+    },
+    {
+      "id": "a1-adjectives", "level": "A1", "title": "Adjectives, possessives, this and that",
+      "summary": "Describing things and saying whose they are.",
+      "cards": [
+        {
+          "title": "Adjectives agree",
+          "body": "Adjectives match the noun and usually come **after** it. Those ending in **-e** or a consonant are the same for both genders. **Bueno, malo, grande** shorten before a singular noun: **buen, mal, gran**.",
+          "examples": [["un coche rojo, una casa roja", "a red car, a red house"], ["unas chicas inteligentes", "some intelligent girls"], ["Es un buen libro y una gran idea.", "It's a good book and a great idea."]]
+        },
+        {
+          "title": "Possessives",
+          "body": "Short forms go **before** the noun; long forms go after it or stand alone. All add **-s** in the plural; nuestro and vuestro also change for gender.",
+          "table": {"header": ["", "before", "after / alone"], "rows": [["my", "mi", "mío"], ["your", "tu", "tuyo"], ["his, her, your (usted)", "su", "suyo"], ["our", "nuestro", "nuestro"], ["your (all)", "vuestro", "vuestro"], ["their, your (ustedes)", "su", "suyo"]]},
+          "examples": [["Mi hermano vive con sus hijos.", "My brother lives with his children."], ["Nuestra casa es pequeña.", "Our house is small."], ["Este libro es mío, no tuyo.", "This book is mine, not yours."]]
+        },
+        {
+          "title": "This and that",
+          "body": "**este** (this, near me), **ese** (that, near you), **aquel** (that, far from both). The neuter **esto, eso, aquello** point to ideas or unknown things.",
+          "examples": [["Esta camisa es barata.", "This shirt is cheap."], ["¿Ves aquellas montañas?", "Can you see those mountains over there?"], ["¿Qué es eso?", "What's that?"]]
+        }
+      ]
+    },
+    {
+      "id": "a1-pronouns", "level": "A1", "title": "Subject pronouns and usted",
+      "summary": "Who does it, and the formal “you”.",
+      "cards": [
+        {
+          "title": "Subject pronouns",
+          "body": "**yo, tú, él / ella / usted, nosotros/as, vosotros/as, ellos / ellas / ustedes**. The verb ending already shows the person, so the pronoun is often left out.",
+          "examples": [["(Yo) hablo español.", "I speak Spanish."], ["Ella trabaja, pero él no.", "She works, but he doesn't."]]
+        },
+        {
+          "title": "Usted and ustedes",
+          "body": "**Usted** (formal “you”) takes the él/ella form of the verb, **ustedes** the ellos/ellas form. Latin America uses **ustedes** for every plural “you”: no vosotros.",
+          "examples": [["¿Usted es el profesor?", "Are you the teacher? (formal)"], ["¿Ustedes vienen mañana?", "Are you all coming tomorrow?"]]
+        }
+      ]
+    },
+    {
+      "id": "a1-present", "level": "A1", "title": "Present tense: regular verbs",
+      "summary": "The endings, and when to use the present.",
+      "cards": [
+        {
+          "title": "The endings",
+          "body": "Drop **-ar, -er, -ir** and add the ending. -er and -ir verbs differ only in **nosotros** and **vosotros**. **Usted** goes with the él/ella form, **ustedes** with ellos/ellas.",
+          "table": {"header": ["", "hablar", "comer", "vivir"], "rows": [["yo", "hablo", "como", "vivo"], ["tú", "hablas", "comes", "vives"], ["él/ella", "habla", "come", "vive"], ["nosotros", "hablamos", "comemos", "vivimos"], ["vosotros", "habláis", "coméis", "vivís"], ["ellos/ellas", "hablan", "comen", "viven"]]},
+          "examples": [["Hablo con mi madre.", "I'm talking to my mother."], ["Ellos viven en Zúrich.", "They live in Zurich."]]
+        },
+        {
+          "title": "When to use it",
+          "body": "What is happening **now** (one form for “I read” and “I'm reading”), **habits**, **facts**, and **plans** with a time word.",
+          "examples": [["¿Qué haces? Leo un libro.", "What are you doing? I'm reading a book."], ["Comemos en casa los domingos.", "We eat at home on Sundays."], ["Mañana trabajo en casa.", "I'm working from home tomorrow."]]
+        },
+        {
+          "title": "Questions and negatives",
+          "body": "There is no helper like “do”: a question is the same sentence inside **¿ … ?**, and **no** goes before the verb.",
+          "examples": [["¿Hablas inglés? — No, no hablo inglés.", "Do you speak English? — No, I don't."]]
+        },
+        {
+          "title": "Watch out",
+          "body": "Conjugate the verb: **Hablo español**, not “yo hablar”. Regular vosotros forms carry an accent: **habláis, coméis, vivís**. Hunger, thirst and age take tener: **tengo hambre**.",
+          "examples": [["Tengo veinte años.", "I'm twenty."], ["Vosotros habláis muy rápido.", "You (all) speak very fast."]]
+        }
+      ]
+    },
+    {
+      "id": "a1-irregular", "level": "A1", "title": "Present tense: irregular verbs",
+      "summary": "Ser, estar, ir, tener and the odd yo forms.",
+      "cards": [
+        {
+          "title": "Key irregular verbs",
+          "body": "**Ser** and **ir** change completely. **Estar** is regular apart from **estoy** and the stressed **estás, está, están**. **Tener** has -go in yo and ie in the stressed forms.",
+          "table": {"header": ["", "ser", "estar", "ir", "tener"], "rows": [["yo", "soy", "estoy", "voy", "tengo"], ["tú", "eres", "estás", "vas", "tienes"], ["él/ella", "es", "está", "va", "tiene"], ["nosotros", "somos", "estamos", "vamos", "tenemos"], ["vosotros", "sois", "estáis", "vais", "tenéis"], ["ellos/ellas", "son", "están", "van", "tienen"]]},
+          "examples": [["Voy al trabajo en tren.", "I go to work by train."], ["Tengo dos hermanos.", "I have two brothers."]]
+        },
+        {
+          "title": "Odd yo forms",
+          "body": "Many verbs are irregular **only in yo**. **-go**: hacer → hago, poner → pongo, salir → salgo, traer → traigo, decir → digo, venir → vengo. **-zco**: conocer → conozco, parecer → parezco, conducir → conduzco. **-oy**: dar → doy. Also **saber → sé**, **ver → veo**.",
+          "examples": [["No sé dónde está.", "I don't know where it is."], ["Hago los deberes por la tarde.", "I do my homework in the afternoon."], ["Conozco a tu hermana.", "I know your sister."]]
+        },
+        {
+          "title": "More changes",
+          "body": "**Decir** and **venir** also change the stem (dices, vienes). **Oír** adds a y: oigo, oyes, oye, oímos, oís, oyen. **Construir** adds y too (construyo) but not in construimos.",
+          "examples": [["¿Me oyes?", "Can you hear me?"], ["Siempre dices la verdad.", "You always tell the truth."]]
+        }
+      ]
+    },
+    {
+      "id": "a1-reflexive", "level": "A1", "title": "Reflexive verbs",
+      "summary": "Verbs with -se: me levanto, te llamas…",
+      "cards": [
+        {
+          "title": "The pronouns",
+          "body": "Verbs ending in **-se** take **me, te, se, nos, os, se**, matching the subject. Conjugate as usual, stem changes included: acostarse → **me acuesto**.",
+          "table": {"header": ["", "", "levantarse"], "rows": [["yo", "me", "me levanto"], ["tú", "te", "te levantas"], ["él/ella", "se", "se levanta"], ["nosotros", "nos", "nos levantamos"], ["vosotros", "os", "os levantáis"], ["ellos/ellas", "se", "se levantan"]]},
+          "examples": [["Me levanto a las siete.", "I get up at seven."], ["¿Cómo te llamas?", "What's your name?"]]
+        },
+        {
+          "title": "Where the pronoun goes",
+          "body": "**Before** a conjugated verb. With an infinitive or gerund: **attached**, or before the whole verb group, never in between. Affirmative commands: attached. Negative commands: before.",
+          "examples": [["Me voy a duchar. · Voy a ducharme.", "I'm going to have a shower."], ["Estoy vistiéndome.", "I'm getting dressed."], ["¡Siéntate! · ¡No te sientes!", "Sit down! · Don't sit down!"]]
+        },
+        {
+          "title": "Everyday -se verbs",
+          "body": "(ie), (ue), (i) mark stem changes in the present. Careful: **me siento** is both “I sit down” and “I feel”.",
+          "table": {"header": ["verb", "meaning"], "rows": [["despertarse (ie)", "to wake up"], ["ducharse", "to have a shower"], ["vestirse (i)", "to get dressed"], ["acostarse (ue)", "to go to bed"], ["sentirse (ie)", "to feel"], ["divertirse (ie)", "to have fun"], ["preocuparse (por)", "to worry (about)"], ["acordarse (ue) de", "to remember"], ["darse cuenta de", "to realise"], ["equivocarse", "to make a mistake"]]},
+          "examples": [["Los niños se lavan las manos.", "The children wash their hands."]]
+        },
+        {
+          "title": "Se changes the meaning",
+          "body": "**ir** to go · **irse** to leave. **dormir** to sleep · **dormirse** to fall asleep. **llamar** to call · **llamarse** to be called. **quedar** to meet · **quedarse** to stay. **poner** to put · **ponerse** to become.",
+          "examples": [["Me voy ahora.", "I'm leaving now."], ["Me quedo en casa.", "I'm staying at home."], ["Se pone nervioso.", "He gets nervous."]]
+        },
+        {
+          "title": "Each other, and body parts",
+          "body": "In the plural, **nos, os, se** can mean “each other”. Body parts and clothes take **el, la, los, las**, not a possessive: me lavo **las** manos.",
+          "examples": [["Ana y Pablo se escriben cada semana.", "Ana and Pablo write to each other every week."], ["Me pongo el abrigo.", "I put my coat on."]]
+        }
+      ]
+    },
+    {
+      "id": "a1-hay-gustar", "level": "A1", "title": "Hay and gustar",
+      "summary": "“There is”, and saying what you like.",
+      "cards": [
+        {
+          "title": "Hay",
+          "body": "**Hay** (from haber) means “there is” or “there are” and never changes. **Hay que** + infinitive means “you have to, one must”.",
+          "examples": [["Hay un banco cerca.", "There's a bank nearby."], ["Hay muchas personas en la playa.", "There are lots of people on the beach."], ["Hay que estudiar más.", "We need to study more."]]
+        },
+        {
+          "title": "Verbs like gustar",
+          "body": "The thing you like is the **subject**; the person is **me, te, le, nos, os, les**. Use **gusta** for one thing or an infinitive, **gustan** for several. Encantar, interesar, doler and molestar work the same way.",
+          "examples": [["Me gusta el café.", "I like coffee."], ["A Juan le gustan los perros.", "Juan likes dogs."], ["Nos duele la cabeza.", "Our heads hurt."]]
+        }
+      ]
+    },
+    {
+      "id": "a1-questions", "level": "A1", "title": "Questions, negatives and the personal a",
+      "summary": "Small words that shape a sentence.",
+      "cards": [
+        {
+          "title": "Questions and exclamations",
+          "body": "Open with **¿** and **¡**, close with ? and !. Question words carry an accent: **qué, quién, dónde, cuándo, cómo, cuánto, cuál, por qué**.",
+          "examples": [["¿Dónde vives?", "Where do you live?"], ["¿Por qué no vienes?", "Why aren't you coming?"], ["¡Qué bonito!", "How beautiful!"]]
+        },
+        {
+          "title": "Saying no",
+          "body": "**No** goes before the verb. Double negatives are correct: no … **nada, nadie, nunca, ninguno, tampoco**. A negative word before the verb replaces no.",
+          "examples": [["No hablo alemán.", "I don't speak German."], ["No veo a nadie.", "I can't see anybody."], ["Nunca bebo café.", "I never drink coffee."]]
+        },
+        {
+          "title": "The personal a",
+          "body": "Put **a** before a direct object that is a specific **person** or a **pet**.",
+          "examples": [["Veo a María.", "I see María."], ["Busco a mi perro.", "I'm looking for my dog."], ["Busco un taxi.", "I'm looking for a taxi. (no a: not a person)"]]
+        }
+      ]
+    },
+    {
+      "id": "a2-stem", "level": "A2", "title": "Stem-changing verbs",
+      "summary": "quiero, puedo, pido: the “boot” verbs.",
+      "cards": [
+        {
+          "title": "The boot",
+          "body": "The stem vowel changes when it is **stressed**: in every present form except **nosotros** and **vosotros**. Written out, the changing forms make a boot shape. Endings stay regular.",
+          "table": {"header": ["", "querer e→ie", "poder o→ue", "pedir e→i"], "rows": [["yo", "quiero", "puedo", "pido"], ["tú", "quieres", "puedes", "pides"], ["él/ella", "quiere", "puede", "pide"], ["nosotros", "queremos", "podemos", "pedimos"], ["vosotros", "queréis", "podéis", "pedís"], ["ellos/ellas", "quieren", "pueden", "piden"]]},
+          "examples": [["Quiero un café.", "I'd like a coffee."], ["¿Puedes ayudarme?", "Can you help me?"], ["Ella pide la cuenta.", "She asks for the bill."]]
+        },
+        {
+          "title": "Common verbs in each group",
+          "body": "**Jugar** is the only common u → ue verb: juego, juegas. Changes combine with other quirks: seguir → **sigo**, elegir → **elijo**, acostarse → **me acuesto**.",
+          "table": {"header": ["e → ie", "o → ue", "e → i (-ir)"], "rows": [["pensar", "dormir", "servir"], ["empezar", "volver", "repetir"], ["cerrar", "encontrar", "seguir"], ["entender", "recordar", "conseguir"], ["preferir", "contar", "vestirse"]]},
+          "examples": [["Juego al fútbol los sábados.", "I play football on Saturdays."]]
+        },
+        {
+          "title": "Beyond the present",
+          "body": "**Preterite**: only -ir stem-changers change, and only in the third person (pidió, durmió); -ar and -er verbs keep the vowel (pensé, volví). **Gerund**: -ir verbs change too (pidiendo, durmiendo). **Tú command** = él form: cierra, vuelve.",
+          "examples": [["Pidió ayuda.", "He asked for help."], ["Está durmiendo.", "She's sleeping."], ["Cierra la puerta.", "Close the door."]]
+        },
+        {
+          "title": "Watch out",
+          "body": "Nosotros and vosotros keep the stem: **podemos**, not puedemos. -ar and -er verbs keep the vowel in the preterite: **encontré**, not encuentré.",
+          "examples": [["Podemos ayudar.", "We can help."], ["Encontré las llaves.", "I found the keys."]]
+        }
+      ]
+    },
+    {
+      "id": "a2-ser-estar", "level": "A2", "title": "Ser vs estar",
+      "summary": "Two verbs for “to be”.",
+      "cards": [
+        {
+          "title": "What it is vs how it is",
+          "body": "**Ser** says what something **is**: identity, job, origin, characteristics, time, where an event takes place. **Estar** says **how or where** it is: location, mood, condition, results, actions in progress.",
+          "examples": [["Es aburrido.", "He's boring. (what he's like)"], ["Está aburrido.", "He's bored. (how he feels)"]]
+        },
+        {
+          "title": "Ser",
+          "body": "Memory aid **DOCTOR**: Description, Occupation, Characteristic, Time, Origin, Relationship.",
+          "examples": [["Soy profesor. Soy de Madrid.", "I'm a teacher. I'm from Madrid."], ["La mesa es de madera.", "The table is made of wood."], ["Son las tres. Es lunes.", "It's three o'clock. It's Monday."], ["La fiesta es en mi casa.", "The party is at my house."]]
+        },
+        {
+          "title": "Estar",
+          "body": "Memory aid **PLACE**: Position, Location, Action, Condition, Emotion. Location uses estar even when it never changes.",
+          "examples": [["Madrid está en España.", "Madrid is in Spain."], ["Estoy cansado.", "I'm tired."], ["La ventana está rota.", "The window is broken."], ["Estoy estudiando.", "I'm studying."]]
+        },
+        {
+          "title": "Same adjective, new meaning",
+          "body": "Some adjectives change meaning with the verb.",
+          "table": {"header": ["", "ser", "estar"], "rows": [["listo", "clever", "ready"], ["aburrido", "boring", "bored"], ["rico", "rich", "delicious"], ["malo", "bad", "ill"], ["verde", "green", "unripe"], ["vivo", "lively", "alive"]]},
+          "examples": [["La sopa está rica.", "The soup is delicious."]]
+        },
+        {
+          "title": "Watch out",
+          "body": "“Permanent vs temporary” is not the rule: **está muerto**, **Madrid está en España**. Events take ser: **la fiesta es en mi casa**. To feel hot, say **tengo calor**.",
+          "examples": [["Estoy de acuerdo.", "I agree."], ["Es que no tengo tiempo.", "The thing is, I don't have time."]]
+        }
+      ]
+    },
+    {
+      "id": "a2-preterite", "level": "A2", "title": "Preterite",
+      "summary": "What happened: regular and irregular forms.",
+      "cards": [
+        {
+          "title": "Regular endings",
+          "body": "For completed actions at a specific time. -er and -ir verbs share their endings. Note the accents on **hablé, habló, comí, comió**.",
+          "table": {"header": ["", "hablar", "comer, vivir"], "rows": [["yo", "hablé", "comí"], ["tú", "hablaste", "comiste"], ["él/ella", "habló", "comió"], ["nosotros", "hablamos", "comimos"], ["vosotros", "hablasteis", "comisteis"], ["ellos/ellas", "hablaron", "comieron"]]},
+          "examples": [["Ayer compré un coche.", "Yesterday I bought a car."], ["¿Qué hiciste el sábado?", "What did you do on Saturday?"]]
+        },
+        {
+          "title": "Irregular stems",
+          "body": "Learn the stem; it takes one set of endings **without accents**: -e, -iste, -o, -imos, -isteis, -ieron. Hacer writes **hizo**. j-stems take **-eron**: dijeron, trajeron.",
+          "table": {"header": ["stem", "verbs"], "rows": [["uv", "tener tuv-, estar estuv-, andar anduv-"], ["u", "poder pud-, poner pus-, saber sup-, haber hub-"], ["i", "venir vin-, hacer hic-, querer quis-"], ["j", "decir dij-, traer traj-, conducir conduj-"]]},
+          "examples": [["Tuve un examen.", "I had an exam."], ["Hizo frío.", "It was cold."], ["Dijeron la verdad.", "They told the truth."]]
+        },
+        {
+          "title": "Ser, ir, dar, ver",
+          "body": "**Ser** and **ir** share their forms; context shows which. No accents on **fui, fue, di, dio, vi, vio**.",
+          "table": {"header": ["", "ser / ir", "dar", "ver"], "rows": [["yo", "fui", "di", "vi"], ["tú", "fuiste", "diste", "viste"], ["él/ella", "fue", "dio", "vio"], ["nosotros", "fuimos", "dimos", "vimos"], ["vosotros", "fuisteis", "disteis", "visteis"], ["ellos/ellas", "fueron", "dieron", "vieron"]]},
+          "examples": [["Fue profesor.", "He was a teacher."], ["Fue a Madrid.", "He went to Madrid."], ["Fuimos a Roma en 2020.", "We went to Rome in 2020."]]
+        },
+        {
+          "title": "Spelling changes",
+          "body": "Stem ends in a vowel: **-yó, -yeron** (leyó, oyeron, construyó). In yo only, c → qu, g → gu, z → c before é: **busqué, llegué, empecé**.",
+          "examples": [["Leyó el libro.", "She read the book."], ["Llegué tarde.", "I arrived late."]]
+        }
+      ]
+    },
+    {
+      "id": "a2-imperfect", "level": "A2", "title": "Imperfect",
+      "summary": "What used to happen, and what was going on.",
+      "cards": [
+        {
+          "title": "Forms",
+          "body": "Only three verbs are irregular: **ser, ir, ver** (veía). -ar verbs take **-aba**, -er and -ir verbs **-ía**: vivir goes like comer.",
+          "table": {"header": ["", "hablar", "comer", "ser", "ir"], "rows": [["yo", "hablaba", "comía", "era", "iba"], ["tú", "hablabas", "comías", "eras", "ibas"], ["él/ella", "hablaba", "comía", "era", "iba"], ["nosotros", "hablábamos", "comíamos", "éramos", "íbamos"], ["vosotros", "hablabais", "comíais", "erais", "ibais"], ["ellos/ellas", "hablaban", "comían", "eran", "iban"]]},
+          "examples": [["Siempre íbamos a la playa.", "We always went to the beach."]]
+        },
+        {
+          "title": "When to use it",
+          "body": "**Habits** (“used to”, “would”), **descriptions** and background, **time and age**, and actions **in progress** in the past.",
+          "examples": [["De niño jugaba al fútbol.", "As a child I used to play football."], ["Hacía sol y era temprano.", "It was sunny and it was early."], ["Eran las ocho. Tenía diez años.", "It was eight o'clock. I was ten."]]
+        }
+      ]
+    },
+    {
+      "id": "a2-pret-imp", "level": "A2", "title": "Preterite vs imperfect",
+      "summary": "A snapshot of what happened, or a video of what was going on.",
+      "cards": [
+        {
+          "title": "Snapshot or video",
+          "body": "The **preterite** presents an action as a whole: what happened. The **imperfect** presents it as background, in progress or a habit: what was going on.",
+          "examples": [["Comí tacos ayer.", "I ate tacos yesterday."], ["Comía tacos a diario.", "I used to eat tacos every day."]]
+        },
+        {
+          "title": "Scene and event",
+          "body": "The imperfect sets the scene; the preterite is the event that happens in it or interrupts it. A bounded duration or a number of times takes the preterite.",
+          "examples": [["Leía cuando sonó el teléfono.", "I was reading when the phone rang."], ["Estaba cansada, así que me acosté.", "I was tired, so I went to bed."], ["Viví en Madrid tres años.", "I lived in Madrid for three years."]]
+        },
+        {
+          "title": "Trigger words",
+          "body": "Clues, not rules.",
+          "table": {"header": ["preterite", "imperfect"], "rows": [["ayer, anoche", "siempre, a menudo"], ["una vez, dos veces", "todos los días"], ["de repente, luego", "mientras"], ["la semana pasada", "de niño, antes"], ["hace dos días", "normalmente, a veces"]]},
+          "examples": [["De niño jugaba mucho.", "As a child I played a lot."]]
+        },
+        {
+          "title": "Meaning shifts",
+          "body": "Some verbs read differently in the preterite.",
+          "table": {"header": ["", "imperfect", "preterite"], "rows": [["conocer", "knew", "met"], ["saber", "knew", "found out"], ["poder", "was able to", "managed to"], ["no querer", "didn't want to", "refused"]]},
+          "examples": [["Ya conocía a Ana.", "I already knew Ana."], ["Conocí a Ana ayer.", "I met Ana yesterday."]]
+        }
+      ]
+    },
+    {
+      "id": "a2-perfect", "level": "A2", "title": "Present perfect and the gerund",
+      "summary": "he hablado, and estar + -ando.",
+      "cards": [
+        {
+          "title": "Present perfect",
+          "body": "**haber** (he, has, ha, hemos, habéis, han) + past participle (**-ado, -ido**). For past actions connected to now: hoy, esta semana, ya, nunca. Common in Spain; much of Latin America prefers the preterite.",
+          "examples": [["Hoy he trabajado mucho.", "I've worked a lot today."], ["¿Has visto mis llaves?", "Have you seen my keys?"], ["Nunca hemos estado en México.", "We've never been to Mexico."]]
+        },
+        {
+          "title": "Irregular participles",
+          "body": "The participle never changes after haber: **ellas han hablado**.",
+          "table": {"header": ["verb", "participle"], "rows": [["hacer", "hecho"], ["decir", "dicho"], ["ver", "visto"], ["escribir", "escrito"], ["poner", "puesto"], ["volver", "vuelto"], ["abrir", "abierto"], ["romper", "roto"], ["morir", "muerto"]]},
+          "examples": [["¿Qué has hecho?", "What have you done?"]]
+        },
+        {
+          "title": "Gerund and progressive",
+          "body": "-ar → **-ando**, -er and -ir → **-iendo**. Use **estar + gerund** for an action in progress. Special forms: leyendo, oyendo, yendo, diciendo, durmiendo, pidiendo, pudiendo.",
+          "examples": [["Estoy trabajando.", "I'm working."], ["¿Qué estás leyendo?", "What are you reading?"], ["Los niños están durmiendo.", "The children are sleeping."]]
+        }
+      ]
+    },
+    {
+      "id": "a2-object-pronouns", "level": "A2", "title": "Object pronouns",
+      "summary": "lo, la, le, se lo… and where they go.",
+      "cards": [
+        {
+          "title": "Direct and indirect",
+          "body": "**Direct**: what or whom? **Indirect**: to or for whom? Only the third person differs: **lo, la, los, las** match the noun; **le, les** are the same for men and women.",
+          "table": {"header": ["", "direct", "indirect"], "rows": [["yo", "me", "me"], ["tú", "te", "te"], ["él/ella", "lo, la", "le"], ["nosotros", "nos", "nos"], ["vosotros", "os", "os"], ["ellos/ellas", "los, las", "les"]]},
+          "examples": [["Compro el pan. Lo compro.", "I buy the bread. I buy it."], ["Le doy el regalo a María.", "I give María the present."], ["Lo sé.", "I know."]]
+        },
+        {
+          "title": "Where they go",
+          "body": "**Before** a conjugated verb. **Attached** to an infinitive, a gerund or an affirmative command (or before the whole verb group with querer, poder, ir a…). **Before** a negative command. Attaching may need an accent: comprándolo, dámelo.",
+          "examples": [["Quiero verlo. · Lo quiero ver.", "I want to see it."], ["Estoy leyéndolo.", "I'm reading it."], ["¡Cómpralo! · ¡No lo compres!", "Buy it! · Don't buy it!"]]
+        },
+        {
+          "title": "Two pronouns together",
+          "body": "**Indirect before direct**. **Le, les become se** before lo, la, los, las. The pair stays together.",
+          "examples": [["Me lo das.", "You give it to me."], ["Le doy el libro. → Se lo doy.", "I give him the book. → I give it to him."], ["Te lo voy a dar.", "I'm going to give it to you."]]
+        },
+        {
+          "title": "Le for “him” in Spain",
+          "body": "In Spain you'll also hear **le** instead of lo for a man: **le veo** (I see him). It is accepted for people, never for things: el libro → **lo** leo.",
+          "examples": [["A tu hermano lo conozco. · Le conozco.", "I know your brother."]]
+        }
+      ]
+    },
+    {
+      "id": "a2-future", "level": "A2", "title": "Future and conditional",
+      "summary": "Will, would, and the irregular stems they share.",
+      "cards": [
+        {
+          "title": "Future",
+          "body": "Add **-é, -ás, -á, -emos, -éis, -án** to the whole infinitive. In speech, **ir a + infinitive** is very common.",
+          "examples": [["Mañana lloverá.", "It'll rain tomorrow."], ["Te lo diré luego.", "I'll tell you later."], ["Voy a cocinar esta noche.", "I'm going to cook tonight."]]
+        },
+        {
+          "title": "Conditional",
+          "body": "Add **-ía, -ías, -ía, -íamos, -íais, -ían** to the infinitive. For polite requests, wishes and what would happen.",
+          "examples": [["¿Podría ayudarme?", "Could you help me?"], ["Me gustaría viajar a Chile.", "I'd like to travel to Chile."], ["Yo no haría eso.", "I wouldn't do that."]]
+        },
+        {
+          "title": "Irregular stems",
+          "body": "The future and the conditional share the same stems.",
+          "table": {"header": ["change", "stems"], "rows": [["vowel → d", "tendr-, pondr-, saldr-, vendr-, valdr-"], ["vowel drops", "podr-, sabr-, querr-, habr-, cabr-"], ["shortened", "har- (hacer), dir- (decir)"]]},
+          "examples": [["Tendremos tiempo.", "We'll have time."], ["¿Qué harías tú?", "What would you do?"]]
+        }
+      ]
+    },
+    {
+      "id": "a2-comparisons", "level": "A2", "title": "Comparisons, adverbs and time",
+      "summary": "más que, -mente, hace and desde hace.",
+      "cards": [
+        {
+          "title": "Comparing",
+          "body": "**más … que**, **menos … que**, **tan … como**. Superlative: **el/la más … de**. Irregular: **mejor, peor, mayor, menor**. **-ísimo** means “very”.",
+          "examples": [["Ana es más alta que Luis.", "Ana is taller than Luis."], ["Es el mejor restaurante de la ciudad.", "It's the best restaurant in town."], ["La sopa está riquísima.", "The soup is really tasty."]]
+        },
+        {
+          "title": "Adverbs",
+          "body": "Add **-mente** to the feminine form of the adjective and keep its accent. Common irregular adverbs: **bien, mal, muy, mucho, poco**.",
+          "examples": [["Habla lentamente.", "He speaks slowly."], ["Fácilmente lo encontré.", "I found it easily."], ["Cocinas muy bien.", "You cook very well."]]
+        },
+        {
+          "title": "hace and desde hace",
+          "body": "**hace** + time = “ago”. **desde hace** + time, with the present, is for something that is still going on.",
+          "examples": [["Llegué hace dos días.", "I arrived two days ago."], ["Vivo aquí desde hace cinco años.", "I've lived here for five years."], ["Hace mucho que no te veo.", "I haven't seen you for ages."]]
+        }
+      ]
+    },
+    {
+      "id": "b1-subj-forms", "level": "B1", "title": "Present subjunctive: forms",
+      "summary": "The “opposite vowel” and six special verbs.",
+      "cards": [
+        {
+          "title": "The opposite vowel",
+          "body": "Take the **yo** present, drop **-o** and switch vowel: -ar verbs take **-e**, -er and -ir verbs take **-a**. Irregular yo forms carry over: tengo → **tenga**, hago → **haga**, digo → **diga**, veo → **vea**.",
+          "table": {"header": ["", "hablar", "comer", "vivir"], "rows": [["yo", "hable", "coma", "viva"], ["tú", "hables", "comas", "vivas"], ["él/ella", "hable", "coma", "viva"], ["nosotros", "hablemos", "comamos", "vivamos"], ["vosotros", "habléis", "comáis", "viváis"], ["ellos/ellas", "hablen", "coman", "vivan"]]},
+          "examples": [["Quiero que hables con él.", "I want you to talk to him."]]
+        },
+        {
+          "title": "Six special verbs",
+          "body": "These don't follow the yo rule.",
+          "table": {"header": ["verb", "subjunctive"], "rows": [["dar", "dé, des, dé, demos, deis, den"], ["estar", "esté, estés, esté…"], ["haber", "haya, hayas, haya…"], ["ir", "vaya, vayas, vaya…"], ["saber", "sepa, sepas, sepa…"], ["ser", "sea, seas, sea…"]]},
+          "examples": [["Ojalá haga buen tiempo.", "I hope the weather's good."], ["No creo que sea verdad.", "I don't think it's true."]]
+        },
+        {
+          "title": "Stem and spelling changes",
+          "body": "Boot verbs keep their change. -ar and -er verbs don't change in nosotros/vosotros (**pensemos, volvamos**), but these -ir verbs take i or u there (**sintamos, durmamos, pidamos**). Spelling keeps the sound: **busque, pague, empiece, coja**.",
+          "examples": [["Espero que duermas bien.", "I hope you sleep well."]]
+        }
+      ]
+    },
+    {
+      "id": "b1-subj-triggers", "level": "B1", "title": "Subjunctive triggers",
+      "summary": "Wishes, emotions, doubt: WEIRDO.",
+      "cards": [
+        {
+          "title": "Indicative or subjunctive",
+          "body": "**Indicative**: what is, or what you believe. **Subjunctive**: what you want, feel or doubt, usually after **que**. It can describe real facts too: me alegra que estés aquí.",
+          "examples": [["Sé que viene.", "I know he's coming."], ["Quiero que vengas.", "I want you to come."], ["Creo que es verdad. · No creo que sea verdad.", "I think it's true. · I don't think it's true."]]
+        },
+        {
+          "title": "WEIRDO",
+          "body": "A memory aid with gaps: certainty takes the indicative (**es cierto que viene**).",
+          "table": {"header": ["", "", "trigger"], "rows": [["W", "wishes", "quiero que"], ["E", "emotions", "me alegra que"], ["I", "impersonal", "es importante que"], ["R", "requests, advice", "te recomiendo que"], ["D", "doubt, denial", "dudo que"], ["O", "ojalá", "ojalá (que)"]]},
+          "examples": [["Es importante que estudies.", "It's important that you study."], ["Te recomiendo que lo leas.", "I recommend you read it."]]
+        },
+        {
+          "title": "Your own action or someone else's",
+          "body": "For your own action use the **infinitive**; for someone else's, **que + subjunctive**.",
+          "examples": [["Quiero ir.", "I want to go."], ["Quiero que vayas.", "I want you to go."]]
+        },
+        {
+          "title": "More triggers",
+          "body": "esperar que, pedir que, exigir que, prohibir que · me molesta que, es una pena que · negar que, no estar seguro de que, es posible que, es probable que.",
+          "examples": [["Es una pena que no puedas venir.", "It's a shame you can't come."], ["Es posible que llueva.", "It might rain."]]
+        }
+      ]
+    },
+    {
+      "id": "b1-subj-time", "level": "B1", "title": "Subjunctive with time and purpose",
+      "summary": "cuando llegue, para que, antes de que.",
+      "cards": [
+        {
+          "title": "Time words",
+          "body": "**cuando, en cuanto, hasta que, después de que, mientras**: subjunctive for something that hasn't happened yet, indicative for habits and past facts.",
+          "examples": [["Te llamo cuando llegue.", "I'll call you when I arrive."], ["Siempre te llamo cuando llego.", "I always call you when I arrive."], ["Cuando llegué, te llamé.", "When I arrived, I called you."]]
+        },
+        {
+          "title": "Always subjunctive",
+          "body": "**para que, sin que, antes de que, a menos que, con tal de que, en caso de que**. Same subject: use the infinitive (**antes de comer**).",
+          "examples": [["Te llamo para que lo sepas.", "I'm calling so that you know."], ["Salimos antes de que llueva.", "We'll leave before it rains."], ["Salió antes de que llegáramos.", "He left before we arrived."]]
+        },
+        {
+          "title": "Someone, anyone",
+          "body": "People or things not yet identified take the subjunctive.",
+          "examples": [["Busco a alguien que hable inglés.", "I'm looking for someone who speaks English (anyone)."], ["Conozco a alguien que habla inglés.", "I know someone who speaks English."]]
+        },
+        {
+          "title": "Si",
+          "body": "An open condition with **si** never takes the present subjunctive.",
+          "examples": [["Si tienes tiempo, ven.", "If you have time, come."]]
+        }
+      ]
+    },
+    {
+      "id": "b1-commands", "level": "B1", "title": "Commands",
+      "summary": "habla, no hables, hable usted.",
+      "cards": [
+        {
+          "title": "The forms",
+          "body": "Affirmative **tú** = the él/ella present. **Vosotros**: -ad, -ed, -id. **Usted, ustedes, nosotros** and **all negative commands** use the subjunctive.",
+          "table": {"header": ["", "hablar", "comer", "vivir"], "rows": [["tú", "habla", "come", "vive"], ["usted", "hable", "coma", "viva"], ["nosotros", "hablemos", "comamos", "vivamos"], ["vosotros", "hablad", "comed", "vivid"], ["ustedes", "hablen", "coman", "vivan"]]},
+          "examples": [["¡Habla más despacio!", "Speak more slowly!"], ["Hablemos.", "Let's talk."]]
+        },
+        {
+          "title": "Irregular tú commands",
+          "body": "**ven, di, haz, ve, pon, sal, sé, ten**.",
+          "examples": [["¡Ven aquí!", "Come here!"], ["Haz los deberes.", "Do your homework."], ["Ten cuidado.", "Be careful."]]
+        },
+        {
+          "title": "Negatives and pronouns",
+          "body": "Negative: **no + subjunctive** (no hables, no habléis). Pronouns attach to affirmative commands only; negatives put them before the verb.",
+          "examples": [["No comas tanto.", "Don't eat so much."], ["Siéntese, por favor.", "Please sit down. (formal)"], ["¡Dámelo! · ¡No me lo des!", "Give it to me! · Don't give it to me!"]]
+        }
+      ]
+    },
+    {
+      "id": "b1-por-para", "level": "B1", "title": "Por vs para",
+      "summary": "Two ways to say “for”.",
+      "cards": [
+        {
+          "title": "Back or forward",
+          "body": "**Para** looks forward to a goal: purpose, destination, recipient, deadline, opinion. **Por** looks back at a cause, or at the way: reason, route, exchange, means, rate, who did it.",
+          "examples": [["Lo hice por ti.", "I did it for you (for your sake)."], ["Lo compré para ti.", "I bought it for you (it's yours)."]]
+        },
+        {
+          "title": "Por",
+          "body": "Reason · movement through · exchange · time of day and means · “by” and “per”.",
+          "examples": [["No vine por el mal tiempo.", "I didn't come because of the bad weather."], ["Caminamos por la playa.", "We walked along the beach."], ["Pagué 50 euros por el libro.", "I paid 50 euros for the book."], ["Hablamos por teléfono.", "We talked on the phone."], ["Gana quince euros por hora.", "She earns fifteen euros an hour."]]
+        },
+        {
+          "title": "Para",
+          "body": "Purpose (“in order to”) · destination · recipient and employer · deadline · opinion and comparison.",
+          "examples": [["Estudio para aprender.", "I study to learn."], ["Salgo para Madrid mañana.", "I'm leaving for Madrid tomorrow."], ["Trabajo para una empresa.", "I work for a company."], ["Los deberes son para el lunes.", "The homework is for Monday."], ["Para mí, es difícil.", "For me, it's difficult."]]
+        },
+        {
+          "title": "Fixed expressions",
+          "body": "Thanks is always **gracias por**. Durations: in Spain **estudié tres horas**; in much of Latin America also **estudié por tres horas**.",
+          "table": {"header": ["", ""], "rows": [["por favor", "please"], ["por fin", "at last"], ["por supuesto", "of course"], ["por eso", "that's why"], ["por cierto", "by the way"], ["por si acaso", "just in case"], ["para siempre", "forever"], ["para nada", "not at all"]]},
+          "examples": [["Gracias por tu ayuda.", "Thanks for your help."]]
+        }
+      ]
+    },
+    {
+      "id": "b1-pluperfect", "level": "B1", "title": "Pluperfect and relative pronouns",
+      "summary": "had done; who, which, what.",
+      "cards": [
+        {
+          "title": "Pluperfect",
+          "body": "**había, habías, había, habíamos, habíais, habían** + participle: something that happened before another past event.",
+          "examples": [["Cuando llegué, el tren ya había salido.", "When I arrived, the train had already left."], ["No había comido antes.", "I hadn't eaten before."], ["Dijo que lo habían visto.", "He said they had seen it."]]
+        },
+        {
+          "title": "que, quien, lo que, donde",
+          "body": "**que** (who, that, which) is the most common. **quien(es)** for people after a preposition. **lo que** means “what, the thing that”. **donde** for places.",
+          "examples": [["El chico que vive aquí es médico.", "The boy who lives here is a doctor."], ["La mujer con quien hablé es mi tía.", "The woman I spoke to is my aunt."], ["No entiendo lo que dices.", "I don't understand what you're saying."]]
+        }
+      ]
+    },
+    {
+      "id": "b2-imp-subj", "level": "B2", "title": "Imperfect subjunctive and if-clauses",
+      "summary": "si tuviera, como si, quería que.",
+      "cards": [
+        {
+          "title": "Forms",
+          "body": "Take the **ellos preterite**, drop **-ron**, add **-ra, -ras, -ra, -ramos, -rais, -ran**. The -se forms mean the same (hablase). Nosotros carries an accent: **habláramos**.",
+          "table": {"header": ["", "hablar", "tener", "ser / ir"], "rows": [["yo", "hablara", "tuviera", "fuera"], ["tú", "hablaras", "tuvieras", "fueras"], ["él/ella", "hablara", "tuviera", "fuera"], ["nosotros", "habláramos", "tuviéramos", "fuéramos"], ["vosotros", "hablarais", "tuvierais", "fuerais"], ["ellos/ellas", "hablaran", "tuvieran", "fueran"]]},
+          "examples": [["Quería que me ayudaras.", "I wanted you to help me."]]
+        },
+        {
+          "title": "After a past main verb",
+          "body": "When a past or conditional main verb needs the subjunctive, use the imperfect subjunctive for the same or a later time.",
+          "examples": [["Me pidió que viniera.", "She asked me to come."], ["Sería mejor que lo supieras.", "It would be better for you to know."]]
+        },
+        {
+          "title": "Unreal conditions",
+          "body": "**si + imperfect subjunctive**, then the **conditional**. Also after **como si**.",
+          "examples": [["Si tuviera dinero, compraría una casa.", "If I had money, I'd buy a house."], ["Si fuera tú, no iría.", "If I were you, I wouldn't go."], ["Habla como si lo supiera.", "He talks as if he knew."]]
+        }
+      ]
+    },
+    {
+      "id": "b2-compound", "level": "B2", "title": "Compound tenses",
+      "summary": "haber + participle in every mood.",
+      "cards": [
+        {
+          "title": "The six compound tenses",
+          "body": "Only **haber** changes; the participle stays the same. The pluperfect subjunctive also has **hubiese**.",
+          "table": {"header": ["tense", "yo form"], "rows": [["present perfect", "he hablado"], ["pluperfect", "había hablado"], ["future perfect", "habré hablado"], ["conditional perfect", "habría hablado"], ["perfect subjunctive", "haya hablado"], ["pluperfect subjunctive", "hubiera hablado"]]},
+          "examples": [["Para el lunes habré terminado.", "I'll have finished by Monday."], ["Yo lo habría hecho.", "I would have done it."]]
+        },
+        {
+          "title": "Subjunctive pasts",
+          "body": "**Perfect subjunctive** for a finished action after a present trigger; **pluperfect subjunctive** for something earlier after a past trigger, and in unreal past conditions.",
+          "examples": [["Dudo que haya llegado.", "I doubt she has arrived."], ["Dudaba que hubieras terminado.", "I doubted you had finished."], ["Si lo hubiera sabido, habría venido.", "If I had known, I would have come."]]
+        }
+      ]
+    },
+    {
+      "id": "b2-two-moods", "level": "B2", "title": "One trigger, two moods",
+      "summary": "When the meaning, not the word, decides.",
+      "cards": [
+        {
+          "title": "Belief and doubt",
+          "body": "Believing takes the indicative, so negating a belief usually takes the subjunctive. With **dudar** it is the other way round.",
+          "examples": [["Pienso que viene. · No pienso que venga.", "I think he's coming. · I don't think he's coming."], ["Dudo que tenga razón. · No dudo que tiene razón.", "I doubt he's right. · I don't doubt he's right."]]
+        },
+        {
+          "title": "aunque",
+          "body": "Indicative for a known fact; subjunctive for a possibility, or for a fact you brush aside.",
+          "examples": [["Aunque llueve, salgo.", "Although it's raining, I'm going out."], ["Aunque llueva, saldré.", "Even if it rains, I'll go out."]]
+        },
+        {
+          "title": "quizás, tal vez",
+          "body": "Before the verb they allow both moods; the subjunctive sounds less sure.",
+          "examples": [["Tal vez viene mañana.", "Maybe he'll come tomorrow."], ["Tal vez venga mañana.", "Maybe he'll come tomorrow (less sure)."]]
+        },
+        {
+          "title": "decir, sentir, siempre que",
+          "body": "**decir que**: reporting (indicative) or an order (subjunctive). **sentir que**: feel (indicative) or be sorry (subjunctive). **siempre que**: whenever (indicative) or provided that (subjunctive).",
+          "examples": [["Dice que viene. · Dice que vengas.", "He says he's coming. · He's telling you to come."], ["Siento que estés enfermo.", "I'm sorry you're ill."], ["Puedes salir siempre que termines los deberes.", "You can go out provided you finish your homework."]]
+        },
+        {
+          "title": "Fixed expressions",
+          "body": "Set phrases built on the subjunctive.",
+          "table": {"header": ["", ""], "rows": [["pase lo que pase", "whatever happens"], ["sea lo que sea", "whatever it is"], ["cueste lo que cueste", "whatever it costs"], ["sea como sea", "be that as it may"], ["quieras o no", "whether you like it or not"]]},
+          "examples": [["Pase lo que pase, te llamo.", "Whatever happens, I'll call you."]]
+        }
+      ]
+    },
+    {
+      "id": "b2-endings", "level": "B2", "title": "All verb endings at a glance",
+      "summary": "Every simple tense of hablar and comer, and where the accents go.",
+      "cards": [
+        {
+          "title": "-ar verbs: hablar",
+          "body": "Each row runs yo, tú, él/ella, nosotros, vosotros, ellos/ellas.",
+          "table": {"header": ["tense", "forms"], "rows": [["present", "hablo, hablas, habla, hablamos, habláis, hablan"], ["preterite", "hablé, hablaste, habló, hablamos, hablasteis, hablaron"], ["imperfect", "hablaba, hablabas, hablaba, hablábamos, hablabais, hablaban"], ["future", "hablaré, hablarás, hablará, hablaremos, hablaréis, hablarán"], ["conditional", "hablaría, hablarías, hablaría, hablaríamos, hablaríais, hablarían"], ["pres. subjunctive", "hable, hables, hable, hablemos, habléis, hablen"], ["imp. subjunctive", "hablara, hablaras, hablara, habláramos, hablarais, hablaran"]]},
+          "examples": []
+        },
+        {
+          "title": "-er and -ir verbs: comer",
+          "body": "Vivir takes the same endings except in the present nosotros and vosotros (vivimos, vivís) and the vosotros command (vivid).",
+          "table": {"header": ["tense", "forms"], "rows": [["present", "como, comes, come, comemos, coméis, comen"], ["preterite", "comí, comiste, comió, comimos, comisteis, comieron"], ["imperfect", "comía, comías, comía, comíamos, comíais, comían"], ["future", "comeré, comerás, comerá, comeremos, comeréis, comerán"], ["conditional", "comería, comerías, comería, comeríamos, comeríais, comerían"], ["pres. subjunctive", "coma, comas, coma, comamos, comáis, coman"], ["imp. subjunctive", "comiera, comieras, comiera, comiéramos, comierais, comieran"]]},
+          "examples": []
+        },
+        {
+          "title": "Where the accents go",
+          "body": "**Preterite**: regular yo and él (hablé, comió). **Imperfect**: every -er/-ir form and -ar nosotros (comía, hablábamos). **Future**: all but nosotros. **Conditional**: every form. **Imperfect subjunctive**: nosotros (habláramos). **Vosotros** present and present subjunctive: habláis, comáis.",
+          "examples": [["Ayer hablé con ella.", "Yesterday I spoke to her. (hable = subjunctive)"], ["De niño comía mucho.", "As a child I ate a lot. (not comaba)"], ["Mañana hablaré.", "I'll speak tomorrow. (not hablré)"]]
+        }
+      ]
+    },
+    {
+      "id": "b2-accidental-se", "level": "B2", "title": "Accidental se",
+      "summary": "se me olvidó: when things just happen.",
+      "cards": [
+        {
+          "title": "It happened to me",
+          "body": "For accidents, Spanish makes the **thing** the subject and the person an indirect object: **se + me/te/le/nos/os/les + verb**. The verb agrees with the thing.",
+          "examples": [["Se me olvidó la llave.", "I forgot the key."], ["Se me olvidaron las llaves.", "I forgot the keys."], ["Se le cayó el vaso.", "He dropped the glass."], ["Se nos rompió la tele.", "Our TV broke."]]
+        }
+      ]
+    }
+  ]
+}

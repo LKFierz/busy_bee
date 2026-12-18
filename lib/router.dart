@@ -8,6 +8,7 @@ import 'features/learning/my_learning_screen.dart';
 import 'features/learning/practice_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/theory/theory_screen.dart';
+import 'features/theory/topic_screen.dart';
 
 /// One router per app instance (the app is rebuilt after a backup restore).
 final routerProvider = Provider<GoRouter>((ref) {
@@ -23,7 +24,21 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [GoRoute(path: '/explore', builder: (context, state) => const ExploreScreen())],
           ),
           StatefulShellBranch(
-            routes: [GoRoute(path: '/theory', builder: (context, state) => const TheoryScreen())],
+            routes: [
+              GoRoute(
+                path: '/theory',
+                builder: (context, state) => const TheoryScreen(),
+                routes: [
+                  GoRoute(
+                    path: ':topicId',
+                    builder: (context, state) {
+                      final id = state.pathParameters['topicId']!;
+                      return TopicScreen(key: ValueKey(id), topicId: id);
+                    },
+                  ),
+                ],
+              ),
+            ],
           ),
           StatefulShellBranch(
             routes: [GoRoute(path: '/learning', builder: (context, state) => const MyLearningScreen())],

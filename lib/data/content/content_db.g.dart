@@ -3866,20 +3866,21 @@ abstract class _$ContentDb extends GeneratedDatabase {
     ).asyncMap(this.verbs.mapFromRow);
   }
 
-  Selectable<TheoryTopic> topicsForLevel(String level) {
+  Selectable<AllTopicsResult> allTopics() {
     return customSelect(
-      'SELECT * FROM theory_topics WHERE level = ?1 ORDER BY ord',
-      variables: [Variable<String>(level)],
-      readsFrom: {this.theoryTopics},
-    ).asyncMap(this.theoryTopics.mapFromRow);
-  }
-
-  Selectable<TheoryTopic> topicById(String id) {
-    return customSelect(
-      'SELECT * FROM theory_topics WHERE id = ?1',
-      variables: [Variable<String>(id)],
-      readsFrom: {this.theoryTopics},
-    ).asyncMap(this.theoryTopics.mapFromRow);
+      'SELECT t.*, (SELECT COUNT(*) FROM theory_cards AS c WHERE c.topic_id = t.id) AS cards FROM theory_topics AS t ORDER BY t.ord',
+      variables: [],
+      readsFrom: {this.theoryCards, this.theoryTopics},
+    ).map(
+      (QueryRow row) => AllTopicsResult(
+        id: row.read<String>('id'),
+        level: row.read<String>('level'),
+        ord: row.read<int>('ord'),
+        title: row.read<String>('title'),
+        summary: row.read<String>('summary'),
+        cards: row.read<int>('cards'),
+      ),
+    );
   }
 
   Selectable<TheoryCard> cardsForTopic(String topicId) {
@@ -3888,14 +3889,6 @@ abstract class _$ContentDb extends GeneratedDatabase {
       variables: [Variable<String>(topicId)],
       readsFrom: {this.theoryCards},
     ).asyncMap(this.theoryCards.mapFromRow);
-  }
-
-  Selectable<TopicCountsResult> topicCounts() {
-    return customSelect(
-      'SELECT level, COUNT(*) AS topics FROM theory_topics GROUP BY level',
-      variables: [],
-      readsFrom: {this.theoryTopics},
-    ).map((QueryRow row) => TopicCountsResult(level: row.read<String>('level'), topics: row.read<int>('topics')));
   }
 
   Selectable<StarterBookListResult> starterBookList() {
@@ -5845,10 +5838,21 @@ class FormsLookupResult {
   FormsLookupResult({required this.verbId, required this.tense, required this.person, required this.infinitive});
 }
 
-class TopicCountsResult {
+class AllTopicsResult {
+  final String id;
   final String level;
-  final int topics;
-  TopicCountsResult({required this.level, required this.topics});
+  final int ord;
+  final String title;
+  final String summary;
+  final int cards;
+  AllTopicsResult({
+    required this.id,
+    required this.level,
+    required this.ord,
+    required this.title,
+    required this.summary,
+    required this.cards,
+  });
 }
 
 class StarterBookListResult {

@@ -90,6 +90,8 @@ class _VocabExploreTabState extends ConsumerState<VocabExploreTab> with Automati
               return DrillCard(
                 key: ValueKey(_n),
                 item: item,
+                // Not on the very first card, so the keyboard doesn't cover the navigation at launch.
+                autofocus: _n > 1,
                 onDone: (_) => setState(_load),
                 afterAnswer: (context, correct) => item.target == null
                     ? const SizedBox.shrink()

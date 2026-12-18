@@ -11,12 +11,22 @@ import 'drill_item.dart';
 /// on; [afterAnswer] can add actions below the feedback (e.g. "Add to My
 /// learning?").
 class DrillCard extends StatefulWidget {
-  const DrillCard({super.key, required this.item, required this.onDone, this.afterAnswer, this.nextLabel = 'Next'});
+  const DrillCard({
+    super.key,
+    required this.item,
+    required this.onDone,
+    this.afterAnswer,
+    this.nextLabel = 'Next',
+    this.autofocus = true,
+  });
 
   final DrillItem item;
   final void Function(bool correct) onDone;
   final Widget Function(BuildContext context, bool correct)? afterAnswer;
   final String nextLabel;
+
+  /// Whether the answer field takes focus (and opens the keyboard) at once.
+  final bool autofocus;
 
   @override
   State<DrillCard> createState() => _DrillCardState();
@@ -129,7 +139,7 @@ class _DrillCardState extends State<DrillCard> {
           TextField(
             controller: _controller,
             focusNode: _focus,
-            autofocus: true,
+            autofocus: widget.autofocus,
             readOnly: _finished,
             autocorrect: false,
             textInputAction: TextInputAction.done,

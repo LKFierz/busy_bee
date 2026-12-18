@@ -46,10 +46,9 @@ participleLookup: SELECT * FROM verbs WHERE participle = :form OR gerund = :form
 
 -- Theory -----------------------------------------------------------------------
 
-topicsForLevel: SELECT * FROM theory_topics WHERE level = :level ORDER BY ord;
-topicById: SELECT * FROM theory_topics WHERE id = :id;
+allTopics: SELECT t.*, (SELECT COUNT(*) FROM theory_cards c WHERE c.topic_id = t.id) AS cards
+  FROM theory_topics t ORDER BY t.ord;
 cardsForTopic: SELECT * FROM theory_cards WHERE topic_id = :topicId ORDER BY ord;
-topicCounts: SELECT level, COUNT(*) AS topics FROM theory_topics GROUP BY level;
 
 -- Starter books ----------------------------------------------------------------
 

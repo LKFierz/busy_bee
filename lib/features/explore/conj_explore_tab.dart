@@ -93,6 +93,8 @@ class _ConjExploreTabState extends ConsumerState<ConjExploreTab> with AutomaticK
               return DrillCard(
                 key: ValueKey(_n),
                 item: item,
+                // Not on the very first card, so the keyboard doesn't cover the navigation at launch.
+                autofocus: _n > 1,
                 onDone: (_) => setState(_load),
                 afterAnswer: (context, correct) => AddToLearningPrompt(target: item.target!, wasWrong: !correct),
               );

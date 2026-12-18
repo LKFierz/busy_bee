@@ -159,7 +159,8 @@ class SettingsScreen extends ConsumerWidget {
           'Words: Wiktionary (CC BY-SA 4.0), via kaikki.org.\n'
           'Word frequencies: OpenSubtitles 2018 list by Hermit Dave (CC BY-SA 4.0).\n'
           'Phrases: Tatoeba (CC BY 2.0 FR).\n'
-          'Verb conjugations: Fred Jehle’s Spanish verb database, plus Wiktionary.\n'
+          'Verb conjugations: Fred Jehle’s Spanish verb database (CC BY-NC-SA 3.0), plus Wiktionary.\n'
+          'Grammar cards: condensed from the free Spanish Grammar cheat sheets (spanishgrammar.co.uk).\n'
           'Starter books: Project Gutenberg (public domain).',
     );
   }

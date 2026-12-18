@@ -778,8 +778,8 @@ def build(args) -> None:
         ))
 
     # ---- finish --------------------------------------------------------------
+    # No build time here: the same sources must give the same file (and version).
     db.executemany("INSERT INTO meta VALUES (?,?)", [
-        ("built_at", time.strftime("%Y-%m-%dT%H:%M:%S")),
         ("words", str(len(word_rank))),
         ("phrases", str(len(phrases))),
         ("verbs", str(len(verb_rows))),
@@ -792,7 +792,8 @@ def build(args) -> None:
 
     OUT_GZ.parent.mkdir(parents=True, exist_ok=True)
     raw = db_path.read_bytes()
-    with gzip.open(OUT_GZ, "wb", compresslevel=9) as out:
+    # mtime=0 and no file name keep the archive byte-for-byte reproducible.
+    with open(OUT_GZ, "wb") as f, gzip.GzipFile(filename="", mode="wb", fileobj=f, compresslevel=9, mtime=0) as out:
         out.write(raw)
     version = hashlib.sha256(raw).hexdigest()[:16]
     OUT_VERSION.write_text(version + "\n")

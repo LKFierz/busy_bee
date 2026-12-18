@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../widgets/bee_app_bar.dart';
 import '../books/books_list_tab.dart';
+import '../notes/notes_tab.dart';
 import 'conj_list_tab.dart';
 import 'vocab_list_tab.dart';
 
@@ -27,14 +28,7 @@ class MyLearningScreen extends StatelessWidget {
             ],
           ),
         ),
-        body: TabBarView(
-          children: [
-            VocabListTab(),
-            ConjListTab(),
-            BooksListTab(),
-            Center(child: Text('Notes')),
-          ],
-        ),
+        body: TabBarView(children: [VocabListTab(), ConjListTab(), BooksListTab(), NotesTab()]),
       ),
     );
   }

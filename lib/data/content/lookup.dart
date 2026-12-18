@@ -1,0 +1,204 @@
+import '../../core/normalize.dart';
+import '../../core/tenses.dart';
+import 'content_db.dart';
+
+/// Finds dictionary words and verb forms for text the learner selected,
+/// e.g. in a book: "casas" → casa, "dámelo" → dar (command), "había visto" →
+/// ver (pluperfect).
+
+const _articles = {'el', 'la', 'los', 'las', 'un', 'una', 'unos', 'unas', 'lo'};
+const _clitics = ['nos', 'los', 'las', 'les', 'me', 'te', 'se', 'os', 'lo', 'la', 'le'];
+
+/// Simple tenses in the order a form is attributed to them when it is
+/// ambiguous (hable: present subjunctive before command).
+const _tensePriority = [
+  Tense.present,
+  Tense.preterite,
+  Tense.imperfect,
+  Tense.future,
+  Tense.conditional,
+  Tense.presentSubjunctive,
+  Tense.imperfectSubjunctive,
+  Tense.imperative,
+  Tense.imperativeNegative,
+];
+
+/// Lower case, single spaces, without surrounding punctuation (¿¡«»"., …).
+String cleanSelection(String text) {
+  final collapsed = text.replaceAll(RegExp(r'\s+'), ' ').trim().toLowerCase();
+  return collapsed.replaceAll(RegExp(r'^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$', unicode: true), '');
+}
+
+String _withoutAcute(String s) =>
+    s.replaceAll('á', 'a').replaceAll('é', 'e').replaceAll('í', 'i').replaceAll('ó', 'o').replaceAll('ú', 'u');
+
+/// The dictionary word for [text]: the word itself, an inflected form
+/// (casas → casa) or the word after an article (la casa → casa).
+Future<Word?> findWord(ContentDb db, String text) async {
+  final key = cleanSelection(text);
+  if (key.isEmpty) return null;
+  final candidates = [key];
+  final parts = key.split(' ');
+  if (parts.length > 1 && _articles.contains(parts.first)) candidates.add(parts.skip(1).join(' '));
+  for (final c in candidates) {
+    final word = (await db.wordsByText(c).get()).firstOrNull ?? (await db.wordsByForm(c).get()).firstOrNull;
+    if (word != null) return word;
+  }
+  // Verb with attached pronouns: levantarse, dámelo.
+  if (parts.length == 1) {
+    final verb = await findVerb(db, key);
+    if (verb != null && verb.verb.wordId != null) return db.wordById(verb.verb.wordId!).getSingleOrNull();
+  }
+  return null;
+}
+
+/// A verb found in selected text, with the tense the form belongs to.
+class VerbHit {
+  const VerbHit(this.verb, this.tense, {this.person});
+
+  final Verb verb;
+  final Tense tense;
+  final Person? person;
+
+  @override
+  String toString() => '${verb.infinitive} ${tense.id}${person == null ? '' : ' ${person!.name}'}';
+}
+
+/// The verb behind a conjugated form, if [text] is one (or haber + participle,
+/// or a form with attached pronouns).
+Future<VerbHit?> findVerb(ContentDb db, String text) async {
+  var tokens = cleanSelection(text).split(' ').where((t) => t.isNotEmpty).toList();
+  if (tokens.isEmpty || tokens.length > 4) return null;
+  var negative = false;
+  if (tokens.length > 1 && tokens.first == 'no') {
+    negative = true;
+    tokens = tokens.sublist(1);
+  }
+  while (tokens.length > 1 && (subjectPronouns.contains(tokens.first) || _clitics.contains(tokens.first))) {
+    tokens = tokens.sublist(1);
+  }
+  if (tokens.length == 2) return _compound(db, tokens[0], tokens[1]);
+  if (tokens.length != 1) return null;
+  final form = tokens.single;
+
+  // Reflexive infinitives (levantarse) are only extra Jehle entries: prefer
+  // the plain verb found by removing the pronoun.
+  final direct = await _lookupForm(db, form, negative);
+  if (direct != null && direct.verb.rank < _extraRank) return direct;
+  for (final stem in _encliticStems(form)) {
+    final hit = await _lookupForm(db, stem, negative);
+    if (hit != null) return hit;
+  }
+  return direct;
+}
+
+/// Verbs ranked from here on are only in the conjugation tables, not in the
+/// frequency list (see tools/build_db.py).
+const _extraRank = 100000;
+
+/// The most frequent verb that [form] can belong to: as a conjugated form,
+/// an infinitive, a participle or a gerund (visto → ver, not vestir).
+Future<VerbHit?> _lookupForm(ContentDb db, String form, bool negative) async {
+  final hits = <VerbHit>[];
+  final rows = await db.formsLookup(form).get();
+  if (rows.isNotEmpty) {
+    final verbId = rows.first.verbId;
+    int rank(Tense t) => negative && t == Tense.imperativeNegative ? -1 : _tensePriority.indexOf(t);
+    ({Tense tense, int person})? best;
+    for (final r in rows.where((r) => r.verbId == verbId)) {
+      final tense = Tense.byId(r.tense);
+      if (tense == null || (tense == Tense.imperativeNegative && !negative)) continue;
+      if (best == null || rank(tense) < rank(best.tense)) best = (tense: tense, person: r.person);
+    }
+    if (best != null) {
+      final verb = await db.verbById(verbId).getSingle();
+      hits.add(VerbHit(verb, best.tense, person: Person.values[best.person]));
+    }
+  }
+  final infinitive = await db.verbByInfinitive(form).getSingleOrNull();
+  if (infinitive != null) hits.add(VerbHit(infinitive, Tense.present));
+  final byParticiple = (await db.participleLookup(form).get()).firstOrNull;
+  if (byParticiple != null) {
+    hits.add(VerbHit(byParticiple, byParticiple.participle == form ? Tense.presentPerfect : Tense.present));
+  }
+  if (hits.isEmpty) return null;
+  return hits.reduce((a, b) => b.verb.rank < a.verb.rank ? b : a);
+}
+
+/// haber + participle: he visto, habíamos comido, hubiera dicho.
+Future<VerbHit?> _compound(ContentDb db, String aux, String participle) async {
+  final haber = (await db.formsLookup(aux).get()).where((r) => r.infinitive == 'haber');
+  Tense? tense;
+  for (final h in haber) {
+    tense = Tense.values.where((t) => t.haber == h.tense).firstOrNull;
+    if (tense != null) break;
+  }
+  if (tense == null) return null;
+  final verb = (await db.participleLookup(participle).get()).where((v) => v.participle == participle).firstOrNull;
+  return verb == null ? null : VerbHit(verb, tense);
+}
+
+/// Stems left after removing attached pronouns, with the accent they force
+/// removed: dámelo → dáme, dame, dá, da; sentaos → senta, sentad.
+Iterable<String> _encliticStems(String form) sync* {
+  var rest = form;
+  for (var i = 0; i < 3; i++) {
+    final clitic = _clitics.where((c) => rest.endsWith(c) && rest.length - c.length >= 2).firstOrNull;
+    if (clitic == null) return;
+    rest = rest.substring(0, rest.length - clitic.length);
+    yield rest;
+    final plain = _withoutAcute(rest);
+    if (plain != rest) yield plain;
+    if (clitic == 'os') yield '${plain}d';
+    if (clitic == 'nos') yield '${plain}s';
+  }
+}
+
+final _letter = RegExp(r'[\p{L}\p{N}]', unicode: true);
+
+/// Where [selection] occurs in [text] as whole words (not inside a longer
+/// word), searching from [start]; -1 if it doesn't.
+int findWhole(String text, String selection, [int start = 0]) {
+  if (selection.isEmpty) return -1;
+  var at = text.indexOf(selection, start);
+  while (at >= 0) {
+    final end = at + selection.length;
+    final before = at == 0 || !_letter.hasMatch(text[at - 1]);
+    final after = end >= text.length || !_letter.hasMatch(text[end]);
+    if (before && after) return at;
+    at = text.indexOf(selection, at + 1);
+  }
+  return -1;
+}
+
+/// The sentence of [text] that contains [selection] (or null), with
+/// whitespace tidied, at most about 240 characters.
+String? sentenceAround(String text, String selection) {
+  final sel = selection.trim();
+  final at = findWhole(text, sel);
+  return at < 0 ? null : sentenceAt(text, at, sel.length);
+}
+
+/// The sentence of [text] around characters [at] to [at] + [length].
+String? sentenceAt(String text, int at, int length) {
+  final sel = text.substring(at, at + length);
+  const enders = '.!?…;\n';
+  var start = at;
+  while (start > 0 && !enders.contains(text[start - 1])) {
+    start--;
+  }
+  var end = at + length;
+  while (end < text.length && !enders.contains(text[end])) {
+    end++;
+  }
+  if (end < text.length && text[end] != '\n') end++;
+  var sentence = text.substring(start, end).replaceAll(RegExp(r'\s+'), ' ').trim();
+  sentence = sentence.replaceAll(RegExp(r'^[—–\-\s]+'), '');
+  if (sentence.length > 240) {
+    final i = sentence.indexOf(sel);
+    final from = (i - 100).clamp(0, sentence.length);
+    final to = (i + sel.length + 100).clamp(0, sentence.length);
+    sentence = '${from > 0 ? '…' : ''}${sentence.substring(from, to).trim()}${to < sentence.length ? '…' : ''}';
+  }
+  return sentence.isEmpty || sentence == sel ? null : sentence;
+}

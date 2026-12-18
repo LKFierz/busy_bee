@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/normalize.dart';
 import '../../core/srs.dart';
+import '../../data/content/content_db.dart';
+import '../../data/content/lookup.dart';
 import '../../data/services.dart';
 import '../../data/user/user_db.dart';
 import '../drill/drill_repository.dart';
@@ -130,33 +133,66 @@ class AddVocabDialog extends ConsumerStatefulWidget {
 class _AddVocabDialogState extends ConsumerState<AddVocabDialog> {
   late final _spanish = TextEditingController(text: widget.spanish);
   final _english = TextEditingController();
+  Timer? _debounce;
+  String _looked = '';
+  ({Word word, String meaning})? _found;
   String? _error;
 
   @override
+  void initState() {
+    super.initState();
+    _lookup();
+  }
+
+  @override
   void dispose() {
+    _debounce?.cancel();
     _spanish.dispose();
     _english.dispose();
     super.dispose();
+  }
+
+  void _onSpanishChanged(String _) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 300), _lookup);
+  }
+
+  /// Looks the Spanish up in the dictionary (casas → casa).
+  Future<void> _lookup() async {
+    final text = _spanish.text.trim();
+    if (text == _looked) return;
+    _looked = text;
+    final word = text.isEmpty ? null : await findWord(ref.read(contentDbProvider), text);
+    final meaning = word == null
+        ? ''
+        : await ref.read(drillRepositoryProvider).wordSummary(word.id, ref.read(settingsProvider).regions);
+    if (!mounted || _looked != text) return;
+    setState(() {
+      _found = word == null ? null : (word: word, meaning: meaning);
+      _error = null;
+    });
   }
 
   Future<void> _save() async {
     final spanish = _spanish.text.trim();
     final english = _english.text.trim();
     if (spanish.isEmpty) return;
+    await _lookup();
     final repo = ref.read(learningRepositoryProvider);
-    final s = ref.read(settingsProvider);
     bool added;
     if (english.isEmpty) {
-      final content = ref.read(contentDbProvider);
-      final key = normalizeSpanish(spanish, dropLeading: const {});
-      final word =
-          (await content.wordsByText(key).get()).firstOrNull ?? (await content.wordsByForm(key).get()).firstOrNull;
-      if (word == null) {
+      final found = _found;
+      if (found == null) {
         setState(() => _error = 'Not in the dictionary: type the English meaning.');
         return;
       }
-      final summary = await ref.read(drillRepositoryProvider).wordSummary(word.id, s.regions);
-      added = await repo.addWord(word.id, word.word, summary, source: widget.source, context: widget.context);
+      added = await repo.addWord(
+        found.word.id,
+        found.word.word,
+        found.meaning,
+        source: widget.source,
+        context: widget.context,
+      );
     } else {
       added = await repo.addCustom(spanish, english, source: widget.source, context: widget.context);
     }
@@ -168,30 +204,53 @@ class _AddVocabDialogState extends ConsumerState<AddVocabDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final found = _found;
+    final hasText = _spanish.text.trim().isNotEmpty;
     return AlertDialog(
       title: const Text('Add vocabulary'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            controller: _spanish,
-            autofocus: widget.spanish.isEmpty,
-            decoration: const InputDecoration(labelText: 'Spanish'),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _english,
-            autofocus: widget.spanish.isNotEmpty,
-            decoration: InputDecoration(
-              labelText: 'English',
-              helperText: 'Optional for dictionary words. Separate answers with ;',
-              helperMaxLines: 2,
-              errorText: _error,
-              errorMaxLines: 2,
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              controller: _spanish,
+              autofocus: widget.spanish.isEmpty,
+              onChanged: _onSpanishChanged,
+              decoration: InputDecoration(
+                labelText: 'Spanish',
+                helperText: found != null
+                    ? 'Dictionary: ${found.word.word} — ${found.meaning}'
+                    : hasText && _looked == _spanish.text.trim()
+                    ? 'Not in the dictionary'
+                    : null,
+                helperMaxLines: 3,
+              ),
             ),
-            onSubmitted: (_) => _save(),
-          ),
-        ],
+            const SizedBox(height: 12),
+            TextField(
+              controller: _english,
+              autofocus: widget.spanish.isNotEmpty,
+              decoration: InputDecoration(
+                labelText: 'English',
+                helperText: found != null
+                    ? 'Leave empty to use the dictionary. Separate answers with ;'
+                    : 'Separate answers with ;',
+                helperMaxLines: 2,
+                errorText: _error,
+                errorMaxLines: 2,
+              ),
+              onSubmitted: (_) => _save(),
+            ),
+            if (widget.context != null) ...[
+              const SizedBox(height: 16),
+              Text(
+                '“${widget.context}”',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(fontStyle: FontStyle.italic),
+              ),
+            ],
+          ],
+        ),
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),

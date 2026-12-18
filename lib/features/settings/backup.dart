@@ -32,17 +32,17 @@ class Backup {
 
     final archive = Archive();
     final manifest = utf8.encode(jsonEncode({'app': 'busy_bee', 'format': _format, 'created': '${DateTime.now()}'}));
-    archive.addFile(ArchiveFile(_manifest, manifest.length, manifest));
+    archive.addFile(ArchiveFile.bytes(_manifest, manifest));
     final db = await snapshot.readAsBytes();
-    archive.addFile(ArchiveFile('user.db', db.length, db));
+    archive.addFile(ArchiveFile.bytes('user.db', db));
     await for (final f in paths.books.list()) {
       if (f is File) {
         final bytes = await f.readAsBytes();
-        archive.addFile(ArchiveFile('books/${p.basename(f.path)}', bytes.length, bytes));
+        archive.addFile(ArchiveFile.bytes('books/${p.basename(f.path)}', bytes));
       }
     }
     await snapshot.delete();
-    return Uint8List.fromList(ZipEncoder().encode(archive)!);
+    return ZipEncoder().encodeBytes(archive);
   }
 
   /// Checks that [bytes] is a Busy Bee backup; returns the archive.
@@ -57,7 +57,7 @@ class Backup {
     if (manifest == null || archive.findFile('user.db') == null) {
       throw const FormatException('This file is not a Busy Bee backup.');
     }
-    final info = jsonDecode(utf8.decode(manifest.content as List<int>)) as Map<String, dynamic>;
+    final info = jsonDecode(utf8.decode(manifest.content)) as Map<String, dynamic>;
     if ((info['format'] as int? ?? 0) > _format) {
       throw const FormatException('This backup was made by a newer version of Busy Bee.');
     }
@@ -71,14 +71,14 @@ class Backup {
       final f = File('${paths.userDb.path}$suffix');
       if (await f.exists()) await f.delete();
     }
-    await paths.userDb.writeAsBytes(archive.findFile('user.db')!.content as List<int>, flush: true);
+    await paths.userDb.writeAsBytes(archive.findFile('user.db')!.content, flush: true);
     if (await paths.books.exists()) await paths.books.delete(recursive: true);
     await paths.books.create(recursive: true);
     for (final f in archive.files) {
       if (f.isFile && f.name.startsWith('books/')) {
         final name = p.basename(f.name);
         if (name.isEmpty || name.startsWith('.')) continue;
-        await paths.book(name).writeAsBytes(f.content as List<int>, flush: true);
+        await paths.book(name).writeAsBytes(f.content, flush: true);
       }
     }
   }

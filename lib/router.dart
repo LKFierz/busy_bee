@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'features/books/reader_screen.dart';
 import 'features/explore/explore_screen.dart';
 import 'features/learning/learning_repository.dart';
 import 'features/learning/my_learning_screen.dart';
@@ -46,6 +47,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(path: '/settings', parentNavigatorKey: rootKey, builder: (context, state) => const SettingsScreen()),
+      GoRoute(
+        path: '/reader/:id',
+        parentNavigatorKey: rootKey,
+        builder: (context, state) => ReaderScreen(bookId: int.parse(state.pathParameters['id']!)),
+      ),
       GoRoute(
         path: '/practice/:type',
         parentNavigatorKey: rootKey,

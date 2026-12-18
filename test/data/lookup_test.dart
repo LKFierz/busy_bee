@@ -1,0 +1,69 @@
+import 'dart:io';
+
+import 'package:busy_bee/core/tenses.dart';
+import 'package:busy_bee/data/content/content_db.dart';
+import 'package:busy_bee/data/content/lookup.dart';
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Selection lookups against the database built by tools/build_db.py.
+void main() {
+  final file = File('tools/.cache/content.db');
+  late ContentDb db;
+
+  setUpAll(() => db = ContentDb(NativeDatabase(file)));
+  tearDownAll(() => db.close());
+
+  Future<String?> verb(String text) async => (await findVerb(db, text))?.toString();
+
+  test('cleanSelection strips punctuation and case', () {
+    expect(cleanSelection(' ¿Dónde\n estás? '), 'dónde estás');
+    expect(cleanSelection('«Casa»,'), 'casa');
+  });
+
+  test('words: lemma, inflected form, article, accents kept', () async {
+    expect((await findWord(db, 'Canción'))?.word, 'canción');
+    expect((await findWord(db, 'casas.'))?.word, 'casa');
+    expect((await findWord(db, 'la ciudad'))?.word, 'ciudad');
+    expect((await findWord(db, 'levantarse'))?.word, isNotNull);
+    expect(await findWord(db, 'xyzzy'), isNull);
+  });
+
+  test('simple verb forms', () async {
+    expect(await verb('tuvieron'), 'tener preterite ellos');
+    expect(await verb('hablaba'), startsWith('hablar imperfect'));
+    expect(await verb('hable'), startsWith('hablar present_subjunctive'));
+    expect(await verb('no hables'), 'hablar imperative_negative tu');
+    expect(await verb('comer'), 'comer present');
+    expect(await verb('visto'), 'ver present_perfect');
+  });
+
+  test('compound tenses', () async {
+    expect(await verb('había visto'), 'ver pluperfect');
+    expect(await verb('he hablado'), 'hablar present_perfect');
+    expect(await verb('hubiera dicho'), 'decir pluperfect_subjunctive');
+    expect(await verb('se lo habían dado'), 'dar pluperfect');
+  });
+
+  test('attached pronouns', () async {
+    expect(await verb('dámelo'), startsWith('dar '));
+    expect(await verb('diciéndole'), 'decir present');
+    expect(await verb('levantarse'), 'levantar present');
+    expect((await findVerb(db, 'sentaos'))?.tense, Tense.imperative);
+  });
+
+  test('not verbs', () async {
+    expect(await verb('la casa grande'), isNull);
+    expect(await verb('xyzzy'), isNull);
+  });
+
+  test('sentenceAround finds the sentence', () {
+    const text = 'Llegó tarde. Ella tenía un perro negro y grande. Luego se fue.';
+    expect(sentenceAround(text, 'perro'), 'Ella tenía un perro negro y grande.');
+    expect(sentenceAround(text, 'gato'), isNull);
+    expect(sentenceAround('—¿Vienes? —dijo.', 'Vienes'), '¿Vienes?');
+    // Whole words only: "carruaje" is not found inside "carruajes".
+    expect(sentenceAround('Los carruajes pasaban. Vi un carruaje rojo.', 'carruaje'), 'Vi un carruaje rojo.');
+    expect(findWhole('carruajes, carruaje', 'carruaje'), 11);
+  });
+}

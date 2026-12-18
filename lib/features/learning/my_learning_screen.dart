@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../widgets/bee_app_bar.dart';
+import '../books/books_list_tab.dart';
 import 'conj_list_tab.dart';
 import 'vocab_list_tab.dart';
 
@@ -30,7 +31,7 @@ class MyLearningScreen extends StatelessWidget {
           children: [
             VocabListTab(),
             ConjListTab(),
-            Center(child: Text('Books')),
+            BooksListTab(),
             Center(child: Text('Notes')),
           ],
         ),

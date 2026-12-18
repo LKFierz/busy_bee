@@ -151,7 +151,10 @@ class TheoryTableView extends StatelessWidget {
       builder: (context, constraints) => FittedBox(
         fit: BoxFit.scaleDown,
         alignment: Alignment.centerLeft,
-        child: ConstrainedBox(constraints: BoxConstraints(minWidth: constraints.maxWidth), child: framed),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minWidth: constraints.maxWidth),
+          child: framed,
+        ),
       ),
     );
   }

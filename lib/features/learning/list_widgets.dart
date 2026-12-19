@@ -85,6 +85,34 @@ class CardMenuButton extends StatelessWidget {
   );
 }
 
+/// A + button that opens a menu of [items] above it, lined up with its right
+/// edge.
+class FabMenu extends StatelessWidget {
+  const FabMenu({super.key, required this.tooltip, required this.items});
+
+  final String tooltip;
+  final List<Widget> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final direction = Directionality.of(context);
+    // A menu that doesn't fit beside its button is pushed against the screen
+    // edge. Laid out right to left, it starts at the button's right edge and
+    // grows to the left instead; its items keep the app's direction.
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: MenuAnchor(
+        menuChildren: [for (final item in items) Directionality(textDirection: direction, child: item)],
+        builder: (context, menu, _) => FloatingActionButton(
+          tooltip: tooltip,
+          onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+          child: const Icon(Icons.add),
+        ),
+      ),
+    );
+  }
+}
+
 /// Opens a card's details with Edit and Remove buttons. The chosen action
 /// runs after the sheet has closed, with the caller's context.
 Future<void> showCardSheet(

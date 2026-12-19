@@ -117,4 +117,25 @@ void main() {
       ('tener', Tense.preterite.id),
     ]);
   });
+
+  test('import: cards you already have are left out, new ones are practised in file order', () async {
+    await repo.addWord(7, 'pie', 'foot');
+    await repo.addCustom('El buzón', 'the mailbox');
+    final result = await repo.importVocab([
+      (spanish: 'El acantilado', english: 'the cliff'),
+      (spanish: 'el pie', english: 'the foot'),
+      (spanish: 'Rocoso', english: ' rocky ;stony'),
+      (spanish: 'el buzón', english: 'mailbox'),
+      (spanish: 'Zarpar', english: 'to set sail'),
+      (spanish: 'rocoso', english: 'rocky'),
+    ], source: 'All decks');
+    expect(result, (added: 3, existing: 3));
+    final ids = await repo.todaysVocab(10);
+    final cards = [for (final id in ids) (await repo.vocabCard(id))!];
+    expect(cards.map((c) => c.spanish), ['pie', 'El buzón', 'El acantilado', 'Rocoso', 'Zarpar']);
+    final rocoso = cards.firstWhere((c) => c.spanish == 'Rocoso');
+    expect((rocoso.kind, rocoso.english, rocoso.source), ('custom', 'rocky; stony', 'All decks'));
+
+    expect(await repo.importVocab([(spanish: 'Zarpar', english: 'to set sail')]), (added: 0, existing: 1));
+  });
 }

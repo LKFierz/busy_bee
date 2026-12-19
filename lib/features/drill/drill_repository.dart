@@ -164,7 +164,8 @@ class DrillRepository {
     );
   }
 
-  /// A self-made card: [answers] are separated by ';'.
+  /// A self-made card: [answers] are separated by ';'. Alternatives written
+  /// with '/' and notes in parentheses are accepted too (see [answerVariants]).
   DrillItem customItem({required String spanish, required String answers, String? context, required Direction dir}) {
     final english = answers.split(';').map((a) => a.trim()).where((a) => a.isNotEmpty).toList();
     if (dir == Direction.enToEs && english.isNotEmpty) {
@@ -173,7 +174,7 @@ class DrillRepository {
         kindLabel: 'My card · English → Spanish',
         instruction: 'Spanish',
         answerLanguage: AnswerLanguage.spanish,
-        accepted: [spanish],
+        accepted: answerVariants(spanish),
         solution: spanish,
         context: context,
       );
@@ -183,7 +184,7 @@ class DrillRepository {
       kindLabel: 'My card · Spanish → English',
       instruction: 'English meaning',
       answerLanguage: AnswerLanguage.english,
-      accepted: english.isEmpty ? [spanish] : english,
+      accepted: english.isEmpty ? [spanish] : [for (final e in english) ...answerVariants(e)],
       solution: english.join('; '),
       context: context,
     );
@@ -261,3 +262,20 @@ class DrillRepository {
 }
 
 final drillRepositoryProvider = Provider<DrillRepository>((ref) => DrillRepository(ref.watch(contentDbProvider)));
+
+/// The ways to answer one answer of a self-made card: itself, each of its
+/// alternatives written with '/' ("tirar / arrojar"), and each of these
+/// without notes in parentheses ("the temple (head)" → "the temple").
+List<String> answerVariants(String answer) {
+  final whole = answer.trim();
+  final parts = whole.split('/').map((p) => p.trim()).where((p) => p.isNotEmpty);
+  final variants = <String>{};
+  for (final v in [whole, if (parts.length > 1) ...parts]) {
+    variants.add(v);
+    final plain = v.replaceAll(_notes, ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (plain.isNotEmpty) variants.add(plain);
+  }
+  return variants.toList();
+}
+
+final _notes = RegExp(r'\([^)]*\)');

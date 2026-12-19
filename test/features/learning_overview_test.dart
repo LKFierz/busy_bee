@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:busy_bee/core/tenses.dart';
@@ -5,7 +6,9 @@ import 'package:busy_bee/data/content/content_db.dart';
 import 'package:busy_bee/data/services.dart';
 import 'package:busy_bee/data/user/user_db.dart';
 import 'package:busy_bee/features/learning/conj_list_tab.dart';
+import 'package:busy_bee/features/learning/import_vocab.dart';
 import 'package:busy_bee/features/learning/learning_repository.dart';
+import 'package:busy_bee/features/learning/vocab_csv.dart';
 import 'package:busy_bee/features/learning/vocab_list_tab.dart';
 import 'package:busy_bee/features/settings/settings.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -173,6 +176,48 @@ void main() {
     await tester.tap(find.text('Remove'));
     await tester.pumpAndSettle();
     expect(find.text('1 card'), findsOneWidget);
+
+    await finish(tester);
+  });
+
+  testWidgets('vocabulary +: add a card or import a CSV file, with a preview to swap the columns', (tester) async {
+    await show(tester, const VocabListTab());
+    await tester.tap(find.byTooltip('Add cards'));
+    await tester.pumpAndSettle();
+    expect(find.text('Import a CSV file'), findsOneWidget);
+    await tester.tap(find.text('Add a card'));
+    await tester.pumpAndSettle();
+    expect(find.text('Add vocabulary'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    // The preview after picking a file (the system file picker is not part of the test).
+    final csv = VocabCsv.parse('Spanish,English\nThe cliff,El acantilado\nRocky,Rocoso\n,Sin inglés\n');
+    VocabCsv? chosen;
+    final context = tester.element(find.byType(VocabListTab));
+    unawaited(
+      showDialog<VocabCsv>(
+        context: context,
+        builder: (_) => ImportVocabDialog(fileName: 'decks.csv', csv: csv),
+      ).then((c) => chosen = c),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('2 cards from “decks.csv”'), findsOneWidget);
+    expect(find.text('1 row without Spanish or English is left out.'), findsOneWidget);
+    expect(find.text('The cliff'), findsOneWidget);
+    await tester.tap(find.text('Swap Spanish and English'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 row without Spanish or English is left out.'), findsOneWidget);
+    await tester.tap(find.text('Import 2 cards'));
+    await tester.pumpAndSettle();
+    expect(chosen!.cards.first, (spanish: 'El acantilado', english: 'The cliff'));
+
+    final result = (await tester.runAsync(() => repo.importVocab(chosen!.cards)))!;
+    expect(importMessage(result), 'Added 2 cards');
+    expect(importMessage((added: 2, existing: 1)), 'Added 2 cards · 1 was already in My learning');
+    expect(importMessage((added: 0, existing: 4)), 'All 4 cards are already in My learning');
+    await tester.pumpAndSettle();
+    expect(find.text('2 cards'), findsOneWidget);
 
     await finish(tester);
   });

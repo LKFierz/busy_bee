@@ -70,4 +70,23 @@ void main() {
       expect(item.tenseRow.map((r) => r.$1), isNot(contains('vosotros')));
     }
   });
+
+  test('own cards accept alternatives written with / and answers without notes in parentheses', () {
+    expect(answerVariants('Sombría / lóbrega'), ['Sombría / lóbrega', 'Sombría', 'lóbrega']);
+    expect(answerVariants('Cambiar(se) de rumbo'), ['Cambiar(se) de rumbo', 'Cambiar de rumbo']);
+    expect(answerVariants('el pie'), ['el pie']);
+
+    CheckResult check(Direction dir, String input) {
+      final item = repo.customItem(spanish: 'Sombría / lóbrega', answers: 'Gloomy / dark; The temple (head)', dir: dir);
+      return AnswerChecker.check(input: input, accepted: item.accepted, language: item.answerLanguage);
+    }
+
+    expect(check(Direction.enToEs, 'lóbrega').verdict, Verdict.correct);
+    expect(check(Direction.enToEs, 'sombria').verdict, Verdict.accent);
+    expect(check(Direction.enToEs, 'sombría / lóbrega').verdict, Verdict.correct);
+    expect(check(Direction.esToEn, 'dark').verdict, Verdict.correct);
+    expect(check(Direction.esToEn, 'the temple').verdict, Verdict.correct);
+    expect(check(Direction.esToEn, 'temple (head)').verdict, Verdict.correct);
+    expect(check(Direction.esToEn, 'head').verdict, Verdict.wrong);
+  });
 }

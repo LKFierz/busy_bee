@@ -11,6 +11,7 @@ import '../../data/user/user_db.dart';
 import '../drill/drill_repository.dart';
 import '../settings/settings.dart';
 import 'edit_vocab_dialog.dart';
+import 'import_vocab.dart';
 import 'learning_repository.dart';
 import 'list_widgets.dart';
 import 'today_header.dart';
@@ -32,10 +33,20 @@ class _VocabListTabState extends ConsumerState<VocabListTab> {
     final cards = ref.watch(vocabCardsProvider);
     final today = dayNumber();
     return Scaffold(
-      floatingActionButton: FloatingActionButton(
-        tooltip: 'Add a card',
-        onPressed: () => showDialog(context: context, builder: (_) => const AddVocabDialog()),
-        child: const Icon(Icons.add),
+      floatingActionButton: FabMenu(
+        tooltip: 'Add cards',
+        items: [
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.edit_outlined),
+            onPressed: () => showDialog(context: context, builder: (_) => const AddVocabDialog()),
+            child: const Text('Add a card'),
+          ),
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.upload_file_outlined),
+            onPressed: () => importVocabFile(context, ref),
+            child: const Text('Import a CSV file'),
+          ),
+        ],
       ),
       body: Column(
         children: [

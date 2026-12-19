@@ -28,6 +28,9 @@ class FileAccess {
 
   static Future<PickedFile?> pickBackup() => _pick(['zip']);
 
+  /// A vocabulary list: CSV, or tab-separated text.
+  static Future<PickedFile?> pickVocabList() => _pick(['csv', 'tsv', 'txt']);
+
   static Future<PickedFile?> _pick(List<String> extensions) async {
     final file = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: extensions);
     return file == null ? null : PickedFile(file.name, file);

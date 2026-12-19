@@ -45,8 +45,15 @@ The cards are condensed from the free Spanish Grammar cheat sheets (see
     words accept every meaning the dictionary lists; once you change their
     Spanish or English they become your own card, and only your answers count.
     For a verb card you can change the verb or the tense.
-  - The **+** button adds a card by hand: dictionary words need only the
-    Spanish, anything else also needs the English.
+  - The **+** button on Vocabulary opens a menu. **Add a card** adds one by
+    hand: dictionary words need only the Spanish, anything else also needs the
+    English. **Import a CSV file** adds a whole list, such as a flashcard app's
+    export, with one card per row (comma-, semicolon- or tab-separated). A
+    first row such as `English,Spanish` says which column is which; without
+    one, Busy Bee guesses. A preview shows the first cards, with **Swap Spanish
+    and English** in case the guess is wrong. Rows with the same Spanish become
+    one card with all their answers. Cards you already have are left out, so
+    you can import the same file again later.
 - *Books*: your books with reading progress. See [Books](#books).
 - *Notes*: free-text tabs for your own notes. Use **+** to add a tab and **⋮** to
   rename or delete one. Notes save themselves.
@@ -57,6 +64,9 @@ The cards are condensed from the free Spanish Grammar cheat sheets (see
   (*yo, tú…* in conjugation) don't matter.
 - Any of the stored translations counts. Words come with all their English
   meanings from Wiktionary; sentences often have several translations.
+- On your own cards, alternatives written with `/` count on their own
+  (*sombría / lóbrega* accepts *lóbrega*), and notes in parentheses can be left
+  out (*the temple (head)* accepts *the temple*).
 - One or two letters off (one for short words) counts as a **typo**: you get
   another try.
 - A **missing accent** is accepted, with a hint showing the correct spelling.
@@ -161,7 +171,14 @@ need an APK built as described in [Development](#development).
    `adb install -r` replaces an installed Busy Bee and **keeps your data**.
    `flutter install` also works, but it uninstalls the old version first, which
    deletes your cards and books. During development, `flutter run --release`
-   builds, installs and starts the app in one go.
+   builds, installs and starts the app in one go. It keeps your data too, unless
+   the update cannot be installed over the old version, most often because the
+   two were signed with different keys (see
+   [Making a signing key](#making-a-signing-key)). Then `flutter run` prints
+   “Uninstalling old version...” and reinstalls, which deletes your data without
+   asking. `adb install -r` stops with an error instead and leaves the old
+   version and its data in place. When your data matters, use `adb install -r`,
+   and export a backup first.
 
 ### Making a signing key
 

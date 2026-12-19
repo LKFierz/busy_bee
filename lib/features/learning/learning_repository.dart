@@ -83,6 +83,29 @@ class LearningRepository {
     return true;
   }
 
+  /// Adds self-made cards from an import, in the given order. A card whose
+  /// Spanish is already in My learning (see [spanishKey]) is left out.
+  Future<({int added, int existing})> importVocab(List<ImportedCard> cards, {String? source}) =>
+      db.transaction(() async {
+        final known = {for (final c in await db.select(db.vocabCards).get()) spanishKey(c.spanish)};
+        final now = DateTime.now();
+        final fresh = <VocabCardsCompanion>[];
+        for (final card in cards) {
+          if (!known.add(spanishKey(card.spanish))) continue;
+          fresh.add(
+            VocabCardsCompanion.insert(
+              kind: 'custom',
+              spanish: card.spanish,
+              english: tidyAnswers(card.english),
+              source: Value(source),
+              createdAt: now,
+            ),
+          );
+        }
+        await db.batch((b) => b.insertAll(db.vocabCards, fresh));
+        return (added: fresh.length, existing: cards.length - fresh.length);
+      });
+
   Future<bool> addConjugation(int verbId, String infinitive, Tense tense, {String? source}) async {
     final existing = await (db.select(
       db.conjCards,
@@ -211,7 +234,8 @@ class LearningRepository {
     final fresh =
         await (db.select(db.vocabCards)
               ..where((c) => c.dueDay.isNull())
-              ..orderBy([(c) => OrderingTerm.asc(c.createdAt)])
+              // Cards added together (an import) come in the order they were added.
+              ..orderBy([(c) => OrderingTerm.asc(c.createdAt), (c) => OrderingTerm.asc(c.id)])
               ..limit(left - due.length))
             .get();
     return [...due.map((c) => c.id), ...fresh.map((c) => c.id)];
@@ -309,6 +333,16 @@ class LearningRepository {
 
 /// Answers separated by ';', tidied: "house ;home;" → "house; home".
 String tidyAnswers(String answers) => answers.split(';').map((a) => a.trim()).where((a) => a.isNotEmpty).join('; ');
+
+/// A card read from an import: the Spanish and its English answers (';').
+typedef ImportedCard = ({String spanish, String english});
+
+/// What makes two cards the same Spanish: case, punctuation and a leading
+/// article don't count ("El pie" = "pie"); accents do ("papa" ≠ "papá").
+String spanishKey(String spanish) {
+  final key = normalizeSpanish(spanish);
+  return key.isEmpty ? spanish.trim().toLowerCase() : key;
+}
 
 final learningRepositoryProvider = Provider<LearningRepository>((ref) => LearningRepository(ref.watch(userDbProvider)));
 

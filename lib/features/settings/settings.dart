@@ -25,7 +25,9 @@ enum Commonness {
 class AppSettings {
   const AppSettings({
     this.dailyVocab = 20,
+    this.dailyNewVocab = 10,
     this.dailyConj = 15,
+    this.dailyNewConj = 5,
     this.spain = true,
     this.latam = true,
     this.tenses = const {},
@@ -36,8 +38,14 @@ class AppSettings {
     this.conjCommonness = Commonness.top1k,
   });
 
+  /// Cards practised per day; at most [dailyNewVocab] of them are new
+  /// (fresh) cards, and cards due for review make up the rest.
   final int dailyVocab;
+  final int dailyNewVocab;
+
+  /// The same for conjugation.
   final int dailyConj;
+  final int dailyNewConj;
   final bool spain;
   final bool latam;
   final Set<Tense> tenses;
@@ -57,7 +65,9 @@ class AppSettings {
 
   AppSettings copyWith({
     int? dailyVocab,
+    int? dailyNewVocab,
     int? dailyConj,
+    int? dailyNewConj,
     bool? spain,
     bool? latam,
     Set<Tense>? tenses,
@@ -69,7 +79,9 @@ class AppSettings {
   }) {
     return AppSettings(
       dailyVocab: dailyVocab ?? this.dailyVocab,
+      dailyNewVocab: dailyNewVocab ?? this.dailyNewVocab,
       dailyConj: dailyConj ?? this.dailyConj,
+      dailyNewConj: dailyNewConj ?? this.dailyNewConj,
       spain: spain ?? this.spain,
       latam: latam ?? this.latam,
       tenses: tenses ?? this.tenses,
@@ -83,7 +95,9 @@ class AppSettings {
 
   Map<String, String> toMap() => {
     'daily_vocab': '$dailyVocab',
+    'daily_new_vocab': '$dailyNewVocab',
     'daily_conj': '$dailyConj',
+    'daily_new_conj': '$dailyNewConj',
     'region_spain': '$spain',
     'region_latam': '$latam',
     'tenses': tenses.map((t) => t.id).join(','),
@@ -98,22 +112,29 @@ class AppSettings {
     T pick<T extends Enum>(List<T> values, String? name, T fallback) =>
         values.where((v) => v.name == name).firstOrNull ?? fallback;
     final tenseIds = m['tenses'];
-    var spain = m['region_spain'] != 'false';
-    final latam = m['region_latam'] != 'false';
-    if (!spain && !latam) spain = true;
     return AppSettings(
       dailyVocab: int.tryParse(m['daily_vocab'] ?? '') ?? 20,
+      dailyNewVocab: int.tryParse(m['daily_new_vocab'] ?? '') ?? 10,
       dailyConj: int.tryParse(m['daily_conj'] ?? '') ?? 15,
-      spain: spain,
-      latam: latam,
+      dailyNewConj: int.tryParse(m['daily_new_conj'] ?? '') ?? 5,
+      spain: m['region_spain'] != 'false',
+      latam: m['region_latam'] != 'false',
       tenses: tenseIds == null ? Tense.defaults : tenseIds.split(',').map(Tense.byId).whereType<Tense>().toSet(),
       readerFontSize: double.tryParse(m['reader_font_size'] ?? '') ?? 18,
       vocabKind: pick(VocabKind.values, m['explore_vocab_kind'], VocabKind.both),
       direction: pick(Direction.values, m['explore_direction'], Direction.mixed),
       vocabCommonness: pick(Commonness.values, m['explore_vocab_commonness'], Commonness.top5k),
       conjCommonness: pick(Commonness.values, m['explore_conj_commonness'], Commonness.top1k),
-    );
+    ).checked();
   }
+
+  /// At least one region stays on, and the new cards per day fit in the
+  /// cards per day.
+  AppSettings checked() => copyWith(
+    spain: spain || !latam,
+    dailyNewVocab: dailyNewVocab.clamp(0, dailyVocab),
+    dailyNewConj: dailyNewConj.clamp(0, dailyConj),
+  );
 }
 
 class SettingsNotifier extends Notifier<AppSettings> {
@@ -121,8 +142,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
   AppSettings build() => AppSettings.fromMap(ref.watch(servicesProvider).settings);
 
   Future<void> update(AppSettings Function(AppSettings s) change) async {
-    var next = change(state);
-    if (!next.spain && !next.latam) next = next.copyWith(spain: true); // at least one region
+    final next = change(state).checked();
     state = next;
     await ref.read(userDbProvider).putSettings(next.toMap());
   }

@@ -78,12 +78,22 @@ The cards are condensed from the free Spanish Grammar cheat sheets (see
 
 Each card has a step. A right answer moves it up one step: it comes back after
 1, 3, 7, 16 and 35 days, and after that each interval is 2.2 times longer. A
-wrong answer resets the card and it comes back tomorrow. Each day's list is the
-due cards first (oldest first), then new cards, up to the daily amount you set.
+wrong answer resets the card and it comes back tomorrow.
+
+A card is **new** until you answer it right for the first time (a new card you
+get wrong stays new). Each day's list holds up to the daily amount you set, and
+at most the new-card amount of them are new cards; cards due for review make up
+the rest. If there aren't enough reviews, the day is shorter rather than filled
+with extra new cards. Reviews come first (oldest first), then new cards: the ones
+you missed before, then the rest in the order you added them. Cards you had
+before new cards were counted separately all start as new.
 
 ### Settings
 
-- **Daily amounts**: separate amounts for vocabulary and conjugation (5–100).
+- **Daily amounts**: separate amounts for vocabulary and conjugation (5–100),
+  and how many of them may be new cards (0 up to the daily amount; 0 pauses new
+  cards). The defaults are 20 vocabulary cards with 10 new, and 15 conjugation
+  cards with 5 new.
 - **Regions**: Spain and Latin America, at least one stays on.
   Spain on: *vosotros* forms are practised. Latin America on: Latin American
   words count as answers. Words used only in a switched-off region are not asked.

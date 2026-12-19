@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -209,113 +211,133 @@ class LearningRepository {
 
   // ---- daily practice -----------------------------------------------------------
 
-  /// Cards reviewed today (each card counts once).
-  Future<int> reviewedToday(CardType type) async {
-    final today = dayNumber();
-    final count = db.reviewLog.cardId.count(distinct: true);
-    final q = db.selectOnly(db.reviewLog)
-      ..addColumns([count])
-      ..where(db.reviewLog.cardType.equals(type.name) & db.reviewLog.day.equals(today));
-    return (await q.getSingle()).read(count) ?? 0;
+  /// Cards practised today, and how many of them were new (each card counts once).
+  Future<({int cards, int fresh})> doneToday(CardType type) async {
+    final row = await db
+        .customSelect(
+          'SELECT COUNT(DISTINCT card_id) AS cards, '
+          'COUNT(DISTINCT CASE WHEN was_fresh THEN card_id END) AS fresh '
+          'FROM review_log WHERE card_type = ? AND day = ?',
+          variables: [Variable.withString(type.name), Variable.withInt(dayNumber())],
+          readsFrom: {db.reviewLog},
+        )
+        .getSingle();
+    return (cards: row.read<int>('cards'), fresh: row.read<int>('fresh'));
   }
 
-  /// Today's list: cards due for review first, then new cards, up to the
-  /// daily amount (minus what was already practised today).
-  Future<List<int>> todaysVocab(int dailyAmount) async {
-    final left = dailyAmount - await reviewedToday(CardType.vocab);
-    if (left <= 0) return [];
+  /// Today's list: cards due for review first (oldest first), then new cards.
+  /// At most [newPerDay] of the [perDay] cards are new; reviews make up the
+  /// rest. What was practised today counts against both (see [DailyLimits]).
+  Future<List<int>> todaysVocab(int perDay, {required int newPerDay}) async {
+    final limits = DailyLimits(perDay: perDay, newPerDay: newPerDay, done: await doneToday(CardType.vocab));
+    if (limits.left == 0) return [];
     final today = dayNumber();
-    final due =
-        await (db.select(db.vocabCards)
-              ..where((c) => c.dueDay.isSmallerOrEqualValue(today))
-              ..orderBy([(c) => OrderingTerm.asc(c.dueDay), (c) => OrderingTerm.asc(c.id)])
-              ..limit(left))
-            .get();
     final fresh =
         await (db.select(db.vocabCards)
-              ..where((c) => c.dueDay.isNull())
-              // Cards added together (an import) come in the order they were added.
-              ..orderBy([(c) => OrderingTerm.asc(c.createdAt), (c) => OrderingTerm.asc(c.id)])
-              ..limit(left - due.length))
+              ..where((c) => c.fresh & (c.dueDay.isNull() | c.dueDay.isSmallerOrEqualValue(today)))
+              ..orderBy([
+                // Cards missed before come back first.
+                (c) => OrderingTerm.asc(c.dueDay.isNull()),
+                (c) => OrderingTerm.asc(c.dueDay),
+                // Cards added together (an import) come in the order they were added.
+                (c) => OrderingTerm.asc(c.createdAt),
+                (c) => OrderingTerm.asc(c.id),
+              ])
+              ..limit(limits.newLeft))
+            .get();
+    final due =
+        await (db.select(db.vocabCards)
+              ..where((c) => c.fresh.not() & c.dueDay.isSmallerOrEqualValue(today))
+              ..orderBy([(c) => OrderingTerm.asc(c.dueDay), (c) => OrderingTerm.asc(c.id)])
+              ..limit(limits.left - fresh.length))
             .get();
     return [...due.map((c) => c.id), ...fresh.map((c) => c.id)];
   }
 
-  Future<List<int>> todaysConj(int dailyAmount, Set<Tense> enabled) async {
-    final left = dailyAmount - await reviewedToday(CardType.conj);
-    if (left <= 0) return [];
+  Future<List<int>> todaysConj(int perDay, Set<Tense> enabled, {required int newPerDay}) async {
+    final limits = DailyLimits(perDay: perDay, newPerDay: newPerDay, done: await doneToday(CardType.conj));
+    if (limits.left == 0) return [];
     final today = dayNumber();
     final ids = enabled.map((t) => t.id).toList();
-    final due =
-        await (db.select(db.conjCards)
-              ..where((c) => c.dueDay.isSmallerOrEqualValue(today) & c.tense.isIn(ids))
-              ..orderBy([(c) => OrderingTerm.asc(c.dueDay), (c) => OrderingTerm.asc(c.id)])
-              ..limit(left))
-            .get();
     final fresh =
         await (db.select(db.conjCards)
-              ..where((c) => c.dueDay.isNull() & c.tense.isIn(ids))
-              ..orderBy([(c) => OrderingTerm.asc(c.createdAt)])
-              ..limit(left - due.length))
+              ..where((c) => c.fresh & (c.dueDay.isNull() | c.dueDay.isSmallerOrEqualValue(today)) & c.tense.isIn(ids))
+              ..orderBy([
+                (c) => OrderingTerm.asc(c.dueDay.isNull()),
+                (c) => OrderingTerm.asc(c.dueDay),
+                (c) => OrderingTerm.asc(c.createdAt),
+                (c) => OrderingTerm.asc(c.id),
+              ])
+              ..limit(limits.newLeft))
+            .get();
+    final due =
+        await (db.select(db.conjCards)
+              ..where((c) => c.fresh.not() & c.dueDay.isSmallerOrEqualValue(today) & c.tense.isIn(ids))
+              ..orderBy([(c) => OrderingTerm.asc(c.dueDay), (c) => OrderingTerm.asc(c.id)])
+              ..limit(limits.left - fresh.length))
             .get();
     return [...due.map((c) => c.id), ...fresh.map((c) => c.id)];
   }
 
-  /// Counts for the "Today" header: (due, new, done today).
-  Stream<({int due, int fresh, int done})> watchTodayCounts(CardType type) {
+  /// Counts for the "Today" header: reviews due, new cards ready, and the
+  /// cards (and new cards) practised today.
+  Stream<TodayCounts> watchTodayCounts(CardType type) {
     final today = dayNumber();
     final table = type == CardType.vocab ? 'vocab_cards' : 'conj_cards';
     return db
         .customSelect(
           'SELECT '
-          '(SELECT COUNT(*) FROM $table WHERE due_day <= ?) AS due, '
-          '(SELECT COUNT(*) FROM $table WHERE due_day IS NULL) AS fresh, '
-          '(SELECT COUNT(DISTINCT card_id) FROM review_log WHERE card_type = ? AND day = ?) AS done',
-          variables: [Variable.withInt(today), Variable.withString(type.name), Variable.withInt(today)],
+          '(SELECT COUNT(*) FROM $table WHERE NOT fresh AND due_day <= ?1) AS due, '
+          '(SELECT COUNT(*) FROM $table WHERE fresh AND (due_day IS NULL OR due_day <= ?1)) AS fresh, '
+          '(SELECT COUNT(DISTINCT card_id) FROM review_log WHERE card_type = ?2 AND day = ?1) AS done, '
+          '(SELECT COUNT(DISTINCT card_id) FROM review_log WHERE card_type = ?2 AND day = ?1 AND was_fresh) '
+          'AS fresh_done',
+          variables: [Variable.withInt(today), Variable.withString(type.name)],
           readsFrom: {db.vocabCards, db.conjCards, db.reviewLog},
         )
         .watchSingle()
-        .map((r) => (due: r.read<int>('due'), fresh: r.read<int>('fresh'), done: r.read<int>('done')));
+        .map(
+          (r) => (
+            due: r.read<int>('due'),
+            fresh: r.read<int>('fresh'),
+            done: (cards: r.read<int>('done'), fresh: r.read<int>('fresh_done')),
+          ),
+        );
   }
 
   Future<VocabCard?> vocabCard(int id) => (db.select(db.vocabCards)..where((c) => c.id.equals(id))).getSingleOrNull();
 
   Future<ConjCard?> conjCard(int id) => (db.select(db.conjCards)..where((c) => c.id.equals(id))).getSingleOrNull();
 
-  /// Records an answer and moves the card's next review.
+  /// Records an answer and moves the card's next review. A right answer
+  /// makes a new card an ordinary one.
   Future<void> recordReview(CardType type, int cardId, {required bool correct}) async {
     final today = dayNumber();
+    final TableInfo table = type == CardType.vocab ? db.vocabCards : db.conjCards;
     await db.transaction(() async {
-      final step = type == CardType.vocab ? (await vocabCard(cardId))?.step : (await conjCard(cardId))?.step;
-      if (step == null) return;
-      final next = Srs.schedule(step: step, correct: correct, today: today);
-      if (type == CardType.vocab) {
-        await db.customUpdate(
-          'UPDATE vocab_cards SET step = ?, due_day = ?, reviews = reviews + 1, lapses = lapses + ?, '
-          'last_reviewed = ? WHERE id = ?',
-          variables: [
-            Variable.withInt(next.step),
-            Variable.withInt(next.dueDay),
-            Variable.withInt(correct ? 0 : 1),
-            Variable.withDateTime(DateTime.now()),
-            Variable.withInt(cardId),
-          ],
-          updates: {db.vocabCards},
-        );
-      } else {
-        await db.customUpdate(
-          'UPDATE conj_cards SET step = ?, due_day = ?, reviews = reviews + 1, lapses = lapses + ?, '
-          'last_reviewed = ? WHERE id = ?',
-          variables: [
-            Variable.withInt(next.step),
-            Variable.withInt(next.dueDay),
-            Variable.withInt(correct ? 0 : 1),
-            Variable.withDateTime(DateTime.now()),
-            Variable.withInt(cardId),
-          ],
-          updates: {db.conjCards},
-        );
-      }
+      final card = await db
+          .customSelect(
+            'SELECT step, fresh FROM ${table.actualTableName} WHERE id = ?',
+            variables: [Variable.withInt(cardId)],
+            readsFrom: {table},
+          )
+          .getSingleOrNull();
+      if (card == null) return;
+      final fresh = card.read<bool>('fresh');
+      final next = Srs.schedule(step: card.read<int>('step'), correct: correct, today: today);
+      await db.customUpdate(
+        'UPDATE ${table.actualTableName} SET step = ?, due_day = ?, reviews = reviews + 1, lapses = lapses + ?, '
+        'last_reviewed = ?, fresh = ? WHERE id = ?',
+        variables: [
+          Variable.withInt(next.step),
+          Variable.withInt(next.dueDay),
+          Variable.withInt(correct ? 0 : 1),
+          Variable.withDateTime(DateTime.now()),
+          Variable.withBool(fresh && !correct),
+          Variable.withInt(cardId),
+        ],
+        updates: {table},
+      );
       await db
           .into(db.reviewLog)
           .insert(
@@ -325,11 +347,38 @@ class LearningRepository {
               day: today,
               correct: correct,
               reviewedAt: DateTime.now(),
+              wasFresh: Value(fresh),
             ),
           );
     });
   }
 }
+
+/// How many more cards today's practice may take: [left] in all, of which at
+/// most [newLeft] are new. New cards get their share first; reviews fill the
+/// rest of the day.
+class DailyLimits {
+  factory DailyLimits({required int perDay, required int newPerDay, required ({int cards, int fresh}) done}) {
+    final left = max(0, perDay - done.cards);
+    final newLeft = (min(newPerDay, perDay) - done.fresh).clamp(0, left);
+    return DailyLimits._(left, newLeft);
+  }
+
+  const DailyLimits._(this.left, this.newLeft);
+
+  final int left;
+  final int newLeft;
+
+  /// How many cards today's list holds when [fresh] new cards and [due]
+  /// reviews are ready.
+  int take({required int fresh, required int due}) {
+    final newCards = min(fresh, newLeft);
+    return newCards + min(due, left - newCards);
+  }
+}
+
+/// See [LearningRepository.watchTodayCounts].
+typedef TodayCounts = ({int due, int fresh, ({int cards, int fresh}) done});
 
 /// Answers separated by ';', tidied: "house ;home;" → "house; home".
 String tidyAnswers(String answers) => answers.split(';').map((a) => a.trim()).where((a) => a.isNotEmpty).join('; ');
@@ -348,6 +397,6 @@ final learningRepositoryProvider = Provider<LearningRepository>((ref) => Learnin
 
 final vocabCardsProvider = StreamProvider<List<VocabCard>>((ref) => ref.watch(learningRepositoryProvider).watchVocab());
 final conjCardsProvider = StreamProvider<List<ConjCard>>((ref) => ref.watch(learningRepositoryProvider).watchConj());
-final todayCountsProvider = StreamProvider.family<({int due, int fresh, int done}), CardType>(
+final todayCountsProvider = StreamProvider.family<TodayCounts, CardType>(
   (ref, type) => ref.watch(learningRepositoryProvider).watchTodayCounts(type),
 );

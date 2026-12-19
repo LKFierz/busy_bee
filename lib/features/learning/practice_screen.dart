@@ -13,7 +13,8 @@ import '../settings/settings.dart';
 import 'learning_repository.dart';
 
 /// Today's practice: cards due for review first, then new cards, up to the
-/// daily amount. Each answer moves the card's next review (see Srs).
+/// daily amounts (see LearningRepository.todaysVocab). Each answer moves the
+/// card's next review (see Srs).
 class PracticeScreen extends ConsumerStatefulWidget {
   const PracticeScreen({super.key, required this.type});
 
@@ -43,8 +44,8 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
   Future<void> _start() async {
     final s = ref.read(settingsProvider);
     final ids = widget.type == CardType.vocab
-        ? await _repo.todaysVocab(s.dailyVocab)
-        : await _repo.todaysConj(s.dailyConj, s.tenses);
+        ? await _repo.todaysVocab(s.dailyVocab, newPerDay: s.dailyNewVocab)
+        : await _repo.todaysConj(s.dailyConj, s.tenses, newPerDay: s.dailyNewConj);
     setState(() {
       _ids = ids;
       if (ids.isNotEmpty) _item = _load(ids.first);

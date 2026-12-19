@@ -23,6 +23,8 @@ class SettingsScreen extends ConsumerWidget {
       child: Text(text, style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary)),
     );
 
+    const newCardsHint = 'Cards not answered right yet. Reviews make up the rest.';
+
     void needOne(String what) =>
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('At least one $what stays on.')));
 
@@ -37,9 +39,25 @@ class SettingsScreen extends ConsumerWidget {
             onChanged: (v) => notifier.update((s) => s.copyWith(dailyVocab: v)),
           ),
           _AmountTile(
+            title: 'New vocabulary per day',
+            subtitle: newCardsHint,
+            value: s.dailyNewVocab,
+            min: 0,
+            max: s.dailyVocab,
+            onChanged: (v) => notifier.update((s) => s.copyWith(dailyNewVocab: v)),
+          ),
+          _AmountTile(
             title: 'Conjugations per day',
             value: s.dailyConj,
             onChanged: (v) => notifier.update((s) => s.copyWith(dailyConj: v)),
+          ),
+          _AmountTile(
+            title: 'New conjugations per day',
+            subtitle: newCardsHint,
+            value: s.dailyNewConj,
+            min: 0,
+            max: s.dailyConj,
+            onChanged: (v) => notifier.update((s) => s.copyWith(dailyNewConj: v)),
           ),
           header('Spanish of'),
           CheckboxListTile(
@@ -166,23 +184,34 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
-/// A number picker for daily amounts (5 to 100 in steps of 5).
+/// A number picker for daily amounts ([min] to [max] in steps of 5).
 class _AmountTile extends StatelessWidget {
-  const _AmountTile({required this.title, required this.value, required this.onChanged});
+  const _AmountTile({
+    required this.title,
+    this.subtitle,
+    required this.value,
+    this.min = 5,
+    this.max = 100,
+    required this.onChanged,
+  });
 
   final String title;
+  final String? subtitle;
   final int value;
+  final int min;
+  final int max;
   final ValueChanged<int> onChanged;
 
   @override
   Widget build(BuildContext context) {
     return ListTile(
       title: Text(title),
+      subtitle: subtitle == null ? null : Text(subtitle!),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
-            onPressed: value > 5 ? () => onChanged(value - 5) : null,
+            onPressed: value > min ? () => onChanged((value - 5).clamp(min, max)) : null,
             icon: const Icon(Icons.remove_circle_outline),
           ),
           SizedBox(
@@ -190,7 +219,7 @@ class _AmountTile extends StatelessWidget {
             child: Text('$value', textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
           ),
           IconButton(
-            onPressed: value < 100 ? () => onChanged(value + 5) : null,
+            onPressed: value < max ? () => onChanged((value + 5).clamp(min, max)) : null,
             icon: const Icon(Icons.add_circle_outline),
           ),
         ],

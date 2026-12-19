@@ -165,12 +165,20 @@ Future<void> showCardSheet(
   action?.call();
 }
 
-/// "From Cuentos · Reviewed 4× · missed 1× · next: in 7 days".
-String cardFacts({String? source, required int reviews, required int lapses, required int? dueDay}) => [
+/// "From Cuentos · Practised 4× · missed 1× · next: in 7 days". A new card
+/// that was practised says "still new": it counts as new until answered right.
+String cardFacts({
+  String? source,
+  required int reviews,
+  required int lapses,
+  required int? dueDay,
+  required bool fresh,
+}) => [
   if (source != null) 'From $source',
   reviews == 0 ? 'Not practised yet' : 'Practised $reviews×',
   if (lapses > 0) 'missed $lapses×',
-  'next: ${dueLabel(dueDay, dayNumber())}',
+  if (fresh && reviews > 0) 'still new',
+  'next: ${dueLabel(dueDay, dayNumber(), fresh: fresh)}',
 ].join(' · ');
 
 /// Whether [text] contains [query], ignoring case and accents.

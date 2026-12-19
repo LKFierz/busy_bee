@@ -20,6 +20,10 @@ mixin SrsColumns on Table {
   IntColumn get lapses => integer().withDefault(const Constant(0))();
   DateTimeColumn get lastReviewed => dateTime().nullable()();
   DateTimeColumn get createdAt => dateTime()();
+
+  /// A new card: true until it is answered right for the first time. Only so
+  /// many new cards are practised per day (see AppSettings).
+  BoolColumn get fresh => boolean().withDefault(const Constant(true))();
 }
 
 /// A word, phrase or self-made card in My learning.
@@ -59,6 +63,10 @@ class ReviewLog extends Table {
   IntColumn get day => integer()();
   BoolColumn get correct => boolean()();
   DateTimeColumn get reviewedAt => dateTime()();
+
+  /// Whether the card was new (fresh) when it was answered, so today's new
+  /// cards can be counted.
+  BoolColumn get wasFresh => boolean().withDefault(const Constant(false))();
 }
 
 class Books extends Table {
@@ -94,13 +102,22 @@ class UserDb extends _$UserDb {
   UserDb(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
       await m.createAll();
       await into(noteTabs).insert(NoteTabsCompanion.insert(title: 'Notes', ord: 0, updatedAt: DateTime.now()));
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        // Version 2 adds the new-card flag. Every card from before gets it, so
+        // it counts as new until it is answered right again.
+        await m.addColumn(vocabCards, vocabCards.fresh);
+        await m.addColumn(conjCards, conjCards.fresh);
+        await m.addColumn(reviewLog, reviewLog.wasFresh);
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

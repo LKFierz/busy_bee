@@ -229,6 +229,17 @@ class $VocabCardsTable extends VocabCards with TableInfo<$VocabCardsTable, Vocab
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _freshMeta = const VerificationMeta('fresh');
+  @override
+  late final GeneratedColumn<bool> fresh = GeneratedColumn<bool>(
+    'fresh',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("fresh" IN (0, 1))'),
+    defaultValue: const Constant(true),
+  );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
@@ -311,6 +322,7 @@ class $VocabCardsTable extends VocabCards with TableInfo<$VocabCardsTable, Vocab
     lapses,
     lastReviewed,
     createdAt,
+    fresh,
     id,
     kind,
     wordId,
@@ -348,6 +360,9 @@ class $VocabCardsTable extends VocabCards with TableInfo<$VocabCardsTable, Vocab
       context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     } else if (isInserting) {
       context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('fresh')) {
+      context.handle(_freshMeta, fresh.isAcceptableOrUnknown(data['fresh']!, _freshMeta));
     }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
@@ -394,6 +409,7 @@ class $VocabCardsTable extends VocabCards with TableInfo<$VocabCardsTable, Vocab
       lapses: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}lapses'])!,
       lastReviewed: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}last_reviewed']),
       createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      fresh: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}fresh'])!,
       id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
       kind: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
       wordId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}word_id']),
@@ -418,6 +434,10 @@ class VocabCard extends DataClass implements Insertable<VocabCard> {
   final int lapses;
   final DateTime? lastReviewed;
   final DateTime createdAt;
+
+  /// A new card: true until it is answered right for the first time. Only so
+  /// many new cards are practised per day (see AppSettings).
+  final bool fresh;
   final int id;
 
   /// 'word', 'phrase' or 'custom'.
@@ -439,6 +459,7 @@ class VocabCard extends DataClass implements Insertable<VocabCard> {
     required this.lapses,
     this.lastReviewed,
     required this.createdAt,
+    required this.fresh,
     required this.id,
     required this.kind,
     this.wordId,
@@ -461,6 +482,7 @@ class VocabCard extends DataClass implements Insertable<VocabCard> {
       map['last_reviewed'] = Variable<DateTime>(lastReviewed);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
+    map['fresh'] = Variable<bool>(fresh);
     map['id'] = Variable<int>(id);
     map['kind'] = Variable<String>(kind);
     if (!nullToAbsent || wordId != null) {
@@ -488,6 +510,7 @@ class VocabCard extends DataClass implements Insertable<VocabCard> {
       lapses: Value(lapses),
       lastReviewed: lastReviewed == null && nullToAbsent ? const Value.absent() : Value(lastReviewed),
       createdAt: Value(createdAt),
+      fresh: Value(fresh),
       id: Value(id),
       kind: Value(kind),
       wordId: wordId == null && nullToAbsent ? const Value.absent() : Value(wordId),
@@ -508,6 +531,7 @@ class VocabCard extends DataClass implements Insertable<VocabCard> {
       lapses: serializer.fromJson<int>(json['lapses']),
       lastReviewed: serializer.fromJson<DateTime?>(json['lastReviewed']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      fresh: serializer.fromJson<bool>(json['fresh']),
       id: serializer.fromJson<int>(json['id']),
       kind: serializer.fromJson<String>(json['kind']),
       wordId: serializer.fromJson<int?>(json['wordId']),
@@ -528,6 +552,7 @@ class VocabCard extends DataClass implements Insertable<VocabCard> {
       'lapses': serializer.toJson<int>(lapses),
       'lastReviewed': serializer.toJson<DateTime?>(lastReviewed),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'fresh': serializer.toJson<bool>(fresh),
       'id': serializer.toJson<int>(id),
       'kind': serializer.toJson<String>(kind),
       'wordId': serializer.toJson<int?>(wordId),
@@ -546,6 +571,7 @@ class VocabCard extends DataClass implements Insertable<VocabCard> {
     int? lapses,
     Value<DateTime?> lastReviewed = const Value.absent(),
     DateTime? createdAt,
+    bool? fresh,
     int? id,
     String? kind,
     Value<int?> wordId = const Value.absent(),
@@ -561,6 +587,7 @@ class VocabCard extends DataClass implements Insertable<VocabCard> {
     lapses: lapses ?? this.lapses,
     lastReviewed: lastReviewed.present ? lastReviewed.value : this.lastReviewed,
     createdAt: createdAt ?? this.createdAt,
+    fresh: fresh ?? this.fresh,
     id: id ?? this.id,
     kind: kind ?? this.kind,
     wordId: wordId.present ? wordId.value : this.wordId,
@@ -578,6 +605,7 @@ class VocabCard extends DataClass implements Insertable<VocabCard> {
       lapses: data.lapses.present ? data.lapses.value : this.lapses,
       lastReviewed: data.lastReviewed.present ? data.lastReviewed.value : this.lastReviewed,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      fresh: data.fresh.present ? data.fresh.value : this.fresh,
       id: data.id.present ? data.id.value : this.id,
       kind: data.kind.present ? data.kind.value : this.kind,
       wordId: data.wordId.present ? data.wordId.value : this.wordId,
@@ -598,6 +626,7 @@ class VocabCard extends DataClass implements Insertable<VocabCard> {
           ..write('lapses: $lapses, ')
           ..write('lastReviewed: $lastReviewed, ')
           ..write('createdAt: $createdAt, ')
+          ..write('fresh: $fresh, ')
           ..write('id: $id, ')
           ..write('kind: $kind, ')
           ..write('wordId: $wordId, ')
@@ -618,6 +647,7 @@ class VocabCard extends DataClass implements Insertable<VocabCard> {
     lapses,
     lastReviewed,
     createdAt,
+    fresh,
     id,
     kind,
     wordId,
@@ -637,6 +667,7 @@ class VocabCard extends DataClass implements Insertable<VocabCard> {
           other.lapses == this.lapses &&
           other.lastReviewed == this.lastReviewed &&
           other.createdAt == this.createdAt &&
+          other.fresh == this.fresh &&
           other.id == this.id &&
           other.kind == this.kind &&
           other.wordId == this.wordId &&
@@ -654,6 +685,7 @@ class VocabCardsCompanion extends UpdateCompanion<VocabCard> {
   final Value<int> lapses;
   final Value<DateTime?> lastReviewed;
   final Value<DateTime> createdAt;
+  final Value<bool> fresh;
   final Value<int> id;
   final Value<String> kind;
   final Value<int?> wordId;
@@ -669,6 +701,7 @@ class VocabCardsCompanion extends UpdateCompanion<VocabCard> {
     this.lapses = const Value.absent(),
     this.lastReviewed = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.fresh = const Value.absent(),
     this.id = const Value.absent(),
     this.kind = const Value.absent(),
     this.wordId = const Value.absent(),
@@ -685,6 +718,7 @@ class VocabCardsCompanion extends UpdateCompanion<VocabCard> {
     this.lapses = const Value.absent(),
     this.lastReviewed = const Value.absent(),
     required DateTime createdAt,
+    this.fresh = const Value.absent(),
     this.id = const Value.absent(),
     required String kind,
     this.wordId = const Value.absent(),
@@ -704,6 +738,7 @@ class VocabCardsCompanion extends UpdateCompanion<VocabCard> {
     Expression<int>? lapses,
     Expression<DateTime>? lastReviewed,
     Expression<DateTime>? createdAt,
+    Expression<bool>? fresh,
     Expression<int>? id,
     Expression<String>? kind,
     Expression<int>? wordId,
@@ -720,6 +755,7 @@ class VocabCardsCompanion extends UpdateCompanion<VocabCard> {
       if (lapses != null) 'lapses': lapses,
       if (lastReviewed != null) 'last_reviewed': lastReviewed,
       if (createdAt != null) 'created_at': createdAt,
+      if (fresh != null) 'fresh': fresh,
       if (id != null) 'id': id,
       if (kind != null) 'kind': kind,
       if (wordId != null) 'word_id': wordId,
@@ -738,6 +774,7 @@ class VocabCardsCompanion extends UpdateCompanion<VocabCard> {
     Value<int>? lapses,
     Value<DateTime?>? lastReviewed,
     Value<DateTime>? createdAt,
+    Value<bool>? fresh,
     Value<int>? id,
     Value<String>? kind,
     Value<int?>? wordId,
@@ -754,6 +791,7 @@ class VocabCardsCompanion extends UpdateCompanion<VocabCard> {
       lapses: lapses ?? this.lapses,
       lastReviewed: lastReviewed ?? this.lastReviewed,
       createdAt: createdAt ?? this.createdAt,
+      fresh: fresh ?? this.fresh,
       id: id ?? this.id,
       kind: kind ?? this.kind,
       wordId: wordId ?? this.wordId,
@@ -785,6 +823,9 @@ class VocabCardsCompanion extends UpdateCompanion<VocabCard> {
     }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (fresh.present) {
+      map['fresh'] = Variable<bool>(fresh.value);
     }
     if (id.present) {
       map['id'] = Variable<int>(id.value);
@@ -822,6 +863,7 @@ class VocabCardsCompanion extends UpdateCompanion<VocabCard> {
           ..write('lapses: $lapses, ')
           ..write('lastReviewed: $lastReviewed, ')
           ..write('createdAt: $createdAt, ')
+          ..write('fresh: $fresh, ')
           ..write('id: $id, ')
           ..write('kind: $kind, ')
           ..write('wordId: $wordId, ')
@@ -897,6 +939,17 @@ class $ConjCardsTable extends ConjCards with TableInfo<$ConjCardsTable, ConjCard
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _freshMeta = const VerificationMeta('fresh');
+  @override
+  late final GeneratedColumn<bool> fresh = GeneratedColumn<bool>(
+    'fresh',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("fresh" IN (0, 1))'),
+    defaultValue: const Constant(true),
+  );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
@@ -952,6 +1005,7 @@ class $ConjCardsTable extends ConjCards with TableInfo<$ConjCardsTable, ConjCard
     lapses,
     lastReviewed,
     createdAt,
+    fresh,
     id,
     verbId,
     infinitive,
@@ -986,6 +1040,9 @@ class $ConjCardsTable extends ConjCards with TableInfo<$ConjCardsTable, ConjCard
       context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
     } else if (isInserting) {
       context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('fresh')) {
+      context.handle(_freshMeta, fresh.isAcceptableOrUnknown(data['fresh']!, _freshMeta));
     }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
@@ -1023,6 +1080,7 @@ class $ConjCardsTable extends ConjCards with TableInfo<$ConjCardsTable, ConjCard
       lapses: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}lapses'])!,
       lastReviewed: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}last_reviewed']),
       createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
+      fresh: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}fresh'])!,
       id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
       verbId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}verb_id'])!,
       infinitive: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}infinitive'])!,
@@ -1044,6 +1102,10 @@ class ConjCard extends DataClass implements Insertable<ConjCard> {
   final int lapses;
   final DateTime? lastReviewed;
   final DateTime createdAt;
+
+  /// A new card: true until it is answered right for the first time. Only so
+  /// many new cards are practised per day (see AppSettings).
+  final bool fresh;
   final int id;
   final int verbId;
   final String infinitive;
@@ -1056,6 +1118,7 @@ class ConjCard extends DataClass implements Insertable<ConjCard> {
     required this.lapses,
     this.lastReviewed,
     required this.createdAt,
+    required this.fresh,
     required this.id,
     required this.verbId,
     required this.infinitive,
@@ -1075,6 +1138,7 @@ class ConjCard extends DataClass implements Insertable<ConjCard> {
       map['last_reviewed'] = Variable<DateTime>(lastReviewed);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
+    map['fresh'] = Variable<bool>(fresh);
     map['id'] = Variable<int>(id);
     map['verb_id'] = Variable<int>(verbId);
     map['infinitive'] = Variable<String>(infinitive);
@@ -1093,6 +1157,7 @@ class ConjCard extends DataClass implements Insertable<ConjCard> {
       lapses: Value(lapses),
       lastReviewed: lastReviewed == null && nullToAbsent ? const Value.absent() : Value(lastReviewed),
       createdAt: Value(createdAt),
+      fresh: Value(fresh),
       id: Value(id),
       verbId: Value(verbId),
       infinitive: Value(infinitive),
@@ -1110,6 +1175,7 @@ class ConjCard extends DataClass implements Insertable<ConjCard> {
       lapses: serializer.fromJson<int>(json['lapses']),
       lastReviewed: serializer.fromJson<DateTime?>(json['lastReviewed']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      fresh: serializer.fromJson<bool>(json['fresh']),
       id: serializer.fromJson<int>(json['id']),
       verbId: serializer.fromJson<int>(json['verbId']),
       infinitive: serializer.fromJson<String>(json['infinitive']),
@@ -1127,6 +1193,7 @@ class ConjCard extends DataClass implements Insertable<ConjCard> {
       'lapses': serializer.toJson<int>(lapses),
       'lastReviewed': serializer.toJson<DateTime?>(lastReviewed),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'fresh': serializer.toJson<bool>(fresh),
       'id': serializer.toJson<int>(id),
       'verbId': serializer.toJson<int>(verbId),
       'infinitive': serializer.toJson<String>(infinitive),
@@ -1142,6 +1209,7 @@ class ConjCard extends DataClass implements Insertable<ConjCard> {
     int? lapses,
     Value<DateTime?> lastReviewed = const Value.absent(),
     DateTime? createdAt,
+    bool? fresh,
     int? id,
     int? verbId,
     String? infinitive,
@@ -1154,6 +1222,7 @@ class ConjCard extends DataClass implements Insertable<ConjCard> {
     lapses: lapses ?? this.lapses,
     lastReviewed: lastReviewed.present ? lastReviewed.value : this.lastReviewed,
     createdAt: createdAt ?? this.createdAt,
+    fresh: fresh ?? this.fresh,
     id: id ?? this.id,
     verbId: verbId ?? this.verbId,
     infinitive: infinitive ?? this.infinitive,
@@ -1168,6 +1237,7 @@ class ConjCard extends DataClass implements Insertable<ConjCard> {
       lapses: data.lapses.present ? data.lapses.value : this.lapses,
       lastReviewed: data.lastReviewed.present ? data.lastReviewed.value : this.lastReviewed,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      fresh: data.fresh.present ? data.fresh.value : this.fresh,
       id: data.id.present ? data.id.value : this.id,
       verbId: data.verbId.present ? data.verbId.value : this.verbId,
       infinitive: data.infinitive.present ? data.infinitive.value : this.infinitive,
@@ -1185,6 +1255,7 @@ class ConjCard extends DataClass implements Insertable<ConjCard> {
           ..write('lapses: $lapses, ')
           ..write('lastReviewed: $lastReviewed, ')
           ..write('createdAt: $createdAt, ')
+          ..write('fresh: $fresh, ')
           ..write('id: $id, ')
           ..write('verbId: $verbId, ')
           ..write('infinitive: $infinitive, ')
@@ -1196,7 +1267,7 @@ class ConjCard extends DataClass implements Insertable<ConjCard> {
 
   @override
   int get hashCode =>
-      Object.hash(step, dueDay, reviews, lapses, lastReviewed, createdAt, id, verbId, infinitive, tense, source);
+      Object.hash(step, dueDay, reviews, lapses, lastReviewed, createdAt, fresh, id, verbId, infinitive, tense, source);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1207,6 +1278,7 @@ class ConjCard extends DataClass implements Insertable<ConjCard> {
           other.lapses == this.lapses &&
           other.lastReviewed == this.lastReviewed &&
           other.createdAt == this.createdAt &&
+          other.fresh == this.fresh &&
           other.id == this.id &&
           other.verbId == this.verbId &&
           other.infinitive == this.infinitive &&
@@ -1221,6 +1293,7 @@ class ConjCardsCompanion extends UpdateCompanion<ConjCard> {
   final Value<int> lapses;
   final Value<DateTime?> lastReviewed;
   final Value<DateTime> createdAt;
+  final Value<bool> fresh;
   final Value<int> id;
   final Value<int> verbId;
   final Value<String> infinitive;
@@ -1233,6 +1306,7 @@ class ConjCardsCompanion extends UpdateCompanion<ConjCard> {
     this.lapses = const Value.absent(),
     this.lastReviewed = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.fresh = const Value.absent(),
     this.id = const Value.absent(),
     this.verbId = const Value.absent(),
     this.infinitive = const Value.absent(),
@@ -1246,6 +1320,7 @@ class ConjCardsCompanion extends UpdateCompanion<ConjCard> {
     this.lapses = const Value.absent(),
     this.lastReviewed = const Value.absent(),
     required DateTime createdAt,
+    this.fresh = const Value.absent(),
     this.id = const Value.absent(),
     required int verbId,
     required String infinitive,
@@ -1262,6 +1337,7 @@ class ConjCardsCompanion extends UpdateCompanion<ConjCard> {
     Expression<int>? lapses,
     Expression<DateTime>? lastReviewed,
     Expression<DateTime>? createdAt,
+    Expression<bool>? fresh,
     Expression<int>? id,
     Expression<int>? verbId,
     Expression<String>? infinitive,
@@ -1275,6 +1351,7 @@ class ConjCardsCompanion extends UpdateCompanion<ConjCard> {
       if (lapses != null) 'lapses': lapses,
       if (lastReviewed != null) 'last_reviewed': lastReviewed,
       if (createdAt != null) 'created_at': createdAt,
+      if (fresh != null) 'fresh': fresh,
       if (id != null) 'id': id,
       if (verbId != null) 'verb_id': verbId,
       if (infinitive != null) 'infinitive': infinitive,
@@ -1290,6 +1367,7 @@ class ConjCardsCompanion extends UpdateCompanion<ConjCard> {
     Value<int>? lapses,
     Value<DateTime?>? lastReviewed,
     Value<DateTime>? createdAt,
+    Value<bool>? fresh,
     Value<int>? id,
     Value<int>? verbId,
     Value<String>? infinitive,
@@ -1303,6 +1381,7 @@ class ConjCardsCompanion extends UpdateCompanion<ConjCard> {
       lapses: lapses ?? this.lapses,
       lastReviewed: lastReviewed ?? this.lastReviewed,
       createdAt: createdAt ?? this.createdAt,
+      fresh: fresh ?? this.fresh,
       id: id ?? this.id,
       verbId: verbId ?? this.verbId,
       infinitive: infinitive ?? this.infinitive,
@@ -1332,6 +1411,9 @@ class ConjCardsCompanion extends UpdateCompanion<ConjCard> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (fresh.present) {
+      map['fresh'] = Variable<bool>(fresh.value);
+    }
     if (id.present) {
       map['id'] = Variable<int>(id.value);
     }
@@ -1359,6 +1441,7 @@ class ConjCardsCompanion extends UpdateCompanion<ConjCard> {
           ..write('lapses: $lapses, ')
           ..write('lastReviewed: $lastReviewed, ')
           ..write('createdAt: $createdAt, ')
+          ..write('fresh: $fresh, ')
           ..write('id: $id, ')
           ..write('verbId: $verbId, ')
           ..write('infinitive: $infinitive, ')
@@ -1431,8 +1514,19 @@ class $ReviewLogTable extends ReviewLog with TableInfo<$ReviewLogTable, ReviewLo
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _wasFreshMeta = const VerificationMeta('wasFresh');
   @override
-  List<GeneratedColumn> get $columns => [id, cardType, cardId, day, correct, reviewedAt];
+  late final GeneratedColumn<bool> wasFresh = GeneratedColumn<bool>(
+    'was_fresh',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("was_fresh" IN (0, 1))'),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, cardType, cardId, day, correct, reviewedAt, wasFresh];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1470,6 +1564,9 @@ class $ReviewLogTable extends ReviewLog with TableInfo<$ReviewLogTable, ReviewLo
     } else if (isInserting) {
       context.missing(_reviewedAtMeta);
     }
+    if (data.containsKey('was_fresh')) {
+      context.handle(_wasFreshMeta, wasFresh.isAcceptableOrUnknown(data['was_fresh']!, _wasFreshMeta));
+    }
     return context;
   }
 
@@ -1485,6 +1582,7 @@ class $ReviewLogTable extends ReviewLog with TableInfo<$ReviewLogTable, ReviewLo
       day: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}day'])!,
       correct: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}correct'])!,
       reviewedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}reviewed_at'])!,
+      wasFresh: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}was_fresh'])!,
     );
   }
 
@@ -1503,6 +1601,10 @@ class ReviewLogData extends DataClass implements Insertable<ReviewLogData> {
   final int day;
   final bool correct;
   final DateTime reviewedAt;
+
+  /// Whether the card was new (fresh) when it was answered, so today's new
+  /// cards can be counted.
+  final bool wasFresh;
   const ReviewLogData({
     required this.id,
     required this.cardType,
@@ -1510,6 +1612,7 @@ class ReviewLogData extends DataClass implements Insertable<ReviewLogData> {
     required this.day,
     required this.correct,
     required this.reviewedAt,
+    required this.wasFresh,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1520,6 +1623,7 @@ class ReviewLogData extends DataClass implements Insertable<ReviewLogData> {
     map['day'] = Variable<int>(day);
     map['correct'] = Variable<bool>(correct);
     map['reviewed_at'] = Variable<DateTime>(reviewedAt);
+    map['was_fresh'] = Variable<bool>(wasFresh);
     return map;
   }
 
@@ -1531,6 +1635,7 @@ class ReviewLogData extends DataClass implements Insertable<ReviewLogData> {
       day: Value(day),
       correct: Value(correct),
       reviewedAt: Value(reviewedAt),
+      wasFresh: Value(wasFresh),
     );
   }
 
@@ -1543,6 +1648,7 @@ class ReviewLogData extends DataClass implements Insertable<ReviewLogData> {
       day: serializer.fromJson<int>(json['day']),
       correct: serializer.fromJson<bool>(json['correct']),
       reviewedAt: serializer.fromJson<DateTime>(json['reviewedAt']),
+      wasFresh: serializer.fromJson<bool>(json['wasFresh']),
     );
   }
   @override
@@ -1555,18 +1661,27 @@ class ReviewLogData extends DataClass implements Insertable<ReviewLogData> {
       'day': serializer.toJson<int>(day),
       'correct': serializer.toJson<bool>(correct),
       'reviewedAt': serializer.toJson<DateTime>(reviewedAt),
+      'wasFresh': serializer.toJson<bool>(wasFresh),
     };
   }
 
-  ReviewLogData copyWith({int? id, String? cardType, int? cardId, int? day, bool? correct, DateTime? reviewedAt}) =>
-      ReviewLogData(
-        id: id ?? this.id,
-        cardType: cardType ?? this.cardType,
-        cardId: cardId ?? this.cardId,
-        day: day ?? this.day,
-        correct: correct ?? this.correct,
-        reviewedAt: reviewedAt ?? this.reviewedAt,
-      );
+  ReviewLogData copyWith({
+    int? id,
+    String? cardType,
+    int? cardId,
+    int? day,
+    bool? correct,
+    DateTime? reviewedAt,
+    bool? wasFresh,
+  }) => ReviewLogData(
+    id: id ?? this.id,
+    cardType: cardType ?? this.cardType,
+    cardId: cardId ?? this.cardId,
+    day: day ?? this.day,
+    correct: correct ?? this.correct,
+    reviewedAt: reviewedAt ?? this.reviewedAt,
+    wasFresh: wasFresh ?? this.wasFresh,
+  );
   ReviewLogData copyWithCompanion(ReviewLogCompanion data) {
     return ReviewLogData(
       id: data.id.present ? data.id.value : this.id,
@@ -1575,6 +1690,7 @@ class ReviewLogData extends DataClass implements Insertable<ReviewLogData> {
       day: data.day.present ? data.day.value : this.day,
       correct: data.correct.present ? data.correct.value : this.correct,
       reviewedAt: data.reviewedAt.present ? data.reviewedAt.value : this.reviewedAt,
+      wasFresh: data.wasFresh.present ? data.wasFresh.value : this.wasFresh,
     );
   }
 
@@ -1586,13 +1702,14 @@ class ReviewLogData extends DataClass implements Insertable<ReviewLogData> {
           ..write('cardId: $cardId, ')
           ..write('day: $day, ')
           ..write('correct: $correct, ')
-          ..write('reviewedAt: $reviewedAt')
+          ..write('reviewedAt: $reviewedAt, ')
+          ..write('wasFresh: $wasFresh')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, cardType, cardId, day, correct, reviewedAt);
+  int get hashCode => Object.hash(id, cardType, cardId, day, correct, reviewedAt, wasFresh);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1602,7 +1719,8 @@ class ReviewLogData extends DataClass implements Insertable<ReviewLogData> {
           other.cardId == this.cardId &&
           other.day == this.day &&
           other.correct == this.correct &&
-          other.reviewedAt == this.reviewedAt);
+          other.reviewedAt == this.reviewedAt &&
+          other.wasFresh == this.wasFresh);
 }
 
 class ReviewLogCompanion extends UpdateCompanion<ReviewLogData> {
@@ -1612,6 +1730,7 @@ class ReviewLogCompanion extends UpdateCompanion<ReviewLogData> {
   final Value<int> day;
   final Value<bool> correct;
   final Value<DateTime> reviewedAt;
+  final Value<bool> wasFresh;
   const ReviewLogCompanion({
     this.id = const Value.absent(),
     this.cardType = const Value.absent(),
@@ -1619,6 +1738,7 @@ class ReviewLogCompanion extends UpdateCompanion<ReviewLogData> {
     this.day = const Value.absent(),
     this.correct = const Value.absent(),
     this.reviewedAt = const Value.absent(),
+    this.wasFresh = const Value.absent(),
   });
   ReviewLogCompanion.insert({
     this.id = const Value.absent(),
@@ -1627,6 +1747,7 @@ class ReviewLogCompanion extends UpdateCompanion<ReviewLogData> {
     required int day,
     required bool correct,
     required DateTime reviewedAt,
+    this.wasFresh = const Value.absent(),
   }) : cardType = Value(cardType),
        cardId = Value(cardId),
        day = Value(day),
@@ -1639,6 +1760,7 @@ class ReviewLogCompanion extends UpdateCompanion<ReviewLogData> {
     Expression<int>? day,
     Expression<bool>? correct,
     Expression<DateTime>? reviewedAt,
+    Expression<bool>? wasFresh,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1647,6 +1769,7 @@ class ReviewLogCompanion extends UpdateCompanion<ReviewLogData> {
       if (day != null) 'day': day,
       if (correct != null) 'correct': correct,
       if (reviewedAt != null) 'reviewed_at': reviewedAt,
+      if (wasFresh != null) 'was_fresh': wasFresh,
     });
   }
 
@@ -1657,6 +1780,7 @@ class ReviewLogCompanion extends UpdateCompanion<ReviewLogData> {
     Value<int>? day,
     Value<bool>? correct,
     Value<DateTime>? reviewedAt,
+    Value<bool>? wasFresh,
   }) {
     return ReviewLogCompanion(
       id: id ?? this.id,
@@ -1665,6 +1789,7 @@ class ReviewLogCompanion extends UpdateCompanion<ReviewLogData> {
       day: day ?? this.day,
       correct: correct ?? this.correct,
       reviewedAt: reviewedAt ?? this.reviewedAt,
+      wasFresh: wasFresh ?? this.wasFresh,
     );
   }
 
@@ -1689,6 +1814,9 @@ class ReviewLogCompanion extends UpdateCompanion<ReviewLogData> {
     if (reviewedAt.present) {
       map['reviewed_at'] = Variable<DateTime>(reviewedAt.value);
     }
+    if (wasFresh.present) {
+      map['was_fresh'] = Variable<bool>(wasFresh.value);
+    }
     return map;
   }
 
@@ -1700,7 +1828,8 @@ class ReviewLogCompanion extends UpdateCompanion<ReviewLogData> {
           ..write('cardId: $cardId, ')
           ..write('day: $day, ')
           ..write('correct: $correct, ')
-          ..write('reviewedAt: $reviewedAt')
+          ..write('reviewedAt: $reviewedAt, ')
+          ..write('wasFresh: $wasFresh')
           ..write(')'))
         .toString();
   }
@@ -2651,6 +2780,7 @@ typedef $$VocabCardsTableCreateCompanionBuilder = VocabCardsCompanion Function({
   Value<int> lapses,
   Value<DateTime?> lastReviewed,
   required DateTime createdAt,
+  Value<bool> fresh,
   Value<int> id,
   required String kind,
   Value<int?> wordId,
@@ -2667,6 +2797,7 @@ typedef $$VocabCardsTableUpdateCompanionBuilder = VocabCardsCompanion Function({
   Value<int> lapses,
   Value<DateTime?> lastReviewed,
   Value<DateTime> createdAt,
+  Value<bool> fresh,
   Value<int> id,
   Value<String> kind,
   Value<int?> wordId,
@@ -2701,6 +2832,8 @@ class $$VocabCardsTableFilterComposer extends Composer<_$UserDb, $VocabCardsTabl
 
   ColumnFilters<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get fresh => $composableBuilder(column: $table.fresh, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
@@ -2751,6 +2884,9 @@ class $$VocabCardsTableOrderingComposer extends Composer<_$UserDb, $VocabCardsTa
   ColumnOrderings<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<bool> get fresh =>
+      $composableBuilder(column: $table.fresh, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<String> get kind =>
@@ -2795,6 +2931,8 @@ class $$VocabCardsTableAnnotationComposer extends Composer<_$UserDb, $VocabCards
       $composableBuilder(column: $table.lastReviewed, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get fresh => $composableBuilder(column: $table.fresh, builder: (column) => column);
 
   GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -2844,6 +2982,7 @@ class $$VocabCardsTableTableManager
                 Value<int> lapses = const Value.absent(),
                 Value<DateTime?> lastReviewed = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<bool> fresh = const Value.absent(),
                 Value<int> id = const Value.absent(),
                 Value<String> kind = const Value.absent(),
                 Value<int?> wordId = const Value.absent(),
@@ -2859,6 +2998,7 @@ class $$VocabCardsTableTableManager
                 lapses: lapses,
                 lastReviewed: lastReviewed,
                 createdAt: createdAt,
+                fresh: fresh,
                 id: id,
                 kind: kind,
                 wordId: wordId,
@@ -2876,6 +3016,7 @@ class $$VocabCardsTableTableManager
                 Value<int> lapses = const Value.absent(),
                 Value<DateTime?> lastReviewed = const Value.absent(),
                 required DateTime createdAt,
+                Value<bool> fresh = const Value.absent(),
                 Value<int> id = const Value.absent(),
                 required String kind,
                 Value<int?> wordId = const Value.absent(),
@@ -2891,6 +3032,7 @@ class $$VocabCardsTableTableManager
                 lapses: lapses,
                 lastReviewed: lastReviewed,
                 createdAt: createdAt,
+                fresh: fresh,
                 id: id,
                 kind: kind,
                 wordId: wordId,
@@ -2934,6 +3076,7 @@ typedef $$ConjCardsTableCreateCompanionBuilder = ConjCardsCompanion Function({
   Value<int> lapses,
   Value<DateTime?> lastReviewed,
   required DateTime createdAt,
+  Value<bool> fresh,
   Value<int> id,
   required int verbId,
   required String infinitive,
@@ -2947,6 +3090,7 @@ typedef $$ConjCardsTableUpdateCompanionBuilder = ConjCardsCompanion Function({
   Value<int> lapses,
   Value<DateTime?> lastReviewed,
   Value<DateTime> createdAt,
+  Value<bool> fresh,
   Value<int> id,
   Value<int> verbId,
   Value<String> infinitive,
@@ -2978,6 +3122,8 @@ class $$ConjCardsTableFilterComposer extends Composer<_$UserDb, $ConjCardsTable>
 
   ColumnFilters<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get fresh => $composableBuilder(column: $table.fresh, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
@@ -3020,6 +3166,9 @@ class $$ConjCardsTableOrderingComposer extends Composer<_$UserDb, $ConjCardsTabl
   ColumnOrderings<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<bool> get fresh =>
+      $composableBuilder(column: $table.fresh, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<int> get verbId =>
@@ -3055,6 +3204,8 @@ class $$ConjCardsTableAnnotationComposer extends Composer<_$UserDb, $ConjCardsTa
       $composableBuilder(column: $table.lastReviewed, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get fresh => $composableBuilder(column: $table.fresh, builder: (column) => column);
 
   GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -3098,6 +3249,7 @@ class $$ConjCardsTableTableManager
                 Value<int> lapses = const Value.absent(),
                 Value<DateTime?> lastReviewed = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<bool> fresh = const Value.absent(),
                 Value<int> id = const Value.absent(),
                 Value<int> verbId = const Value.absent(),
                 Value<String> infinitive = const Value.absent(),
@@ -3110,6 +3262,7 @@ class $$ConjCardsTableTableManager
                 lapses: lapses,
                 lastReviewed: lastReviewed,
                 createdAt: createdAt,
+                fresh: fresh,
                 id: id,
                 verbId: verbId,
                 infinitive: infinitive,
@@ -3124,6 +3277,7 @@ class $$ConjCardsTableTableManager
                 Value<int> lapses = const Value.absent(),
                 Value<DateTime?> lastReviewed = const Value.absent(),
                 required DateTime createdAt,
+                Value<bool> fresh = const Value.absent(),
                 Value<int> id = const Value.absent(),
                 required int verbId,
                 required String infinitive,
@@ -3136,6 +3290,7 @@ class $$ConjCardsTableTableManager
                 lapses: lapses,
                 lastReviewed: lastReviewed,
                 createdAt: createdAt,
+                fresh: fresh,
                 id: id,
                 verbId: verbId,
                 infinitive: infinitive,
@@ -3176,6 +3331,7 @@ typedef $$ReviewLogTableCreateCompanionBuilder = ReviewLogCompanion Function({
   required int day,
   required bool correct,
   required DateTime reviewedAt,
+  Value<bool> wasFresh,
 });
 typedef $$ReviewLogTableUpdateCompanionBuilder = ReviewLogCompanion Function({
   Value<int> id,
@@ -3184,6 +3340,7 @@ typedef $$ReviewLogTableUpdateCompanionBuilder = ReviewLogCompanion Function({
   Value<int> day,
   Value<bool> correct,
   Value<DateTime> reviewedAt,
+  Value<bool> wasFresh,
 });
 
 class $$ReviewLogTableFilterComposer extends Composer<_$UserDb, $ReviewLogTable> {
@@ -3209,6 +3366,9 @@ class $$ReviewLogTableFilterComposer extends Composer<_$UserDb, $ReviewLogTable>
 
   ColumnFilters<DateTime> get reviewedAt =>
       $composableBuilder(column: $table.reviewedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get wasFresh =>
+      $composableBuilder(column: $table.wasFresh, builder: (column) => ColumnFilters(column));
 }
 
 class $$ReviewLogTableOrderingComposer extends Composer<_$UserDb, $ReviewLogTable> {
@@ -3234,6 +3394,9 @@ class $$ReviewLogTableOrderingComposer extends Composer<_$UserDb, $ReviewLogTabl
 
   ColumnOrderings<DateTime> get reviewedAt =>
       $composableBuilder(column: $table.reviewedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get wasFresh =>
+      $composableBuilder(column: $table.wasFresh, builder: (column) => ColumnOrderings(column));
 }
 
 class $$ReviewLogTableAnnotationComposer extends Composer<_$UserDb, $ReviewLogTable> {
@@ -3256,6 +3419,8 @@ class $$ReviewLogTableAnnotationComposer extends Composer<_$UserDb, $ReviewLogTa
 
   GeneratedColumn<DateTime> get reviewedAt =>
       $composableBuilder(column: $table.reviewedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get wasFresh => $composableBuilder(column: $table.wasFresh, builder: (column) => column);
 }
 
 class $$ReviewLogTableTableManager
@@ -3289,6 +3454,7 @@ class $$ReviewLogTableTableManager
                 Value<int> day = const Value.absent(),
                 Value<bool> correct = const Value.absent(),
                 Value<DateTime> reviewedAt = const Value.absent(),
+                Value<bool> wasFresh = const Value.absent(),
               }) => ReviewLogCompanion(
                 id: id,
                 cardType: cardType,
@@ -3296,6 +3462,7 @@ class $$ReviewLogTableTableManager
                 day: day,
                 correct: correct,
                 reviewedAt: reviewedAt,
+                wasFresh: wasFresh,
               ),
           createCompanionCallback:
               ({
@@ -3305,6 +3472,7 @@ class $$ReviewLogTableTableManager
                 required int day,
                 required bool correct,
                 required DateTime reviewedAt,
+                Value<bool> wasFresh = const Value.absent(),
               }) => ReviewLogCompanion.insert(
                 id: id,
                 cardType: cardType,
@@ -3312,6 +3480,7 @@ class $$ReviewLogTableTableManager
                 day: day,
                 correct: correct,
                 reviewedAt: reviewedAt,
+                wasFresh: wasFresh,
               ),
           withReferenceMapper: (p0) => p0
               .map(

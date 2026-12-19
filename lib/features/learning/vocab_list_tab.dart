@@ -99,7 +99,14 @@ class _VocabListTabState extends ConsumerState<VocabListTab> {
                                     trailing: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        DueChip(label: dueLabel(c.dueDay, today, fresh: c.fresh)),
+                                        DueChip(
+                                          label: dueLabel(
+                                            c.dueDay,
+                                            today,
+                                            fresh: c.fresh,
+                                            lastReviewed: c.lastReviewed,
+                                          ),
+                                        ),
                                         CardMenuButton(onEdit: () => _edit(c), onRemove: () => _remove(c)),
                                       ],
                                     ),
@@ -164,7 +171,14 @@ class _VocabListTabState extends ConsumerState<VocabListTab> {
           ],
           const SizedBox(height: 16),
           Text(
-            cardFacts(source: c.source, reviews: c.reviews, lapses: c.lapses, dueDay: c.dueDay, fresh: c.fresh),
+            cardFacts(
+              source: c.source,
+              reviews: c.reviews,
+              lapses: c.lapses,
+              dueDay: c.dueDay,
+              fresh: c.fresh,
+              lastReviewed: c.lastReviewed,
+            ),
             style: theme.textTheme.bodySmall,
           ),
         ],

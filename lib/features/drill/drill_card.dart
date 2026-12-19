@@ -16,14 +16,17 @@ class DrillCard extends StatefulWidget {
     required this.item,
     required this.onDone,
     this.afterAnswer,
-    this.nextLabel = 'Next',
+    this.nextLabel,
     this.autofocus = true,
   });
 
   final DrillItem item;
   final void Function(bool correct) onDone;
   final Widget Function(BuildContext context, bool correct)? afterAnswer;
-  final String nextLabel;
+
+  /// The label of the button that moves on, by whether the answer counts as
+  /// right; 'Next' when not given.
+  final String Function(bool correct)? nextLabel;
 
   /// Whether the answer field takes focus (and opens the keyboard) at once.
   final bool autofocus;
@@ -166,7 +169,7 @@ class _DrillCardState extends State<DrillCard> {
                 focusNode: _nextFocus,
                 onPressed: _finished ? _next : _check,
                 icon: Icon(_finished ? Icons.arrow_forward : Icons.check),
-                label: Text(_finished ? widget.nextLabel : 'Check'),
+                label: Text(_finished ? widget.nextLabel?.call(_correct) ?? 'Next' : 'Check'),
               ),
             ],
           ),

@@ -2,10 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/srs.dart';
 import '../settings/settings.dart';
 import 'learning_repository.dart';
 
-/// "Today: 4 due · 6 new · 0 done" with the button that starts practice.
+/// "Today: 1 to retry · 4 due · 6 new · 3 done" with the button that starts
+/// practice and says how many cards are left for today.
 class TodayHeader extends ConsumerWidget {
   const TodayHeader({super.key, required this.type});
 
@@ -13,25 +15,24 @@ class TodayHeader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final counts = ref.watch(todayCountsProvider(type)).value;
+    final plan = ref.watch(todayProvider(type)).value;
     final s = ref.watch(settingsProvider);
-    final (amount, newAmount) = type == CardType.vocab
-        ? (s.dailyVocab, s.dailyNewVocab)
-        : (s.dailyConj, s.dailyNewConj);
+    final amount = type == CardType.vocab ? s.dailyVocab : s.dailyConj;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    if (counts == null) return const SizedBox(height: 96);
-    final done = counts.done.cards;
-    final available = DailyLimits(
-      perDay: amount,
-      newPerDay: newAmount,
-      done: counts.done,
-    ).take(fresh: counts.fresh, due: counts.due);
-    final message = available > 0
-        ? '${counts.due} due · ${counts.fresh} new · $done done today'
+    if (plan == null) return const SizedBox(height: 96);
+    final done = plan.done;
+    final left = plan.left;
+    final message = left > 0
+        ? [
+            if (plan.missed.isNotEmpty) '${plan.missed.length} to retry',
+            if (plan.due.isNotEmpty) '${plan.due.length} due',
+            if (plan.fresh.isNotEmpty) '${plan.fresh.length} new',
+            '$done done',
+          ].join(' · ')
         : done > 0
         ? 'Done for today: $done practised'
-        : counts.fresh > 0
+        : plan.freshReady > 0
         ? 'New cards are set to 0 per day in Settings.'
         : 'Nothing due. Add cards from Explore or your books.';
     return Card(
@@ -64,8 +65,8 @@ class TodayHeader extends ConsumerWidget {
             ),
             const SizedBox(width: 12),
             FilledButton(
-              onPressed: available == 0 ? null : () => context.push('/practice/${type.name}'),
-              child: Text(available == 0 ? 'Practise' : 'Practise $available'),
+              onPressed: left == 0 ? null : () => context.push('/practice/${type.name}'),
+              child: Text(left == 0 ? 'Practise' : 'Practise · $left left'),
             ),
           ],
         ),
@@ -74,9 +75,11 @@ class TodayHeader extends ConsumerWidget {
   }
 }
 
-/// "new", "due" or "in 3 days" for a card. A new ([fresh]) card that was
-/// missed before is "new" again once it is due.
-String dueLabel(int? dueDay, int today, {required bool fresh}) {
+/// "new", "due", "today" or "in 3 days" for a card. A card answered today
+/// ([lastReviewed]) that is still due was missed: it comes back "today". A
+/// new ([fresh]) card missed on an earlier day is "new" again.
+String dueLabel(int? dueDay, int today, {required bool fresh, required DateTime? lastReviewed}) {
+  if (dueDay != null && dueDay <= today && lastReviewed != null && dayNumber(lastReviewed) == today) return 'today';
   if (dueDay == null || (fresh && dueDay <= today)) return 'new';
   final d = dueDay - today;
   if (d <= 0) return 'due';

@@ -110,7 +110,8 @@ void main() {
       r = Srs.schedule(step: r.step, correct: true, today: 101);
       expect(r, (step: 2, dueDay: 104));
       r = Srs.schedule(step: 4, correct: false, today: 200);
-      expect(r, (step: 0, dueDay: 201));
+      // Due again the same day, until it is answered right.
+      expect(r, (step: 0, dueDay: 200));
     });
 
     test('dayNumber is a local calendar day', () {

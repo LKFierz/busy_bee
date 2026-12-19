@@ -173,12 +173,13 @@ String cardFacts({
   required int lapses,
   required int? dueDay,
   required bool fresh,
+  required DateTime? lastReviewed,
 }) => [
   if (source != null) 'From $source',
   reviews == 0 ? 'Not practised yet' : 'Practised $reviews×',
   if (lapses > 0) 'missed $lapses×',
   if (fresh && reviews > 0) 'still new',
-  'next: ${dueLabel(dueDay, dayNumber(), fresh: fresh)}',
+  'next: ${dueLabel(dueDay, dayNumber(), fresh: fresh, lastReviewed: lastReviewed)}',
 ].join(' · ');
 
 /// Whether [text] contains [query], ignoring case and accents.

@@ -84,7 +84,14 @@ class _ConjListTabState extends ConsumerState<ConjListTab> {
                                     trailing: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        DueChip(label: dueLabel(c.dueDay, today, fresh: c.fresh)),
+                                        DueChip(
+                                          label: dueLabel(
+                                            c.dueDay,
+                                            today,
+                                            fresh: c.fresh,
+                                            lastReviewed: c.lastReviewed,
+                                          ),
+                                        ),
                                         CardMenuButton(onEdit: () => _edit(c), onRemove: () => _remove(c)),
                                       ],
                                     ),
@@ -198,7 +205,14 @@ class _ConjDetailsState extends ConsumerState<_ConjDetails> {
                 ),
             const SizedBox(height: 16),
             Text(
-              cardFacts(source: c.source, reviews: c.reviews, lapses: c.lapses, dueDay: c.dueDay, fresh: c.fresh),
+              cardFacts(
+                source: c.source,
+                reviews: c.reviews,
+                lapses: c.lapses,
+                dueDay: c.dueDay,
+                fresh: c.fresh,
+                lastReviewed: c.lastReviewed,
+              ),
               style: theme.textTheme.bodySmall,
             ),
           ],

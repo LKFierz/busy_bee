@@ -49,6 +49,8 @@ class SettingsScreen extends ConsumerWidget {
           _AmountTile(
             title: 'Conjugations per day',
             value: s.dailyConj,
+            min: 1,
+            step: 1,
             onChanged: (v) => notifier.update((s) => s.copyWith(dailyConj: v)),
           ),
           _AmountTile(
@@ -57,6 +59,7 @@ class SettingsScreen extends ConsumerWidget {
             value: s.dailyNewConj,
             min: 0,
             max: s.dailyConj,
+            step: 1,
             onChanged: (v) => notifier.update((s) => s.copyWith(dailyNewConj: v)),
           ),
           header('Spanish of'),
@@ -184,7 +187,7 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
-/// A number picker for daily amounts ([min] to [max] in steps of 5).
+/// A number picker for daily amounts ([min] to [max] in steps of [step]).
 class _AmountTile extends StatelessWidget {
   const _AmountTile({
     required this.title,
@@ -192,6 +195,7 @@ class _AmountTile extends StatelessWidget {
     required this.value,
     this.min = 5,
     this.max = 100,
+    this.step = 5,
     required this.onChanged,
   });
 
@@ -200,6 +204,7 @@ class _AmountTile extends StatelessWidget {
   final int value;
   final int min;
   final int max;
+  final int step;
   final ValueChanged<int> onChanged;
 
   @override
@@ -211,7 +216,7 @@ class _AmountTile extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
-            onPressed: value > min ? () => onChanged((value - 5).clamp(min, max)) : null,
+            onPressed: value > min ? () => onChanged((value - step).clamp(min, max)) : null,
             icon: const Icon(Icons.remove_circle_outline),
           ),
           SizedBox(
@@ -219,7 +224,7 @@ class _AmountTile extends StatelessWidget {
             child: Text('$value', textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
           ),
           IconButton(
-            onPressed: value < max ? () => onChanged((value + 5).clamp(min, max)) : null,
+            onPressed: value < max ? () => onChanged((value + step).clamp(min, max)) : null,
             icon: const Icon(Icons.add_circle_outline),
           ),
         ],

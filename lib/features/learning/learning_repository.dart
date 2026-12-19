@@ -9,6 +9,7 @@ import '../../core/tenses.dart';
 import '../../data/services.dart';
 import '../../data/user/user_db.dart';
 import '../drill/drill_item.dart';
+import '../settings/settings.dart';
 
 enum CardType { vocab, conj }
 
@@ -211,98 +212,125 @@ class LearningRepository {
 
   // ---- daily practice -----------------------------------------------------------
 
-  /// Cards practised today, and how many of them were new (each card counts once).
-  Future<({int cards, int fresh})> doneToday(CardType type) async {
+  /// Cards answered today: all of them, those that were new, and those
+  /// answered right (each card counts once).
+  Future<({int cards, int fresh, int right})> answeredToday(CardType type) async {
     final row = await db
         .customSelect(
           'SELECT COUNT(DISTINCT card_id) AS cards, '
-          'COUNT(DISTINCT CASE WHEN was_fresh THEN card_id END) AS fresh '
+          'COUNT(DISTINCT CASE WHEN was_fresh THEN card_id END) AS fresh, '
+          'COUNT(DISTINCT CASE WHEN correct THEN card_id END) AS answered_right '
           'FROM review_log WHERE card_type = ? AND day = ?',
           variables: [Variable.withString(type.name), Variable.withInt(dayNumber())],
           readsFrom: {db.reviewLog},
         )
         .getSingle();
-    return (cards: row.read<int>('cards'), fresh: row.read<int>('fresh'));
+    return (cards: row.read<int>('cards'), fresh: row.read<int>('fresh'), right: row.read<int>('answered_right'));
   }
 
-  /// Today's list: cards due for review first (oldest first), then new cards.
-  /// At most [newPerDay] of the [perDay] cards are new; reviews make up the
-  /// rest. What was practised today counts against both (see [DailyLimits]).
-  Future<List<int>> todaysVocab(int perDay, {required int newPerDay}) async {
-    final limits = DailyLimits(perDay: perDay, newPerDay: newPerDay, done: await doneToday(CardType.vocab));
-    if (limits.left == 0) return [];
-    final today = dayNumber();
-    final fresh =
-        await (db.select(db.vocabCards)
-              ..where((c) => c.fresh & (c.dueDay.isNull() | c.dueDay.isSmallerOrEqualValue(today)))
-              ..orderBy([
-                // Cards missed before come back first.
-                (c) => OrderingTerm.asc(c.dueDay.isNull()),
-                (c) => OrderingTerm.asc(c.dueDay),
-                // Cards added together (an import) come in the order they were added.
-                (c) => OrderingTerm.asc(c.createdAt),
-                (c) => OrderingTerm.asc(c.id),
-              ])
-              ..limit(limits.newLeft))
-            .get();
-    final due =
-        await (db.select(db.vocabCards)
-              ..where((c) => c.fresh.not() & c.dueDay.isSmallerOrEqualValue(today))
-              ..orderBy([(c) => OrderingTerm.asc(c.dueDay), (c) => OrderingTerm.asc(c.id)])
-              ..limit(limits.left - fresh.length))
-            .get();
-    return [...due.map((c) => c.id), ...fresh.map((c) => c.id)];
+  /// Cards answered wrong today and not right since, in the order they were
+  /// first answered.
+  Future<List<int>> _missedToday(CardType type) => db
+      .customSelect(
+        'SELECT card_id FROM review_log WHERE card_type = ? AND day = ? '
+        'GROUP BY card_id HAVING NOT MAX(correct) ORDER BY MIN(id)',
+        variables: [Variable.withString(type.name), Variable.withInt(dayNumber())],
+        readsFrom: {db.reviewLog},
+      )
+      .map((r) => r.read<int>('card_id'))
+      .get();
+
+  /// Today's practice with the daily amounts from [s] (see [todaysVocab]).
+  Future<TodayPlan> todays(CardType type, AppSettings s) => type == CardType.vocab
+      ? todaysVocab(s.dailyVocab, newPerDay: s.dailyNewVocab)
+      : todaysConj(s.dailyConj, s.tenses, newPerDay: s.dailyNewConj);
+
+  /// [todays], again whenever the cards or today's answers change.
+  Stream<TodayPlan> watchToday(CardType type, AppSettings s) {
+    final changes = db.tableUpdates(
+      TableUpdateQuery.onAllTables([type == CardType.vocab ? db.vocabCards : db.conjCards, db.reviewLog]),
+    );
+    // Listens to the changes before the first plan is made, so none is missed.
+    return Stream<void>.multi((c) {
+      c.add(null);
+      c.addStream(changes).whenComplete(c.close);
+    }).asyncMap((_) => todays(type, s));
   }
 
-  Future<List<int>> todaysConj(int perDay, Set<Tense> enabled, {required int newPerDay}) async {
-    final limits = DailyLimits(perDay: perDay, newPerDay: newPerDay, done: await doneToday(CardType.conj));
-    if (limits.left == 0) return [];
-    final today = dayNumber();
-    final ids = enabled.map((t) => t.id).toList();
-    final fresh =
-        await (db.select(db.conjCards)
-              ..where((c) => c.fresh & (c.dueDay.isNull() | c.dueDay.isSmallerOrEqualValue(today)) & c.tense.isIn(ids))
-              ..orderBy([
-                (c) => OrderingTerm.asc(c.dueDay.isNull()),
-                (c) => OrderingTerm.asc(c.dueDay),
-                (c) => OrderingTerm.asc(c.createdAt),
-                (c) => OrderingTerm.asc(c.id),
-              ])
-              ..limit(limits.newLeft))
-            .get();
-    final due =
-        await (db.select(db.conjCards)
-              ..where((c) => c.fresh.not() & c.dueDay.isSmallerOrEqualValue(today) & c.tense.isIn(ids))
-              ..orderBy([(c) => OrderingTerm.asc(c.dueDay), (c) => OrderingTerm.asc(c.id)])
-              ..limit(limits.left - fresh.length))
-            .get();
-    return [...due.map((c) => c.id), ...fresh.map((c) => c.id)];
-  }
+  /// Today's practice: cards missed today and not answered right since, then
+  /// cards due for review (oldest first), then new cards. At most [newPerDay]
+  /// of the [perDay] cards are new; reviews make up the rest. Every card
+  /// answered today counts against both (see [DailyLimits]).
+  Future<TodayPlan> todaysVocab(int perDay, {required int newPerDay}) =>
+      _todays(CardType.vocab, db.vocabCards, db.vocabCards.id, perDay: perDay, newPerDay: newPerDay);
 
-  /// Counts for the "Today" header: reviews due, new cards ready, and the
-  /// cards (and new cards) practised today.
-  Stream<TodayCounts> watchTodayCounts(CardType type) {
+  /// See [todaysVocab]; only cards of the [enabled] tenses.
+  Future<TodayPlan> todaysConj(int perDay, Set<Tense> enabled, {required int newPerDay}) => _todays(
+    CardType.conj,
+    db.conjCards,
+    db.conjCards.id,
+    perDay: perDay,
+    newPerDay: newPerDay,
+    only: db.conjCards.tense.isIn(enabled.map((t) => t.id)),
+  );
+
+  Future<TodayPlan> _todays(
+    CardType type,
+    TableInfo table,
+    GeneratedColumn<int> id, {
+    required int perDay,
+    required int newPerDay,
+    Expression<bool> only = const Constant(true),
+  }) async {
+    final card = table as SrsColumns;
     final today = dayNumber();
-    final table = type == CardType.vocab ? 'vocab_cards' : 'conj_cards';
-    return db
-        .customSelect(
-          'SELECT '
-          '(SELECT COUNT(*) FROM $table WHERE NOT fresh AND due_day <= ?1) AS due, '
-          '(SELECT COUNT(*) FROM $table WHERE fresh AND (due_day IS NULL OR due_day <= ?1)) AS fresh, '
-          '(SELECT COUNT(DISTINCT card_id) FROM review_log WHERE card_type = ?2 AND day = ?1) AS done, '
-          '(SELECT COUNT(DISTINCT card_id) FROM review_log WHERE card_type = ?2 AND day = ?1 AND was_fresh) '
-          'AS fresh_done',
-          variables: [Variable.withInt(today), Variable.withString(type.name)],
-          readsFrom: {db.vocabCards, db.conjCards, db.reviewLog},
-        )
-        .watchSingle()
-        .map(
-          (r) => (
-            due: r.read<int>('due'),
-            fresh: r.read<int>('fresh'),
-            done: (cards: r.read<int>('done'), fresh: r.read<int>('fresh_done')),
-          ),
-        );
+    final answered = await answeredToday(type);
+    final limits = DailyLimits(
+      perDay: perDay,
+      newPerDay: newPerDay,
+      answered: answered.cards,
+      answeredNew: answered.fresh,
+    );
+
+    Future<List<int>> ids(Expression<bool> where, {List<Expression> orderBy = const [], int? limit}) {
+      final query = db.selectOnly(table)
+        ..addColumns([id])
+        ..where(where & only)
+        ..orderBy([
+          for (final e in [...orderBy, id]) OrderingTerm.asc(e),
+        ]);
+      if (limit != null) query.limit(limit);
+      return query.map((r) => r.read(id)!).get();
+    }
+
+    final missedToday = await _missedToday(type);
+    // Missed cards that are still there (and of a tense that is on).
+    final stillThere = missedToday.isEmpty ? const <int>{} : (await ids(id.isIn(missedToday))).toSet();
+    // Missed cards are due today as well; they are counted once, as missed.
+    final notMissed = missedToday.isEmpty ? const Constant(true) : id.isNotIn(missedToday);
+    final fresh = await ids(
+      notMissed & card.fresh & (card.dueDay.isNull() | card.dueDay.isSmallerOrEqualValue(today)),
+      orderBy: [
+        // Cards missed on an earlier day come back first.
+        card.dueDay.isNull(),
+        card.dueDay,
+        // Cards added together (an import) come in the order they were added.
+        card.createdAt,
+      ],
+    );
+    final freshToday = fresh.take(limits.newLeft).toList();
+    final due = await ids(
+      notMissed & card.fresh.not() & card.dueDay.isSmallerOrEqualValue(today),
+      orderBy: [card.dueDay],
+      limit: limits.left - freshToday.length,
+    );
+    return TodayPlan(
+      missed: missedToday.where(stillThere.contains).toList(),
+      due: due,
+      fresh: freshToday,
+      done: answered.right,
+      freshReady: fresh.length,
+    );
   }
 
   Future<VocabCard?> vocabCard(int id) => (db.select(db.vocabCards)..where((c) => c.id.equals(id))).getSingleOrNull();
@@ -310,7 +338,8 @@ class LearningRepository {
   Future<ConjCard?> conjCard(int id) => (db.select(db.conjCards)..where((c) => c.id.equals(id))).getSingleOrNull();
 
   /// Records an answer and moves the card's next review. A right answer
-  /// makes a new card an ordinary one.
+  /// makes a new card an ordinary one. A card answered wrong stays in today's
+  /// practice until it is answered right (see [todaysVocab]).
   Future<void> recordReview(CardType type, int cardId, {required bool correct}) async {
     final today = dayNumber();
     final TableInfo table = type == CardType.vocab ? db.vocabCards : db.conjCards;
@@ -354,13 +383,13 @@ class LearningRepository {
   }
 }
 
-/// How many more cards today's practice may take: [left] in all, of which at
-/// most [newLeft] are new. New cards get their share first; reviews fill the
-/// rest of the day.
+/// How many more cards today's practice may take, besides the cards already
+/// answered today: [left] in all, of which at most [newLeft] are new. New
+/// cards get their share first; reviews fill the rest of the day.
 class DailyLimits {
-  factory DailyLimits({required int perDay, required int newPerDay, required ({int cards, int fresh}) done}) {
-    final left = max(0, perDay - done.cards);
-    final newLeft = (min(newPerDay, perDay) - done.fresh).clamp(0, left);
+  factory DailyLimits({required int perDay, required int newPerDay, required int answered, required int answeredNew}) {
+    final left = max(0, perDay - answered);
+    final newLeft = (min(newPerDay, perDay) - answeredNew).clamp(0, left);
     return DailyLimits._(left, newLeft);
   }
 
@@ -368,17 +397,42 @@ class DailyLimits {
 
   final int left;
   final int newLeft;
-
-  /// How many cards today's list holds when [fresh] new cards and [due]
-  /// reviews are ready.
-  int take({required int fresh, required int due}) {
-    final newCards = min(fresh, newLeft);
-    return newCards + min(due, left - newCards);
-  }
 }
 
-/// See [LearningRepository.watchTodayCounts].
-typedef TodayCounts = ({int due, int fresh, ({int cards, int fresh}) done});
+/// Today's practice of one kind of card (see [LearningRepository.todaysVocab]).
+/// A card is done for the day once it is answered right; until then it is
+/// [left].
+class TodayPlan {
+  const TodayPlan({
+    this.missed = const [],
+    this.due = const [],
+    this.fresh = const [],
+    this.done = 0,
+    this.freshReady = 0,
+  });
+
+  /// Cards answered wrong today and not right since.
+  final List<int> missed;
+
+  /// Reviews still to do today.
+  final List<int> due;
+
+  /// New cards still to do today.
+  final List<int> fresh;
+
+  /// Cards answered right today.
+  final int done;
+
+  /// New cards ready to be practised, today's and those past the new-card
+  /// amount.
+  final int freshReady;
+
+  /// The cards in the order they are practised.
+  List<int> get ids => [...missed, ...due, ...fresh];
+
+  /// Cards still to answer right today.
+  int get left => missed.length + due.length + fresh.length;
+}
 
 /// Answers separated by ';', tidied: "house ;home;" → "house; home".
 String tidyAnswers(String answers) => answers.split(';').map((a) => a.trim()).where((a) => a.isNotEmpty).join('; ');
@@ -397,6 +451,6 @@ final learningRepositoryProvider = Provider<LearningRepository>((ref) => Learnin
 
 final vocabCardsProvider = StreamProvider<List<VocabCard>>((ref) => ref.watch(learningRepositoryProvider).watchVocab());
 final conjCardsProvider = StreamProvider<List<ConjCard>>((ref) => ref.watch(learningRepositoryProvider).watchConj());
-final todayCountsProvider = StreamProvider.family<TodayCounts, CardType>(
-  (ref, type) => ref.watch(learningRepositoryProvider).watchTodayCounts(type),
+final todayProvider = StreamProvider.family<TodayPlan, CardType>(
+  (ref, type) => ref.watch(learningRepositoryProvider).watchToday(type, ref.watch(settingsProvider)),
 );

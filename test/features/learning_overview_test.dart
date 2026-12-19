@@ -8,6 +8,7 @@ import 'package:busy_bee/data/user/user_db.dart';
 import 'package:busy_bee/features/learning/conj_list_tab.dart';
 import 'package:busy_bee/features/learning/import_vocab.dart';
 import 'package:busy_bee/features/learning/learning_repository.dart';
+import 'package:busy_bee/features/learning/practice_screen.dart';
 import 'package:busy_bee/features/learning/vocab_csv.dart';
 import 'package:busy_bee/features/learning/vocab_list_tab.dart';
 import 'package:busy_bee/features/settings/settings.dart';
@@ -218,6 +219,58 @@ void main() {
     expect(importMessage((added: 0, existing: 4)), 'All 4 cards are already in My learning');
     await tester.pumpAndSettle();
     expect(find.text('2 cards'), findsOneWidget);
+
+    await finish(tester);
+  });
+
+  testWidgets('practice: a missed card comes back until it is right, and stays left for today', (tester) async {
+    await tester.runAsync(() async {
+      await repo.addCustom('casa', 'house');
+      await repo.addCustom('perro', 'dog');
+    });
+    Future<void> answer({required bool right, required String next}) async {
+      await tester.tap(find.text('Show answer'));
+      await tester.pumpAndSettle();
+      if (right) {
+        await tester.tap(find.text('I was right'));
+        await tester.pumpAndSettle();
+      } else {
+        expect(find.text('Comes back before you finish'), findsOneWidget);
+      }
+      await tester.tap(find.widgetWithText(FilledButton, next));
+      await tester.pumpAndSettle();
+    }
+
+    await show(tester, const VocabListTab());
+    expect(find.text('Practise · 2 left'), findsOneWidget);
+    expect(find.text('2 new · 0 done'), findsOneWidget);
+
+    await show(tester, const PracticeScreen(type: CardType.vocab));
+    expect(find.text('2 left'), findsOneWidget);
+    await answer(right: false, next: 'Next');
+    expect(find.text('2 left'), findsOneWidget);
+    await answer(right: true, next: 'Next');
+    expect(find.text('1 left'), findsOneWidget);
+
+    // Leaving practice keeps the missed card for today.
+    await show(tester, const VocabListTab());
+    expect(find.text('Practise · 1 left'), findsOneWidget);
+    expect(find.text('1 to retry · 1 done'), findsOneWidget);
+    Finder row(String spanish) => find.ancestor(of: find.text(spanish), matching: find.byType(ListTile));
+    expect(find.descendant(of: row('casa'), matching: find.text('today')), findsOneWidget);
+    expect(find.descendant(of: row('perro'), matching: find.text('tomorrow')), findsOneWidget);
+
+    await show(tester, const PracticeScreen(type: CardType.vocab));
+    expect(find.text('1 left'), findsOneWidget);
+    // Missed again: the last card comes straight back, so the button says Next.
+    await answer(right: false, next: 'Next');
+    expect(find.text('1 left'), findsOneWidget);
+    await answer(right: true, next: 'Finish');
+    expect(find.text('Done for today!'), findsOneWidget);
+    expect(find.text('0 of 1 right the first time. Missed cards come back tomorrow.'), findsOneWidget);
+
+    await show(tester, const VocabListTab());
+    expect(find.text('Done for today: 2 practised'), findsOneWidget);
 
     await finish(tester);
   });

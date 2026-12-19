@@ -12,9 +12,10 @@ import '../drill/drill_repository.dart';
 import '../settings/settings.dart';
 import 'learning_repository.dart';
 
-/// Today's practice: cards due for review first, then new cards, up to the
-/// daily amounts (see LearningRepository.todaysVocab). Each answer moves the
-/// card's next review (see Srs).
+/// Today's practice: cards missed earlier today, then cards due for review,
+/// then new cards, up to the daily amounts (see LearningRepository.todaysVocab).
+/// Each answer moves the card's next review (see Srs). A card answered wrong
+/// goes to the end of the queue and comes back until it is answered right.
 class PracticeScreen extends ConsumerStatefulWidget {
   const PracticeScreen({super.key, required this.type});
 
@@ -26,14 +27,22 @@ class PracticeScreen extends ConsumerStatefulWidget {
 
 class _PracticeScreenState extends ConsumerState<PracticeScreen> {
   final _rng = Random();
-  List<int>? _ids;
+
+  /// Card ids to practise; a missed card is added again at the end. The
+  /// cards from [_index] on are the ones still to answer right.
+  List<int>? _queue;
   int _index = 0;
-  int _right = 0;
-  int _answered = 0;
+
+  /// Cards in today's practice when it started.
+  int _cards = 0;
+  final _right = <int>{};
+  final _missed = <int>{};
   int _step = 0;
   Future<DrillItem?>? _item;
 
   LearningRepository get _repo => ref.read(learningRepositoryProvider);
+
+  int get _left => _queue!.length - _index;
 
   @override
   void initState() {
@@ -42,12 +51,11 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
   }
 
   Future<void> _start() async {
-    final s = ref.read(settingsProvider);
-    final ids = widget.type == CardType.vocab
-        ? await _repo.todaysVocab(s.dailyVocab, newPerDay: s.dailyNewVocab)
-        : await _repo.todaysConj(s.dailyConj, s.tenses, newPerDay: s.dailyNewConj);
+    final plan = await _repo.todays(widget.type, ref.read(settingsProvider));
+    final ids = plan.ids;
     setState(() {
-      _ids = ids;
+      _queue = ids;
+      _cards = ids.length;
       if (ids.isNotEmpty) _item = _load(ids.first);
     });
   }
@@ -74,55 +82,59 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
   }
 
   Future<void> _done(bool correct) async {
-    final id = _ids![_index];
+    final queue = _queue!;
+    final id = queue[_index];
     await _repo.recordReview(widget.type, id, correct: correct);
-    _advance(counted: true, correct: correct);
+    if (correct) {
+      _right.add(id);
+    } else {
+      _missed.add(id);
+      queue.add(id);
+    }
+    _advance();
   }
 
-  void _advance({bool counted = false, bool correct = false}) {
+  void _advance() {
     setState(() {
-      if (counted) {
-        _answered++;
-        if (correct) _right++;
-      }
       _index++;
-      _item = _index < _ids!.length ? _load(_ids![_index]) : null;
+      _item = _left > 0 ? _load(_queue![_index]) : null;
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final title = widget.type == CardType.vocab ? 'Vocabulary practice' : 'Conjugation practice';
-    final ids = _ids;
-    final total = ids?.length ?? 0;
+    final queue = _queue;
+    final left = queue == null ? 0 : _left;
+    final firstTry = _right.difference(_missed).length;
     return Scaffold(
       appBar: AppBar(
         title: Text(title),
         actions: [
-          if (ids != null && _index < total)
+          if (left > 0)
             Padding(
               padding: const EdgeInsets.only(right: 16),
-              child: Center(child: Text('${_index + 1} / $total')),
+              child: Center(child: Text('$left left')),
             ),
         ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(4),
-          child: LinearProgressIndicator(value: total == 0 ? 0 : _index / total),
+          child: LinearProgressIndicator(value: _cards == 0 ? 0 : (_cards - left) / _cards),
         ),
       ),
-      body: switch (ids) {
+      body: switch (queue) {
         null => const Center(child: CircularProgressIndicator()),
         [] => const _Message(
           icon: Icons.spa_outlined,
           title: 'Nothing to practise right now',
           text: 'Add words, phrases or verbs from Explore and your books, or come back tomorrow.',
         ),
-        _ when _index >= total => _Message(
+        _ when left == 0 => _Message(
           icon: Icons.emoji_events_outlined,
           title: 'Done for today!',
-          text: _right == _answered
-              ? 'All $_answered right. Busy bee!'
-              : '$_right of $_answered right. Missed cards come back tomorrow.',
+          text: _missed.isEmpty
+              ? 'All ${_right.length} right. Busy bee!'
+              : '$firstTry of ${_right.length} right the first time. Missed cards come back tomorrow.',
           action: FilledButton(onPressed: () => context.pop(), child: const Text('Back to My learning')),
         ),
         _ => FutureBuilder<DrillItem?>(
@@ -140,9 +152,10 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
             return DrillCard(
               key: ValueKey(_index),
               item: item,
-              nextLabel: _index + 1 < total ? 'Next' : 'Finish',
+              // A missed card comes back, so only a right answer on the last card finishes.
+              nextLabel: (correct) => correct && left == 1 ? 'Finish' : 'Next',
               onDone: _done,
-              afterAnswer: (context, correct) => _NextReview(days: correct ? Srs.intervalForStep(_step + 1) : 1),
+              afterAnswer: (context, correct) => _NextReview(days: correct ? Srs.intervalForStep(_step + 1) : null),
             );
           },
         ),
@@ -151,23 +164,31 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
   }
 }
 
+/// When the card comes back: in [days], or later in this practice (null).
 class _NextReview extends StatelessWidget {
   const _NextReview({required this.days});
 
-  final int days;
+  final int? days;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final days = this.days;
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Row(
         children: [
-          Icon(Icons.event_repeat, size: 18, color: theme.colorScheme.onSurfaceVariant),
+          Icon(days == null ? Icons.replay : Icons.event_repeat, size: 18, color: theme.colorScheme.onSurfaceVariant),
           const SizedBox(width: 6),
-          Text(
-            days == 1 ? 'Next review: tomorrow' : 'Next review: in $days days',
-            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          Flexible(
+            child: Text(
+              days == null
+                  ? 'Comes back before you finish'
+                  : days == 1
+                  ? 'Next review: tomorrow'
+                  : 'Next review: in $days days',
+              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
           ),
         ],
       ),

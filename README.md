@@ -31,7 +31,8 @@ The cards are condensed from the free Spanish Grammar cheat sheets (see
 **My learning** has four tabs.
 
 - *Vocabulary* and *Conjugation*: your cards. The box at the top shows what is
-  due today; tap **Practise** to go through it. Below it is every card in
+  left for today (cards to retry, reviews and new cards); tap **Practise** to go
+  through it. Below it is every card in
   alphabetical order (accents and case don't matter, *ñ* comes after *n*), with
   the number of cards and a search (it ignores accents). Verb cards of the same
   verb are listed in the usual order of tenses.
@@ -78,7 +79,8 @@ The cards are condensed from the free Spanish Grammar cheat sheets (see
 
 Each card has a step. A right answer moves it up one step: it comes back after
 1, 3, 7, 16 and 35 days, and after that each interval is 2.2 times longer. A
-wrong answer resets the card and it comes back tomorrow.
+wrong answer resets the card and it comes back the same day: the card shows
+**today** until you answer it right, and then **tomorrow**.
 
 A card is **new** until you answer it right for the first time (a new card you
 get wrong stays new). Each day's list holds up to the daily amount you set, and
@@ -88,11 +90,18 @@ with extra new cards. Reviews come first (oldest first), then new cards: the one
 you missed before, then the rest in the order you added them. Cards you had
 before new cards were counted separately all start as new.
 
+A card is done for the day once you answer it right. A card you get wrong goes
+to the end of the practice and comes back until you get it right; if you stop
+before that, it is still left for today and comes first next time (if you
+leave it until another day, it comes first among that day's reviews). The
+**Practise** button shows how many cards are left, so the number only goes down
+with a right answer.
+
 ### Settings
 
-- **Daily amounts**: separate amounts for vocabulary and conjugation (5–100),
-  and how many of them may be new cards (0 up to the daily amount; 0 pauses new
-  cards). The defaults are 20 vocabulary cards with 10 new, and 15 conjugation
+- **Daily amounts**: separate amounts for vocabulary (5–100, in steps of 5) and
+  conjugation (1–100, in steps of 1), and how many of them may be new cards (0
+  up to the daily amount; 0 pauses new cards). The defaults are 20 vocabulary cards with 10 new, and 15 conjugation
   cards with 5 new.
 - **Regions**: Spain and Latin America, at least one stays on.
   Spain on: *vosotros* forms are practised. Latin America on: Latin American

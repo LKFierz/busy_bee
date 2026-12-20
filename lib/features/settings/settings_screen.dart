@@ -187,14 +187,15 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
-/// A number picker for daily amounts ([min] to [max] in steps of [step]).
+/// A number picker for daily amounts: [min] and up in steps of [step], no
+/// higher than [max] if one is given.
 class _AmountTile extends StatelessWidget {
   const _AmountTile({
     required this.title,
     this.subtitle,
     required this.value,
     this.min = 5,
-    this.max = 100,
+    this.max,
     this.step = 5,
     required this.onChanged,
   });
@@ -203,12 +204,14 @@ class _AmountTile extends StatelessWidget {
   final String? subtitle;
   final int value;
   final int min;
-  final int max;
+  final int? max;
   final int step;
   final ValueChanged<int> onChanged;
 
   @override
   Widget build(BuildContext context) {
+    final cap = max;
+    int fit(int v) => v < min ? min : (cap != null && v > cap ? cap : v);
     return ListTile(
       title: Text(title),
       subtitle: subtitle == null ? null : Text(subtitle!),
@@ -216,15 +219,15 @@ class _AmountTile extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
-            onPressed: value > min ? () => onChanged((value - step).clamp(min, max)) : null,
+            onPressed: value > min ? () => onChanged(fit(value - step)) : null,
             icon: const Icon(Icons.remove_circle_outline),
           ),
-          SizedBox(
-            width: 36,
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 36),
             child: Text('$value', textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
           ),
           IconButton(
-            onPressed: value < max ? () => onChanged((value + step).clamp(min, max)) : null,
+            onPressed: cap == null || value < cap ? () => onChanged(fit(value + step)) : null,
             icon: const Icon(Icons.add_circle_outline),
           ),
         ],

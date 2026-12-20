@@ -99,8 +99,8 @@ with a right answer.
 
 ### Settings
 
-- **Daily amounts**: separate amounts for vocabulary (5–100, in steps of 5) and
-  conjugation (1–100, in steps of 1), and how many of them may be new cards (0
+- **Daily amounts**: separate amounts for vocabulary (5 or more, in steps of 5) and
+  conjugation (1 or more, in steps of 1), with no upper limit, and how many of them may be new cards (0
   up to the daily amount; 0 pauses new cards). The defaults are 20 vocabulary cards with 10 new, and 15 conjugation
   cards with 5 new.
 - **Regions**: Spain and Latin America, at least one stays on.

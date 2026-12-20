@@ -7,10 +7,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Default settings without the start-up services.
+/// Settings from [stored] (default settings if empty) without the start-up services.
 class _Settings extends SettingsNotifier {
+  _Settings([this.stored = const {}]);
+  final Map<String, String> stored;
+
   @override
-  AppSettings build() => AppSettings.fromMap(const {});
+  AppSettings build() => AppSettings.fromMap(stored);
 }
 
 void main() {
@@ -31,11 +34,18 @@ void main() {
     expect(s.copyWith(spain: false).checked().spain, isTrue);
   });
 
-  testWidgets('conjugation amounts go up and down by one, vocabulary by five', (tester) async {
+  /// Shows the settings screen with [stored] settings, runs [body] with
+  /// helpers to tap a tile's button and read its amount, then closes it.
+  Future<void> onSettingsScreen(
+    WidgetTester tester,
+    Map<String, String> stored,
+    Future<void> Function(Future<void> Function(String tile, IconData icon) tap, String Function(String tile) amount)
+    body,
+  ) async {
     final db = UserDb(NativeDatabase.memory());
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [userDbProvider.overrideWithValue(db), settingsProvider.overrideWith(_Settings.new)],
+        overrides: [userDbProvider.overrideWithValue(db), settingsProvider.overrideWith(() => _Settings(stored))],
         child: const MaterialApp(home: SettingsScreen()),
       ),
     );
@@ -49,14 +59,37 @@ void main() {
         .widget<Text>(find.descendant(of: find.widgetWithText(ListTile, tile), matching: find.byType(Text)).last)
         .data!;
 
-    await tap('Conjugations per day', Icons.add_circle_outline);
-    expect(amount('Conjugations per day'), '16');
-    await tap('New conjugations per day', Icons.remove_circle_outline);
-    expect(amount('New conjugations per day'), '4');
-    await tap('Vocabulary per day', Icons.add_circle_outline);
-    expect(amount('Vocabulary per day'), '25');
+    await body(tap, amount);
 
     await tester.pumpWidget(const SizedBox());
     await tester.runAsync(db.close);
+  }
+
+  testWidgets('conjugation amounts go up and down by one, vocabulary by five', (tester) async {
+    await onSettingsScreen(tester, const {}, (tap, amount) async {
+      await tap('Conjugations per day', Icons.add_circle_outline);
+      expect(amount('Conjugations per day'), '16');
+      await tap('New conjugations per day', Icons.remove_circle_outline);
+      expect(amount('New conjugations per day'), '4');
+      await tap('Vocabulary per day', Icons.add_circle_outline);
+      expect(amount('Vocabulary per day'), '25');
+    });
+  });
+
+  testWidgets('daily amounts have no upper limit; new cards stop at the daily amount', (tester) async {
+    const stored = {'daily_vocab': '100', 'daily_new_vocab': '100', 'daily_conj': '100', 'daily_new_conj': '100'};
+    await onSettingsScreen(tester, stored, (tap, amount) async {
+      await tap('Vocabulary per day', Icons.add_circle_outline);
+      expect(amount('Vocabulary per day'), '105');
+      await tap('Conjugations per day', Icons.add_circle_outline);
+      expect(amount('Conjugations per day'), '101');
+
+      await tap('New vocabulary per day', Icons.add_circle_outline);
+      await tap('New vocabulary per day', Icons.add_circle_outline);
+      expect(amount('New vocabulary per day'), '105');
+      await tap('New conjugations per day', Icons.add_circle_outline);
+      await tap('New conjugations per day', Icons.add_circle_outline);
+      expect(amount('New conjugations per day'), '101');
+    });
   });
 }

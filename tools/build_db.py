@@ -502,6 +502,46 @@ def load_phrases(spa_path: Path, eng_path: Path, links_path: Path, rank_of, limi
     return chosen
 
 
+VOSOTROS_WORDS = {"vosotros", "vosotras", "os", "vuestro", "vuestra", "vuestros", "vuestras"}
+CLITICS = re.compile(r"(?:me|nos|se)?(?:lo|la|los|las)$|(?:me|nos|le|les)$")
+UNACCENT = str.maketrans("áéíóú", "aeiou")
+
+
+def vosotros_test(conj_rows, dictionary: set[str]):
+    """Returns a function telling whether a phrase speaks to "vosotros" (used only in Spain).
+
+    That is: a vosotros pronoun, a verb form no other person has (habláis,
+    comed), or a vosotros command with pronouns attached (sentaos, decidme).
+    Dictionary words are left alone (libertad, correos, la sed).
+    """
+    own, others, commands = set(), set(), set()
+    for _, tense, person, _, form in conj_rows:
+        f = form.lower()
+        (own if person == 4 else others).add(f)
+        if person == 4 and tense == "imperative":
+            commands.add(f.translate(UNACCENT))
+    own -= others | dictionary | {"parís"}  # the city, not "parir"
+
+    def test(text: str) -> bool:
+        for i, m in enumerate(TOKEN.finditer(text)):
+            tok = m.group(0).lower()
+            if i > 0 and m.group(0)[0].isupper():
+                continue  # a name
+            if tok in VOSOTROS_WORDS or tok in own or (i == 0 and tok == "sed"):
+                return True
+            if tok in dictionary:
+                continue
+            plain = tok.translate(UNACCENT)
+            if plain.endswith("os") and plain[:-2] + "d" in commands:  # sentad + os
+                return True
+            clitic = CLITICS.search(plain)
+            if clitic and plain[:clitic.start()] in commands:
+                return True
+        return False
+
+    return test
+
+
 # --------------------------------------------------------------------------
 # Starter books (Project Gutenberg)
 # --------------------------------------------------------------------------
@@ -746,10 +786,14 @@ def build(args) -> None:
         return best
 
     phrases = load_phrases(paths["spa"], paths["eng"], paths["links"], rank_of, args.phrases)
+    uses_vosotros = vosotros_test(conj_rows, set(word_rank) | set(form_rank))
+    n_spain = 0
     for pid, (text, rank, translations) in enumerate(phrases, start=1):
-        db.execute("INSERT INTO phrases VALUES (?,?,?)", (pid, text, rank))
+        region = 1 if uses_vosotros(text) else 3
+        n_spain += region == 1
+        db.execute("INSERT INTO phrases VALUES (?,?,?,?)", (pid, text, rank, region))
         db.executemany("INSERT INTO phrase_translations VALUES (?,?)", [(pid, t) for t in translations])
-    log(f"Phrases: {len(phrases)} kept")
+    log(f"Phrases: {len(phrases)} kept, {n_spain} of them with vosotros (Spain)")
 
     # ---- theory --------------------------------------------------------------
     if THEORY.exists():

@@ -133,50 +133,54 @@ void main() {
     await finish(tester);
   });
 
-  testWidgets('conjugation: details show the tense, edit moves the card, remove from the menu', (tester) async {
+  testWidgets('conjugation: details show every enabled tense, edit changes the verb, remove from the menu', (
+    tester,
+  ) async {
     await tester.runAsync(() async {
-      final tener = await content.verbByInfinitive('tener').getSingle();
-      await repo.addConjugation(tener.id, 'tener', Tense.preterite);
-      await repo.addConjugation(tener.id, 'tener', Tense.present);
+      for (final v in ['tener', 'hacer']) {
+        final verb = await content.verbByInfinitive(v).getSingle();
+        await repo.addVerb(verb.id, v);
+      }
     });
     await show(tester, const ConjListTab());
-    expect(find.text('2 cards'), findsOneWidget);
+    expect(find.text('2 verbs'), findsOneWidget);
 
-    // Details of the preterite card list every form.
-    await tester.tap(find.text('${Tense.preterite.english} · ${Tense.preterite.spanish}'));
+    await tester.tap(find.text('tener'));
     await tester.pumpAndSettle();
-    expect(find.text('tuve'), findsOneWidget);
+    expect(find.text('tengo'), findsOneWidget);
     expect(find.text('tuvieron'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Edit'));
+    // Commands are off by default.
+    expect(find.textContaining(Tense.imperative.english), findsNothing);
+    final edit = find.widgetWithText(FilledButton, 'Edit');
+    await tester.ensureVisible(edit);
+    await tester.pumpAndSettle();
+    await tester.tap(edit);
     await tester.pumpAndSettle();
     expect(find.text('Edit card'), findsOneWidget);
     expect(find.text('The card keeps its progress.'), findsOneWidget);
 
-    // Present is taken by the other card.
-    await tester.tap(find.byType(DropdownMenu<Tense>));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(Tense.present.english).last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Save'));
-    await tester.pumpAndSettle();
-    expect(find.text('You already have tener in this tense.'), findsOneWidget);
+    Future<void> pick(String verb) async {
+      await tester.enterText(find.widgetWithText(TextField, 'Verb (infinitive)'), verb);
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ListTile, verb).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+    }
 
-    await tester.tap(find.byType(DropdownMenu<Tense>));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text(Tense.imperfect.english).last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Save'));
-    await tester.pumpAndSettle();
+    await pick('hacer');
+    expect(find.text('You already have hacer.'), findsOneWidget);
+    await pick('poner');
     expect(find.text('Card saved'), findsOneWidget);
-    final tenses = (await tester.runAsync(() => repo.watchConj().first))!.map((c) => c.tense).toSet();
-    expect(tenses, {Tense.present.id, Tense.imperfect.id});
+    final verbs = (await tester.runAsync(() => repo.watchConj().first))!.map((c) => c.infinitive);
+    expect(verbs, ['hacer', 'poner']);
 
     // ⋮ → Remove.
     await tester.tap(find.byTooltip('Edit or remove').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Remove'));
     await tester.pumpAndSettle();
-    expect(find.text('1 card'), findsOneWidget);
+    expect(find.text('1 verb'), findsOneWidget);
 
     await finish(tester);
   });

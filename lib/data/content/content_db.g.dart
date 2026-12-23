@@ -1252,8 +1252,17 @@ class Phrases extends Table with TableInfo<Phrases, Phrase> {
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL',
   );
+  static const VerificationMeta _regionMeta = const VerificationMeta('region');
+  late final GeneratedColumn<int> region = GeneratedColumn<int>(
+    'region',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, spanish, rank];
+  List<GeneratedColumn> get $columns => [id, spanish, rank, region];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1276,6 +1285,11 @@ class Phrases extends Table with TableInfo<Phrases, Phrase> {
     } else if (isInserting) {
       context.missing(_rankMeta);
     }
+    if (data.containsKey('region')) {
+      context.handle(_regionMeta, region.isAcceptableOrUnknown(data['region']!, _regionMeta));
+    } else if (isInserting) {
+      context.missing(_regionMeta);
+    }
     return context;
   }
 
@@ -1288,6 +1302,7 @@ class Phrases extends Table with TableInfo<Phrases, Phrase> {
       id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
       spanish: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}spanish'])!,
       rank: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}rank'])!,
+      region: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}region'])!,
     );
   }
 
@@ -1304,18 +1319,20 @@ class Phrase extends DataClass implements Insertable<Phrase> {
   final int id;
   final String spanish;
   final int rank;
-  const Phrase({required this.id, required this.spanish, required this.rank});
+  final int region;
+  const Phrase({required this.id, required this.spanish, required this.rank, required this.region});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['spanish'] = Variable<String>(spanish);
     map['rank'] = Variable<int>(rank);
+    map['region'] = Variable<int>(region);
     return map;
   }
 
   PhrasesCompanion toCompanion(bool nullToAbsent) {
-    return PhrasesCompanion(id: Value(id), spanish: Value(spanish), rank: Value(rank));
+    return PhrasesCompanion(id: Value(id), spanish: Value(spanish), rank: Value(rank), region: Value(region));
   }
 
   factory Phrase.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
@@ -1324,6 +1341,7 @@ class Phrase extends DataClass implements Insertable<Phrase> {
       id: serializer.fromJson<int>(json['id']),
       spanish: serializer.fromJson<String>(json['spanish']),
       rank: serializer.fromJson<int>(json['rank']),
+      region: serializer.fromJson<int>(json['region']),
     );
   }
   @override
@@ -1333,16 +1351,22 @@ class Phrase extends DataClass implements Insertable<Phrase> {
       'id': serializer.toJson<int>(id),
       'spanish': serializer.toJson<String>(spanish),
       'rank': serializer.toJson<int>(rank),
+      'region': serializer.toJson<int>(region),
     };
   }
 
-  Phrase copyWith({int? id, String? spanish, int? rank}) =>
-      Phrase(id: id ?? this.id, spanish: spanish ?? this.spanish, rank: rank ?? this.rank);
+  Phrase copyWith({int? id, String? spanish, int? rank, int? region}) => Phrase(
+    id: id ?? this.id,
+    spanish: spanish ?? this.spanish,
+    rank: rank ?? this.rank,
+    region: region ?? this.region,
+  );
   Phrase copyWithCompanion(PhrasesCompanion data) {
     return Phrase(
       id: data.id.present ? data.id.value : this.id,
       spanish: data.spanish.present ? data.spanish.value : this.spanish,
       rank: data.rank.present ? data.rank.value : this.rank,
+      region: data.region.present ? data.region.value : this.region,
     );
   }
 
@@ -1351,41 +1375,64 @@ class Phrase extends DataClass implements Insertable<Phrase> {
     return (StringBuffer('Phrase(')
           ..write('id: $id, ')
           ..write('spanish: $spanish, ')
-          ..write('rank: $rank')
+          ..write('rank: $rank, ')
+          ..write('region: $region')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, spanish, rank);
+  int get hashCode => Object.hash(id, spanish, rank, region);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is Phrase && other.id == this.id && other.spanish == this.spanish && other.rank == this.rank);
+      (other is Phrase &&
+          other.id == this.id &&
+          other.spanish == this.spanish &&
+          other.rank == this.rank &&
+          other.region == this.region);
 }
 
 class PhrasesCompanion extends UpdateCompanion<Phrase> {
   final Value<int> id;
   final Value<String> spanish;
   final Value<int> rank;
+  final Value<int> region;
   const PhrasesCompanion({
     this.id = const Value.absent(),
     this.spanish = const Value.absent(),
     this.rank = const Value.absent(),
+    this.region = const Value.absent(),
   });
-  PhrasesCompanion.insert({this.id = const Value.absent(), required String spanish, required int rank})
-    : spanish = Value(spanish),
-      rank = Value(rank);
-  static Insertable<Phrase> custom({Expression<int>? id, Expression<String>? spanish, Expression<int>? rank}) {
+  PhrasesCompanion.insert({
+    this.id = const Value.absent(),
+    required String spanish,
+    required int rank,
+    required int region,
+  }) : spanish = Value(spanish),
+       rank = Value(rank),
+       region = Value(region);
+  static Insertable<Phrase> custom({
+    Expression<int>? id,
+    Expression<String>? spanish,
+    Expression<int>? rank,
+    Expression<int>? region,
+  }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (spanish != null) 'spanish': spanish,
       if (rank != null) 'rank': rank,
+      if (region != null) 'region': region,
     });
   }
 
-  PhrasesCompanion copyWith({Value<int>? id, Value<String>? spanish, Value<int>? rank}) {
-    return PhrasesCompanion(id: id ?? this.id, spanish: spanish ?? this.spanish, rank: rank ?? this.rank);
+  PhrasesCompanion copyWith({Value<int>? id, Value<String>? spanish, Value<int>? rank, Value<int>? region}) {
+    return PhrasesCompanion(
+      id: id ?? this.id,
+      spanish: spanish ?? this.spanish,
+      rank: rank ?? this.rank,
+      region: region ?? this.region,
+    );
   }
 
   @override
@@ -1400,6 +1447,9 @@ class PhrasesCompanion extends UpdateCompanion<Phrase> {
     if (rank.present) {
       map['rank'] = Variable<int>(rank.value);
     }
+    if (region.present) {
+      map['region'] = Variable<int>(region.value);
+    }
     return map;
   }
 
@@ -1408,7 +1458,8 @@ class PhrasesCompanion extends UpdateCompanion<Phrase> {
     return (StringBuffer('PhrasesCompanion(')
           ..write('id: $id, ')
           ..write('spanish: $spanish, ')
-          ..write('rank: $rank')
+          ..write('rank: $rank, ')
+          ..write('region: $region')
           ..write(')'))
         .toString();
   }
@@ -3760,12 +3811,20 @@ abstract class _$ContentDb extends GeneratedDatabase {
     ).asyncMap(this.phrases.mapFromRow);
   }
 
-  Selectable<Phrase> randomPhrase(int maxRank) {
+  Selectable<Phrase> randomPhrase(int maxRank, int regions) {
     return customSelect(
-      'SELECT * FROM phrases WHERE rank <= ?1 ORDER BY random() LIMIT 1',
-      variables: [Variable<int>(maxRank)],
+      'SELECT * FROM phrases WHERE rank <= ?1 AND (region & ?2) != 0 ORDER BY random() LIMIT 1',
+      variables: [Variable<int>(maxRank), Variable<int>(regions)],
       readsFrom: {this.phrases},
     ).asyncMap(this.phrases.mapFromRow);
+  }
+
+  Selectable<int> phraseIdsOutside(int regions) {
+    return customSelect(
+      'SELECT id FROM phrases WHERE (region & ?1) = 0',
+      variables: [Variable<int>(regions)],
+      readsFrom: {this.phrases},
+    ).map((QueryRow row) => row.read<int>('id'));
   }
 
   Selectable<String> translationsForPhrase(int phraseId) {
@@ -3776,15 +3835,17 @@ abstract class _$ContentDb extends GeneratedDatabase {
     ).map((QueryRow row) => row.read<String>('english'));
   }
 
-  Selectable<String> phrasesForEnglish(List<String> english) {
+  Selectable<PhrasesForEnglishResult> phrasesForEnglish(List<String> english) {
     var $arrayStartIndex = 1;
     final expandedenglish = $expandVar($arrayStartIndex, english.length);
     $arrayStartIndex += english.length;
     return customSelect(
-      'SELECT p.spanish FROM phrase_translations AS t INNER JOIN phrases AS p ON p.id = t.phrase_id WHERE t.english IN ($expandedenglish)',
+      'SELECT p.spanish, p.region FROM phrase_translations AS t INNER JOIN phrases AS p ON p.id = t.phrase_id WHERE t.english IN ($expandedenglish)',
       variables: [for (var $ in english) Variable<String>($)],
       readsFrom: {this.phrases, this.phraseTranslations},
-    ).map((QueryRow row) => row.read<String>('spanish'));
+    ).map(
+      (QueryRow row) => PhrasesForEnglishResult(spanish: row.read<String>('spanish'), region: row.read<int>('region')),
+    );
   }
 
   Selectable<Phrase> phrasesByText(String spanish) {
@@ -4575,11 +4636,13 @@ typedef $PhrasesCreateCompanionBuilder = PhrasesCompanion Function({
   Value<int> id,
   required String spanish,
   required int rank,
+  required int region,
 });
 typedef $PhrasesUpdateCompanionBuilder = PhrasesCompanion Function({
   Value<int> id,
   Value<String> spanish,
   Value<int> rank,
+  Value<int> region,
 });
 
 class $PhrasesFilterComposer extends Composer<_$ContentDb, Phrases> {
@@ -4596,6 +4659,9 @@ class $PhrasesFilterComposer extends Composer<_$ContentDb, Phrases> {
       $composableBuilder(column: $table.spanish, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<int> get rank => $composableBuilder(column: $table.rank, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get region =>
+      $composableBuilder(column: $table.region, builder: (column) => ColumnFilters(column));
 }
 
 class $PhrasesOrderingComposer extends Composer<_$ContentDb, Phrases> {
@@ -4613,6 +4679,9 @@ class $PhrasesOrderingComposer extends Composer<_$ContentDb, Phrases> {
 
   ColumnOrderings<int> get rank =>
       $composableBuilder(column: $table.rank, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get region =>
+      $composableBuilder(column: $table.region, builder: (column) => ColumnOrderings(column));
 }
 
 class $PhrasesAnnotationComposer extends Composer<_$ContentDb, Phrases> {
@@ -4628,6 +4697,8 @@ class $PhrasesAnnotationComposer extends Composer<_$ContentDb, Phrases> {
   GeneratedColumn<String> get spanish => $composableBuilder(column: $table.spanish, builder: (column) => column);
 
   GeneratedColumn<int> get rank => $composableBuilder(column: $table.rank, builder: (column) => column);
+
+  GeneratedColumn<int> get region => $composableBuilder(column: $table.region, builder: (column) => column);
 }
 
 class $PhrasesTableManager
@@ -4657,12 +4728,14 @@ class $PhrasesTableManager
             Value<int> id = const Value.absent(),
             Value<String> spanish = const Value.absent(),
             Value<int> rank = const Value.absent(),
-          }) => PhrasesCompanion(id: id, spanish: spanish, rank: rank),
+            Value<int> region = const Value.absent(),
+          }) => PhrasesCompanion(id: id, spanish: spanish, rank: rank, region: region),
           createCompanionCallback: ({
             Value<int> id = const Value.absent(),
             required String spanish,
             required int rank,
-          }) => PhrasesCompanion.insert(id: id, spanish: spanish, rank: rank),
+            required int region,
+          }) => PhrasesCompanion.insert(id: id, spanish: spanish, rank: rank, region: region),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) =>
@@ -5828,6 +5901,12 @@ class WordsForAnswersResult {
   final int wordId;
   final int region;
   WordsForAnswersResult({required this.word, required this.wordId, required this.region});
+}
+
+class PhrasesForEnglishResult {
+  final String spanish;
+  final int region;
+  PhrasesForEnglishResult({required this.spanish, required this.region});
 }
 
 class FormsLookupResult {

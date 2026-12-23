@@ -1,3 +1,4 @@
+import 'package:busy_bee/core/srs.dart';
 import 'package:busy_bee/data/user/user_db.dart';
 import 'package:busy_bee/features/learning/learning_repository.dart';
 import 'package:drift/native.dart';
@@ -64,5 +65,53 @@ void main() {
     expect((perro.fresh, perro.step), (false, 4));
     expect(await repo.addCustom('gato', 'cat'), isTrue);
     expect((await db.select(db.vocabCards).get()).last.fresh, isTrue);
+  });
+
+  test('upgrading merges the cards of a verb into one, with the weakest progress', () async {
+    final db = UserDb(
+      NativeDatabase.memory(
+        setup: (raw) {
+          for (final sql in [
+            ..._version1,
+            // Version 2: the new-card flag.
+            'ALTER TABLE vocab_cards ADD COLUMN "fresh" INTEGER NOT NULL DEFAULT 1 CHECK ("fresh" IN (0, 1))',
+            'ALTER TABLE conj_cards ADD COLUMN "fresh" INTEGER NOT NULL DEFAULT 1 CHECK ("fresh" IN (0, 1))',
+            'ALTER TABLE review_log ADD COLUMN "was_fresh" INTEGER NOT NULL DEFAULT 0 CHECK ("was_fresh" IN (0, 1))',
+            'PRAGMA user_version = 2',
+            'INSERT INTO conj_cards (id, step, due_day, reviews, lapses, last_reviewed, created_at, verb_id, '
+                "infinitive, tense, fresh) VALUES (1, 3, 30000, 4, 1, 500, 20, 7, 'comer', 'present', 0), "
+                "(2, 1, 29000, 2, 1, 900, 10, 7, 'comer', 'preterite', 0), "
+                "(3, 0, NULL, 0, 0, NULL, 30, 8, 'tener', 'present', 1), "
+                "(4, 0, NULL, 0, 0, NULL, 30, 8, 'tener', 'future', 1), "
+                "(5, 2, 90000, 2, 0, 500, 30, 9, 'hacer', 'present', 0), "
+                "(6, 0, NULL, 0, 0, NULL, 30, 9, 'hacer', 'future', 1), "
+                "(7, 2, 30000, 2, 0, 500, 30, 10, 'ir', 'present', 0)",
+            "INSERT INTO review_log (card_type, card_id, day, correct, reviewed_at) VALUES ('conj', 2, 29990, 1, 0), "
+                "('vocab', 2, 29990, 1, 0), ('conj', 7, 29990, 1, 0)",
+          ]) {
+            raw.execute(sql);
+          }
+        },
+      ),
+    );
+    addTearDown(db.close);
+    final cards = await db.select(db.conjCards).get();
+    expect(cards.map((c) => (c.id, c.infinitive, c.step, c.dueDay, c.reviews, c.lapses, c.fresh)), [
+      (1, 'comer', 1, 29000, 6, 2, false),
+      (3, 'tener', 0, null, 0, 0, true),
+      // One of the two was never practised, so the verb is due today.
+      (5, 'hacer', 0, dayNumber(), 2, 0, false),
+      (7, 'ir', 2, 30000, 2, 0, false),
+    ]);
+    final log = await db.select(db.reviewLog).get();
+    expect(log.map((r) => (r.cardType, r.cardId)), [('conj', 1), ('vocab', 2), ('conj', 7)]);
+    final repo = LearningRepository(db);
+    expect(await repo.addVerb(7, 'comer'), isFalse);
+    expect(await repo.addVerb(11, 'ver'), isTrue);
+    // The database itself refuses a second card for a verb.
+    await expectLater(
+      db.customStatement("INSERT INTO conj_cards (verb_id, infinitive, created_at) VALUES (7, 'comer', 0)"),
+      throwsA(anything),
+    );
   });
 }

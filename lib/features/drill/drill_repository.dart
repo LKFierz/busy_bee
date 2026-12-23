@@ -30,8 +30,8 @@ class DrillRepository {
     final dir = _pickDirection(s.direction);
     final maxRank = s.vocabCommonness.maxRank;
     if (kind == VocabKind.phrases) {
-      final phrase = await db.randomPhrase(maxRank).getSingle();
-      return phraseItem(phrase, dir);
+      final phrase = await db.randomPhrase(maxRank, s.regions).getSingle();
+      return phraseItem(phrase, dir, s);
     }
     for (var attempt = 0; attempt < 5; attempt++) {
       final word = dir == Direction.enToEs
@@ -129,12 +129,12 @@ class DrillRepository {
     _ => w.word,
   };
 
-  Future<DrillItem?> phraseItemById(int phraseId, Direction direction) async {
+  Future<DrillItem?> phraseItemById(int phraseId, Direction direction, AppSettings s) async {
     final phrase = await db.phraseById(phraseId).getSingleOrNull();
-    return phrase == null ? null : phraseItem(phrase, _pickDirection(direction));
+    return phrase == null ? null : phraseItem(phrase, _pickDirection(direction), s);
   }
 
-  Future<DrillItem> phraseItem(Phrase phrase, Direction dir) async {
+  Future<DrillItem> phraseItem(Phrase phrase, Direction dir, AppSettings s) async {
     final translations = await db.translationsForPhrase(phrase.id).get();
     final target = PhraseTarget(phrase.id, phrase.spanish, translations.first);
     if (dir == Direction.esToEn) {
@@ -149,16 +149,20 @@ class DrillRepository {
       );
     }
     final english = translations[_rng.nextInt(translations.length)];
-    final spanish = {
-      phrase.spanish,
-      ...await db.phrasesForEnglish([english]).get(),
-    }.toList();
+    final accepted = {phrase.spanish};
+    final other = <String>{};
+    for (final p in await db.phrasesForEnglish([english]).get()) {
+      (p.region & s.regions != 0 ? accepted : other).add(p.spanish);
+    }
+    final spanish = accepted.toList();
     return DrillItem(
       prompt: english,
       kindLabel: 'Phrase · English → Spanish',
       instruction: 'Spanish translation',
       answerLanguage: AnswerLanguage.spanish,
       accepted: spanish,
+      otherRegion: other.difference(accepted).toList(),
+      otherRegionLabel: s.offRegionLabel,
       solution: spanish.take(3).join('\n'),
       target: target,
     );
@@ -219,20 +223,29 @@ class DrillRepository {
 
   /// A random verb, tense and person for Explore.
   Future<DrillItem?> randomConjugation(AppSettings s) async {
-    final tenses = (s.tenses.isEmpty ? Tense.defaults : s.tenses).toList();
     for (var attempt = 0; attempt < 10; attempt++) {
       final verb = await db.randomVerb(s.conjCommonness.maxRank).getSingleOrNull();
       if (verb == null) return null;
-      final tense = tenses[_rng.nextInt(tenses.length)];
-      final item = await conjugationItem(verb, tense, s);
+      final item = await randomForm(verb, s);
       if (item != null) return item;
     }
     return null;
   }
 
-  Future<DrillItem?> conjugationItemById(int verbId, Tense tense, AppSettings s) async {
+  Future<DrillItem?> conjugationItemById(int verbId, AppSettings s) async {
     final verb = await db.verbById(verbId).getSingleOrNull();
-    return verb == null ? null : conjugationItem(verb, tense, s);
+    return verb == null ? null : randomForm(verb, s);
+  }
+
+  /// A question for [verb] in a random tense that is switched on, with a
+  /// random allowed person.
+  Future<DrillItem?> randomForm(Verb verb, AppSettings s) async {
+    final tenses = (s.tenses.isEmpty ? Tense.defaults : s.tenses).toList()..shuffle(_rng);
+    for (final tense in tenses) {
+      final item = await conjugationItem(verb, tense, s);
+      if (item != null) return item;
+    }
+    return null;
   }
 
   /// A question for [verb] in [tense], with a random allowed person.
@@ -254,7 +267,7 @@ class DrillRepository {
         inputPrefix: negative ? 'no' : null,
         solution: negative ? accepted.map((a) => 'no $a').join(' / ') : accepted.join(' / '),
         tenseRow: row,
-        target: ConjTarget(verb.id, verb.infinitive, tense),
+        target: ConjTarget(verb.id, verb.infinitive),
       );
     }
     return null;

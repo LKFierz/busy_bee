@@ -1,5 +1,4 @@
 import '../../core/answer_checker.dart';
-import '../../core/tenses.dart';
 
 /// What "Add to My learning" would add for a drill item.
 sealed class LearnTarget {
@@ -21,10 +20,9 @@ class PhraseTarget extends LearnTarget {
 }
 
 class ConjTarget extends LearnTarget {
-  const ConjTarget(this.verbId, this.infinitive, this.tense);
+  const ConjTarget(this.verbId, this.infinitive);
   final int verbId;
   final String infinitive;
-  final Tense tense;
 }
 
 /// A dictionary meaning shown after answering a word.

@@ -37,8 +37,18 @@ void main() {
     expect(hits.first.infinitive, 'tener');
   });
 
+  test('phrases with vosotros belong to Spain only', () async {
+    Future<int> region(String s) async => (await db.phrasesByText(s).get()).single.region;
+    for (final s in ['¿Habláis catalán?', 'Traed mangos.', '¿Os gustan los africanos?', 'Sed discretos.']) {
+      expect(await region(s), 1, reason: s);
+    }
+    for (final s in ['He estado en París.', 'No tengo sed.', '¿Qué es la libertad?', 'Voy a la oficina de correos.']) {
+      expect(await region(s), 3, reason: s);
+    }
+  });
+
   test('phrases and starter books', () async {
-    final p = await db.randomPhrase(1000).getSingle();
+    final p = await db.randomPhrase(1000, 3).getSingle();
     expect(await db.translationsForPhrase(p.id).get(), isNotEmpty);
     final books = await db.starterBookList().get();
     expect(books, hasLength(5));

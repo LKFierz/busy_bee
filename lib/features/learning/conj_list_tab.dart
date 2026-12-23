@@ -12,8 +12,8 @@ import 'learning_repository.dart';
 import 'today_header.dart';
 import 'list_widgets.dart';
 
-/// My learning → Conjugation: verb + tense cards; each review asks a random
-/// person. Every card can be looked at, edited or removed.
+/// My learning → Conjugation: one card per verb; each review asks a random
+/// form. Every card can be looked at, edited or removed.
 class ConjListTab extends ConsumerStatefulWidget {
   const ConjListTab({super.key});
 
@@ -27,7 +27,6 @@ class _ConjListTabState extends ConsumerState<ConjListTab> {
   @override
   Widget build(BuildContext context) {
     final cards = ref.watch(conjCardsProvider);
-    final enabled = ref.watch(settingsProvider).tenses;
     final today = dayNumber();
     return Scaffold(
       floatingActionButton: FloatingActionButton(
@@ -52,26 +51,24 @@ class _ConjListTabState extends ConsumerState<ConjListTab> {
                     ? all
                     : [
                         for (final c in all)
-                          if (matchesQuery(c.infinitive, _query) || matchesQuery(_tenseName(c), _query)) c,
+                          if (matchesQuery(c.infinitive, _query)) c,
                       ];
-                final count = all.length == 1 ? '1 card' : '${all.length} cards';
+                final count = all.length == 1 ? '1 verb' : '${all.length} verbs';
                 return Column(
                   children: [
                     ListToolbar(
                       label: _query.trim().isEmpty ? count : '${list.length} of $count',
-                      hint: 'Search verbs or tenses',
+                      hint: 'Search verbs',
                       onQuery: (q) => setState(() => _query = q),
                     ),
                     Expanded(
                       child: list.isEmpty
-                          ? EmptyMessage('No card matches “${_query.trim()}”.')
+                          ? EmptyMessage('No verb matches “${_query.trim()}”.')
                           : ListView.builder(
                               padding: const EdgeInsets.only(bottom: 88),
                               itemCount: list.length,
                               itemBuilder: (context, i) {
                                 final c = list[i];
-                                final tense = Tense.byId(c.tense);
-                                final off = tense != null && !enabled.contains(tense);
                                 return Dismissible(
                                   key: ValueKey(c.id),
                                   direction: DismissDirection.endToStart,
@@ -80,7 +77,6 @@ class _ConjListTabState extends ConsumerState<ConjListTab> {
                                   child: ListTile(
                                     contentPadding: const EdgeInsets.only(left: 16, right: 4),
                                     title: Text(c.infinitive),
-                                    subtitle: Text('${_tenseName(c)}${off ? '  (tense switched off)' : ''}'),
                                     trailing: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
@@ -116,7 +112,7 @@ class _ConjListTabState extends ConsumerState<ConjListTab> {
     if (!mounted) return;
     showDialog(
       context: context,
-      builder: (_) => AddConjDialog(card: card, verb: verb, tense: Tense.byId(card.tense)),
+      builder: (_) => AddConjDialog(card: card, verb: verb),
     );
   }
 
@@ -143,13 +139,11 @@ class _ConjListTabState extends ConsumerState<ConjListTab> {
   );
 }
 
-/// "Preterite · Pretérito".
-String _tenseName(ConjCard c) {
-  final tense = Tense.byId(c.tense);
-  return tense == null ? c.tense : '${tense.english} · ${tense.spanish}';
-}
+/// A tense and its forms by person.
+typedef _TenseForms = (Tense, List<(String, String)>);
 
-/// A conjugation card's verb, meaning and all forms of its tense.
+/// A conjugation card's verb, meaning and all its forms in the tenses that
+/// are switched on.
 class _ConjDetails extends ConsumerStatefulWidget {
   const _ConjDetails({required this.card});
 
@@ -160,13 +154,20 @@ class _ConjDetails extends ConsumerStatefulWidget {
 }
 
 class _ConjDetailsState extends ConsumerState<_ConjDetails> {
-  late final Future<(Verb?, List<(String, String)>)> _data = _load();
+  late final Future<(Verb?, List<_TenseForms>)> _data = _load();
 
-  Future<(Verb?, List<(String, String)>)> _load() async {
+  Future<(Verb?, List<_TenseForms>)> _load() async {
     final verb = await ref.read(contentDbProvider).verbById(widget.card.verbId).getSingleOrNull();
-    final tense = Tense.byId(widget.card.tense);
-    if (verb == null || tense == null) return (verb, const <(String, String)>[]);
-    return (verb, await ref.read(drillRepositoryProvider).tenseTable(verb, tense, ref.read(settingsProvider)));
+    if (verb == null) return (null, const <_TenseForms>[]);
+    final s = ref.read(settingsProvider);
+    final drill = ref.read(drillRepositoryProvider);
+    return (
+      verb,
+      [
+        for (final t in Tense.values)
+          if (s.tenses.contains(t)) (t, await drill.tenseTable(verb, t, s)),
+      ],
+    );
   }
 
   @override
@@ -176,33 +177,40 @@ class _ConjDetailsState extends ConsumerState<_ConjDetails> {
     return FutureBuilder(
       future: _data,
       builder: (context, snap) {
-        final (verb, rows) = snap.data ?? (null, const <(String, String)>[]);
+        final (verb, tenses) = snap.data ?? (null, const <_TenseForms>[]);
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(_tenseName(c), style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary)),
-            const SizedBox(height: 4),
             SelectableText(c.infinitive, style: theme.textTheme.headlineSmall),
             if (verb != null) ...[const SizedBox(height: 4), Text(verb.english, style: theme.textTheme.titleMedium)],
             const SizedBox(height: 12),
             if (snap.connectionState != ConnectionState.done)
               const SizedBox(height: 120, child: Center(child: CircularProgressIndicator()))
             else
-              for (final (person, form) in rows)
+              for (final (tense, rows) in tenses) ...[
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 3),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox(
-                        width: 120,
-                        child: Text(person, style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
-                      ),
-                      Expanded(child: SelectableText(form, style: theme.textTheme.bodyLarge)),
-                    ],
+                  padding: const EdgeInsets.only(top: 12, bottom: 4),
+                  child: Text(
+                    '${tense.english} · ${tense.spanish}',
+                    style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary),
                   ),
                 ),
+                for (final (person, form) in rows)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 3),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(
+                          width: 120,
+                          child: Text(person, style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
+                        ),
+                        Expanded(child: SelectableText(form, style: theme.textTheme.bodyLarge)),
+                      ],
+                    ),
+                  ),
+              ],
             const SizedBox(height: 16),
             Text(
               cardFacts(
@@ -222,13 +230,12 @@ class _ConjDetailsState extends ConsumerState<_ConjDetails> {
   }
 }
 
-/// Pick a verb (searching the dictionary) and a tense. With [card], it edits
+/// Pick a verb (searching the dictionary) to practise. With [card], it edits
 /// that card instead of adding one; the card keeps its progress.
 class AddConjDialog extends ConsumerStatefulWidget {
-  const AddConjDialog({super.key, this.verb, this.tense, this.source, this.card});
+  const AddConjDialog({super.key, this.verb, this.source, this.card});
 
   final Verb? verb;
-  final Tense? tense;
   final String? source;
   final ConjCard? card;
 
@@ -238,7 +245,6 @@ class AddConjDialog extends ConsumerStatefulWidget {
 
 class _AddConjDialogState extends ConsumerState<AddConjDialog> {
   late Verb? _verb = widget.verb;
-  late Tense _tense = widget.tense ?? Tense.present;
   String? _error;
 
   Future<void> _save() async {
@@ -247,13 +253,13 @@ class _AddConjDialogState extends ConsumerState<AddConjDialog> {
     final card = widget.card;
     final String message;
     if (card != null) {
-      if (!await repo.updateConj(card, verbId: verb.id, infinitive: verb.infinitive, tense: _tense)) {
-        if (mounted) setState(() => _error = 'You already have ${verb.infinitive} in this tense.');
+      if (!await repo.updateConj(card, verbId: verb.id, infinitive: verb.infinitive)) {
+        if (mounted) setState(() => _error = 'You already have ${verb.infinitive}.');
         return;
       }
       message = 'Card saved';
     } else {
-      final added = await repo.addConjugation(verb.id, verb.infinitive, _tense, source: widget.source);
+      final added = await repo.addVerb(verb.id, verb.infinitive, source: widget.source);
       message = added ? 'Added to My learning' : 'Already in My learning';
     }
     if (!mounted) return;
@@ -317,17 +323,6 @@ class _AddConjDialogState extends ConsumerState<AddConjDialog> {
                 ),
               ),
             ),
-          ),
-          const SizedBox(height: 16),
-          DropdownMenu<Tense>(
-            initialSelection: _tense,
-            label: const Text('Tense'),
-            expandedInsets: EdgeInsets.zero,
-            dropdownMenuEntries: [for (final t in Tense.values) DropdownMenuEntry(value: t, label: t.english)],
-            onSelected: (t) => setState(() {
-              _tense = t ?? _tense;
-              _error = null;
-            }),
           ),
           if (_error != null) ...[
             const SizedBox(height: 12),

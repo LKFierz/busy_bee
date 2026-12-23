@@ -979,15 +979,6 @@ class $ConjCardsTable extends ConjCards with TableInfo<$ConjCardsTable, ConjCard
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _tenseMeta = const VerificationMeta('tense');
-  @override
-  late final GeneratedColumn<String> tense = GeneratedColumn<String>(
-    'tense',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
   static const VerificationMeta _sourceMeta = const VerificationMeta('source');
   @override
   late final GeneratedColumn<String> source = GeneratedColumn<String>(
@@ -1009,7 +1000,6 @@ class $ConjCardsTable extends ConjCards with TableInfo<$ConjCardsTable, ConjCard
     id,
     verbId,
     infinitive,
-    tense,
     source,
   ];
   @override
@@ -1057,11 +1047,6 @@ class $ConjCardsTable extends ConjCards with TableInfo<$ConjCardsTable, ConjCard
     } else if (isInserting) {
       context.missing(_infinitiveMeta);
     }
-    if (data.containsKey('tense')) {
-      context.handle(_tenseMeta, tense.isAcceptableOrUnknown(data['tense']!, _tenseMeta));
-    } else if (isInserting) {
-      context.missing(_tenseMeta);
-    }
     if (data.containsKey('source')) {
       context.handle(_sourceMeta, source.isAcceptableOrUnknown(data['source']!, _sourceMeta));
     }
@@ -1084,7 +1069,6 @@ class $ConjCardsTable extends ConjCards with TableInfo<$ConjCardsTable, ConjCard
       id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
       verbId: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}verb_id'])!,
       infinitive: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}infinitive'])!,
-      tense: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}tense'])!,
       source: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}source']),
     );
   }
@@ -1109,7 +1093,6 @@ class ConjCard extends DataClass implements Insertable<ConjCard> {
   final int id;
   final int verbId;
   final String infinitive;
-  final String tense;
   final String? source;
   const ConjCard({
     required this.step,
@@ -1122,7 +1105,6 @@ class ConjCard extends DataClass implements Insertable<ConjCard> {
     required this.id,
     required this.verbId,
     required this.infinitive,
-    required this.tense,
     this.source,
   });
   @override
@@ -1142,7 +1124,6 @@ class ConjCard extends DataClass implements Insertable<ConjCard> {
     map['id'] = Variable<int>(id);
     map['verb_id'] = Variable<int>(verbId);
     map['infinitive'] = Variable<String>(infinitive);
-    map['tense'] = Variable<String>(tense);
     if (!nullToAbsent || source != null) {
       map['source'] = Variable<String>(source);
     }
@@ -1161,7 +1142,6 @@ class ConjCard extends DataClass implements Insertable<ConjCard> {
       id: Value(id),
       verbId: Value(verbId),
       infinitive: Value(infinitive),
-      tense: Value(tense),
       source: source == null && nullToAbsent ? const Value.absent() : Value(source),
     );
   }
@@ -1179,7 +1159,6 @@ class ConjCard extends DataClass implements Insertable<ConjCard> {
       id: serializer.fromJson<int>(json['id']),
       verbId: serializer.fromJson<int>(json['verbId']),
       infinitive: serializer.fromJson<String>(json['infinitive']),
-      tense: serializer.fromJson<String>(json['tense']),
       source: serializer.fromJson<String?>(json['source']),
     );
   }
@@ -1197,7 +1176,6 @@ class ConjCard extends DataClass implements Insertable<ConjCard> {
       'id': serializer.toJson<int>(id),
       'verbId': serializer.toJson<int>(verbId),
       'infinitive': serializer.toJson<String>(infinitive),
-      'tense': serializer.toJson<String>(tense),
       'source': serializer.toJson<String?>(source),
     };
   }
@@ -1213,7 +1191,6 @@ class ConjCard extends DataClass implements Insertable<ConjCard> {
     int? id,
     int? verbId,
     String? infinitive,
-    String? tense,
     Value<String?> source = const Value.absent(),
   }) => ConjCard(
     step: step ?? this.step,
@@ -1226,7 +1203,6 @@ class ConjCard extends DataClass implements Insertable<ConjCard> {
     id: id ?? this.id,
     verbId: verbId ?? this.verbId,
     infinitive: infinitive ?? this.infinitive,
-    tense: tense ?? this.tense,
     source: source.present ? source.value : this.source,
   );
   ConjCard copyWithCompanion(ConjCardsCompanion data) {
@@ -1241,7 +1217,6 @@ class ConjCard extends DataClass implements Insertable<ConjCard> {
       id: data.id.present ? data.id.value : this.id,
       verbId: data.verbId.present ? data.verbId.value : this.verbId,
       infinitive: data.infinitive.present ? data.infinitive.value : this.infinitive,
-      tense: data.tense.present ? data.tense.value : this.tense,
       source: data.source.present ? data.source.value : this.source,
     );
   }
@@ -1259,7 +1234,6 @@ class ConjCard extends DataClass implements Insertable<ConjCard> {
           ..write('id: $id, ')
           ..write('verbId: $verbId, ')
           ..write('infinitive: $infinitive, ')
-          ..write('tense: $tense, ')
           ..write('source: $source')
           ..write(')'))
         .toString();
@@ -1267,7 +1241,7 @@ class ConjCard extends DataClass implements Insertable<ConjCard> {
 
   @override
   int get hashCode =>
-      Object.hash(step, dueDay, reviews, lapses, lastReviewed, createdAt, fresh, id, verbId, infinitive, tense, source);
+      Object.hash(step, dueDay, reviews, lapses, lastReviewed, createdAt, fresh, id, verbId, infinitive, source);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1282,7 +1256,6 @@ class ConjCard extends DataClass implements Insertable<ConjCard> {
           other.id == this.id &&
           other.verbId == this.verbId &&
           other.infinitive == this.infinitive &&
-          other.tense == this.tense &&
           other.source == this.source);
 }
 
@@ -1297,7 +1270,6 @@ class ConjCardsCompanion extends UpdateCompanion<ConjCard> {
   final Value<int> id;
   final Value<int> verbId;
   final Value<String> infinitive;
-  final Value<String> tense;
   final Value<String?> source;
   const ConjCardsCompanion({
     this.step = const Value.absent(),
@@ -1310,7 +1282,6 @@ class ConjCardsCompanion extends UpdateCompanion<ConjCard> {
     this.id = const Value.absent(),
     this.verbId = const Value.absent(),
     this.infinitive = const Value.absent(),
-    this.tense = const Value.absent(),
     this.source = const Value.absent(),
   });
   ConjCardsCompanion.insert({
@@ -1324,12 +1295,10 @@ class ConjCardsCompanion extends UpdateCompanion<ConjCard> {
     this.id = const Value.absent(),
     required int verbId,
     required String infinitive,
-    required String tense,
     this.source = const Value.absent(),
   }) : createdAt = Value(createdAt),
        verbId = Value(verbId),
-       infinitive = Value(infinitive),
-       tense = Value(tense);
+       infinitive = Value(infinitive);
   static Insertable<ConjCard> custom({
     Expression<int>? step,
     Expression<int>? dueDay,
@@ -1341,7 +1310,6 @@ class ConjCardsCompanion extends UpdateCompanion<ConjCard> {
     Expression<int>? id,
     Expression<int>? verbId,
     Expression<String>? infinitive,
-    Expression<String>? tense,
     Expression<String>? source,
   }) {
     return RawValuesInsertable({
@@ -1355,7 +1323,6 @@ class ConjCardsCompanion extends UpdateCompanion<ConjCard> {
       if (id != null) 'id': id,
       if (verbId != null) 'verb_id': verbId,
       if (infinitive != null) 'infinitive': infinitive,
-      if (tense != null) 'tense': tense,
       if (source != null) 'source': source,
     });
   }
@@ -1371,7 +1338,6 @@ class ConjCardsCompanion extends UpdateCompanion<ConjCard> {
     Value<int>? id,
     Value<int>? verbId,
     Value<String>? infinitive,
-    Value<String>? tense,
     Value<String?>? source,
   }) {
     return ConjCardsCompanion(
@@ -1385,7 +1351,6 @@ class ConjCardsCompanion extends UpdateCompanion<ConjCard> {
       id: id ?? this.id,
       verbId: verbId ?? this.verbId,
       infinitive: infinitive ?? this.infinitive,
-      tense: tense ?? this.tense,
       source: source ?? this.source,
     );
   }
@@ -1423,9 +1388,6 @@ class ConjCardsCompanion extends UpdateCompanion<ConjCard> {
     if (infinitive.present) {
       map['infinitive'] = Variable<String>(infinitive.value);
     }
-    if (tense.present) {
-      map['tense'] = Variable<String>(tense.value);
-    }
     if (source.present) {
       map['source'] = Variable<String>(source.value);
     }
@@ -1445,7 +1407,6 @@ class ConjCardsCompanion extends UpdateCompanion<ConjCard> {
           ..write('id: $id, ')
           ..write('verbId: $verbId, ')
           ..write('infinitive: $infinitive, ')
-          ..write('tense: $tense, ')
           ..write('source: $source')
           ..write(')'))
         .toString();
@@ -2642,9 +2603,9 @@ abstract class _$UserDb extends GeneratedDatabase {
   late final $ReviewLogTable reviewLog = $ReviewLogTable(this);
   late final $BooksTable books = $BooksTable(this);
   late final $NoteTabsTable noteTabs = $NoteTabsTable(this);
-  late final Index conjCardsVerbTense = Index(
-    'conj_cards_verb_tense',
-    'CREATE UNIQUE INDEX conj_cards_verb_tense ON conj_cards (verb_id, tense)',
+  late final Index conjCardsVerb = Index(
+    'conj_cards_verb',
+    'CREATE UNIQUE INDEX conj_cards_verb ON conj_cards (verb_id)',
   );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables => allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2656,7 +2617,7 @@ abstract class _$UserDb extends GeneratedDatabase {
     reviewLog,
     books,
     noteTabs,
-    conjCardsVerbTense,
+    conjCardsVerb,
   ];
 }
 
@@ -3080,7 +3041,6 @@ typedef $$ConjCardsTableCreateCompanionBuilder = ConjCardsCompanion Function({
   Value<int> id,
   required int verbId,
   required String infinitive,
-  required String tense,
   Value<String?> source,
 });
 typedef $$ConjCardsTableUpdateCompanionBuilder = ConjCardsCompanion Function({
@@ -3094,7 +3054,6 @@ typedef $$ConjCardsTableUpdateCompanionBuilder = ConjCardsCompanion Function({
   Value<int> id,
   Value<int> verbId,
   Value<String> infinitive,
-  Value<String> tense,
   Value<String?> source,
 });
 
@@ -3132,9 +3091,6 @@ class $$ConjCardsTableFilterComposer extends Composer<_$UserDb, $ConjCardsTable>
 
   ColumnFilters<String> get infinitive =>
       $composableBuilder(column: $table.infinitive, builder: (column) => ColumnFilters(column));
-
-  ColumnFilters<String> get tense =>
-      $composableBuilder(column: $table.tense, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get source =>
       $composableBuilder(column: $table.source, builder: (column) => ColumnFilters(column));
@@ -3177,9 +3133,6 @@ class $$ConjCardsTableOrderingComposer extends Composer<_$UserDb, $ConjCardsTabl
   ColumnOrderings<String> get infinitive =>
       $composableBuilder(column: $table.infinitive, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get tense =>
-      $composableBuilder(column: $table.tense, builder: (column) => ColumnOrderings(column));
-
   ColumnOrderings<String> get source =>
       $composableBuilder(column: $table.source, builder: (column) => ColumnOrderings(column));
 }
@@ -3212,8 +3165,6 @@ class $$ConjCardsTableAnnotationComposer extends Composer<_$UserDb, $ConjCardsTa
   GeneratedColumn<int> get verbId => $composableBuilder(column: $table.verbId, builder: (column) => column);
 
   GeneratedColumn<String> get infinitive => $composableBuilder(column: $table.infinitive, builder: (column) => column);
-
-  GeneratedColumn<String> get tense => $composableBuilder(column: $table.tense, builder: (column) => column);
 
   GeneratedColumn<String> get source => $composableBuilder(column: $table.source, builder: (column) => column);
 }
@@ -3253,7 +3204,6 @@ class $$ConjCardsTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<int> verbId = const Value.absent(),
                 Value<String> infinitive = const Value.absent(),
-                Value<String> tense = const Value.absent(),
                 Value<String?> source = const Value.absent(),
               }) => ConjCardsCompanion(
                 step: step,
@@ -3266,7 +3216,6 @@ class $$ConjCardsTableTableManager
                 id: id,
                 verbId: verbId,
                 infinitive: infinitive,
-                tense: tense,
                 source: source,
               ),
           createCompanionCallback:
@@ -3281,7 +3230,6 @@ class $$ConjCardsTableTableManager
                 Value<int> id = const Value.absent(),
                 required int verbId,
                 required String infinitive,
-                required String tense,
                 Value<String?> source = const Value.absent(),
               }) => ConjCardsCompanion.insert(
                 step: step,
@@ -3294,7 +3242,6 @@ class $$ConjCardsTableTableManager
                 id: id,
                 verbId: verbId,
                 infinitive: infinitive,
-                tense: tense,
                 source: source,
               ),
           withReferenceMapper: (p0) => p0

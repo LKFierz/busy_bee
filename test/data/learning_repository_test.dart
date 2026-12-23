@@ -1,5 +1,7 @@
+import 'dart:io';
+
 import 'package:busy_bee/core/srs.dart';
-import 'package:busy_bee/core/tenses.dart';
+import 'package:busy_bee/data/content/content_db.dart';
 import 'package:busy_bee/data/user/user_db.dart';
 import 'package:busy_bee/features/learning/learning_repository.dart';
 import 'package:busy_bee/features/learning/today_header.dart';
@@ -192,18 +194,35 @@ void main() {
     expect((await repo.todaysVocab(10, newPerDay: 10)).ids, isEmpty);
   });
 
-  test('conjugation cards are unique per verb and tense, filtered by enabled tenses', () async {
-    expect(await repo.addConjugation(1, 'tener', Tense.preterite), isTrue);
-    expect(await repo.addConjugation(1, 'tener', Tense.preterite), isFalse);
-    await repo.addConjugation(1, 'tener', Tense.imperfectSubjunctive);
-    expect((await repo.todaysConj(10, {Tense.preterite}, newPerDay: 10)).ids, hasLength(1));
-    expect((await repo.todaysConj(10, Tense.values.toSet(), newPerDay: 10)).ids, hasLength(2));
-    expect((await repo.todaysConj(10, Tense.values.toSet(), newPerDay: 1)).ids, hasLength(1));
-    // A missed card of a tense that is off is not left.
-    final preterite = (await repo.todaysConj(10, {Tense.preterite}, newPerDay: 10)).ids.single;
-    await repo.recordReview(CardType.conj, preterite, correct: false);
-    expect((await repo.todaysConj(10, {Tense.preterite}, newPerDay: 10)).missed, [preterite]);
-    expect((await repo.todaysConj(10, {Tense.imperfectSubjunctive}, newPerDay: 10)).missed, isEmpty);
+  test('conjugation: one card per verb', () async {
+    expect(await repo.addVerb(1, 'tener'), isTrue);
+    expect(await repo.addVerb(1, 'tener'), isFalse);
+    await repo.addVerb(2, 'hacer');
+    expect((await repo.todaysConj(10, newPerDay: 10)).ids, hasLength(2));
+    expect((await repo.todaysConj(10, newPerDay: 1)).ids, hasLength(1));
+    final first = (await repo.todaysConj(10, newPerDay: 10)).ids.first;
+    await repo.recordReview(CardType.conj, first, correct: false);
+    expect((await repo.todaysConj(10, newPerDay: 10)).missed, [first]);
+  });
+
+  test('phrases of a region that is off are kept but not practised', () async {
+    final content = ContentDb(NativeDatabase(File('tools/.cache/content.db')));
+    addTearDown(content.close);
+    final withContent = LearningRepository(db, content: content);
+    final phrase = (await content.phrasesByText('¿Habláis catalán?').get()).single;
+    await repo.addPhrase(phrase.id, phrase.spanish, 'Do you speak Catalan?');
+    await repo.addCustom('perro', 'dog');
+    final both = AppSettings.fromMap(const {});
+    final latam = both.copyWith(spain: false);
+    expect((await withContent.todays(CardType.vocab, both)).ids, hasLength(2));
+    expect(await spanish((await withContent.todays(CardType.vocab, latam)).ids), ['perro']);
+
+    // Missed today, then Spain is switched off: not left for today either.
+    final id = (await repo.watchVocab().first).firstWhere((c) => c.kind == 'phrase').id;
+    await repo.recordReview(CardType.vocab, id, correct: false);
+    expect((await withContent.todays(CardType.vocab, both)).missed, [id]);
+    expect((await withContent.todays(CardType.vocab, latam)).missed, isEmpty);
+    expect(await repo.watchVocab().first, hasLength(2));
   });
 
   test('editing a dictionary card: the sentence keeps it, new answers make it your own', () async {
@@ -233,15 +252,14 @@ void main() {
   });
 
   test('editing a conjugation card keeps progress and refuses duplicates', () async {
-    await repo.addConjugation(1, 'tener', Tense.preterite);
-    await repo.addConjugation(1, 'tener', Tense.present);
-    final cards = await repo.watchConj().first;
-    final preterite = cards.firstWhere((c) => c.tense == Tense.preterite.id);
-    await repo.recordReview(CardType.conj, preterite.id, correct: true);
-    expect(await repo.updateConj(preterite, verbId: 1, infinitive: 'tener', tense: Tense.present), isFalse);
-    expect(await repo.updateConj(preterite, verbId: 2, infinitive: 'hacer', tense: Tense.present), isTrue);
-    final moved = (await repo.conjCard(preterite.id))!;
-    expect((moved.infinitive, moved.tense, moved.step), ('hacer', Tense.present.id, 1));
+    await repo.addVerb(1, 'tener');
+    await repo.addVerb(2, 'hacer');
+    final tener = (await repo.watchConj().first).firstWhere((c) => c.infinitive == 'tener');
+    await repo.recordReview(CardType.conj, tener.id, correct: true);
+    expect(await repo.updateConj(tener, verbId: 2, infinitive: 'hacer'), isFalse);
+    expect(await repo.updateConj(tener, verbId: 3, infinitive: 'poner'), isTrue);
+    final moved = (await repo.conjCard(tener.id))!;
+    expect((moved.verbId, moved.infinitive, moved.step), (3, 'poner', 1));
   });
 
   test('card lists are alphabetical, not newest first', () async {
@@ -257,14 +275,9 @@ void main() {
       '¿Qué tal?',
     ]);
 
-    await repo.addConjugation(2, 'tener', Tense.preterite);
-    await repo.addConjugation(1, 'hablar', Tense.future);
-    await repo.addConjugation(2, 'tener', Tense.present);
-    expect((await repo.watchConj().first).map((c) => (c.infinitive, c.tense)), [
-      ('hablar', Tense.future.id),
-      ('tener', Tense.present.id),
-      ('tener', Tense.preterite.id),
-    ]);
+    await repo.addVerb(2, 'tener');
+    await repo.addVerb(1, 'hablar');
+    expect((await repo.watchConj().first).map((c) => c.infinitive), ['hablar', 'tener']);
   });
 
   test('import: cards you already have are left out, new ones are practised in file order', () async {

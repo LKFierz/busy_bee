@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/normalize.dart';
 import '../../core/srs.dart';
-import '../../core/tenses.dart';
+import '../../data/content/content_db.dart';
 import '../../data/services.dart';
 import '../../data/user/user_db.dart';
 import '../drill/drill_item.dart';
@@ -15,9 +15,12 @@ enum CardType { vocab, conj }
 
 /// Cards in My learning and their spaced-repetition state.
 class LearningRepository {
-  LearningRepository(this.db);
+  LearningRepository(this.db, {this.content});
 
   final UserDb db;
+
+  /// Tells which phrases belong to a region that is switched off.
+  final ContentDb? content;
 
   // ---- adding -----------------------------------------------------------------
 
@@ -25,7 +28,7 @@ class LearningRepository {
   Future<bool> addTarget(LearnTarget target, {String? source, String? context}) => switch (target) {
     WordTarget t => addWord(t.wordId, t.spanish, t.english, source: source, context: context),
     PhraseTarget t => addPhrase(t.phraseId, t.spanish, t.english, source: source),
-    ConjTarget t => addConjugation(t.verbId, t.infinitive, t.tense, source: source),
+    ConjTarget t => addVerb(t.verbId, t.infinitive, source: source),
   };
 
   Future<bool> addWord(int wordId, String spanish, String english, {String? source, String? context}) async {
@@ -109,10 +112,9 @@ class LearningRepository {
         return (added: fresh.length, existing: cards.length - fresh.length);
       });
 
-  Future<bool> addConjugation(int verbId, String infinitive, Tense tense, {String? source}) async {
-    final existing = await (db.select(
-      db.conjCards,
-    )..where((c) => c.verbId.equals(verbId) & c.tense.equals(tense.id))).getSingleOrNull();
+  /// Adds a verb to conjugate; practice asks any of its forms.
+  Future<bool> addVerb(int verbId, String infinitive, {String? source}) async {
+    final existing = await (db.select(db.conjCards)..where((c) => c.verbId.equals(verbId))).getSingleOrNull();
     if (existing != null) return false;
     await db
         .into(db.conjCards)
@@ -120,7 +122,6 @@ class LearningRepository {
           ConjCardsCompanion.insert(
             verbId: verbId,
             infinitive: infinitive,
-            tense: tense.id,
             source: Value(source),
             createdAt: DateTime.now(),
           ),
@@ -158,20 +159,15 @@ class LearningRepository {
     return true;
   }
 
-  /// Moves a conjugation card to another verb or tense; its progress is kept.
-  /// Returns false if that verb and tense is already a card.
-  Future<bool> updateConj(
-    ConjCard card, {
-    required int verbId,
-    required String infinitive,
-    required Tense tense,
-  }) async {
+  /// Moves a conjugation card to another verb; its progress is kept. Returns
+  /// false if that verb is already a card.
+  Future<bool> updateConj(ConjCard card, {required int verbId, required String infinitive}) async {
     final clash = await (db.select(
       db.conjCards,
-    )..where((c) => c.verbId.equals(verbId) & c.tense.equals(tense.id) & c.id.equals(card.id).not())).getSingleOrNull();
+    )..where((c) => c.verbId.equals(verbId) & c.id.equals(card.id).not())).getSingleOrNull();
     if (clash != null) return false;
     await (db.update(db.conjCards)..where((c) => c.id.equals(card.id))).write(
-      ConjCardsCompanion(verbId: Value(verbId), infinitive: Value(infinitive), tense: Value(tense.id)),
+      ConjCardsCompanion(verbId: Value(verbId), infinitive: Value(infinitive)),
     );
     return true;
   }
@@ -184,22 +180,11 @@ class LearningRepository {
       .watch()
       .map((cards) => [...cards]..sort((a, b) => _thenById(compareSpanish(a.spanish, b.spanish), a.id, b.id)));
 
-  /// Every conjugation card, alphabetically by verb; a verb's tenses in the
-  /// usual order (present, preterite, …).
+  /// Every conjugation card, alphabetically by verb.
   Stream<List<ConjCard>> watchConj() => db
       .select(db.conjCards)
       .watch()
-      .map(
-        (cards) => [...cards]
-          ..sort((a, b) {
-            final byVerb = compareSpanish(a.infinitive, b.infinitive);
-            if (byVerb != 0) return byVerb;
-            return _thenById(_tenseOrder(a.tense).compareTo(_tenseOrder(b.tense)), a.id, b.id);
-          }),
-      );
-
-  /// Tenses in the order of [Tense]; unknown ones last.
-  static int _tenseOrder(String id) => Tense.byId(id)?.index ?? Tense.values.length;
+      .map((cards) => [...cards]..sort((a, b) => _thenById(compareSpanish(a.infinitive, b.infinitive), a.id, b.id)));
 
   /// [order], or the card ids when it is a tie, so equal cards keep one order.
   static int _thenById(int order, int idA, int idB) => order != 0 ? order : idA.compareTo(idB);
@@ -241,9 +226,11 @@ class LearningRepository {
       .get();
 
   /// Today's practice with the daily amounts from [s] (see [todaysVocab]).
-  Future<TodayPlan> todays(CardType type, AppSettings s) => type == CardType.vocab
-      ? todaysVocab(s.dailyVocab, newPerDay: s.dailyNewVocab)
-      : todaysConj(s.dailyConj, s.tenses, newPerDay: s.dailyNewConj);
+  Future<TodayPlan> todays(CardType type, AppSettings s) async {
+    if (type == CardType.conj) return todaysConj(s.dailyConj, newPerDay: s.dailyNewConj);
+    final skip = await content?.phraseIdsOutside(s.regions).get() ?? const <int>[];
+    return todaysVocab(s.dailyVocab, newPerDay: s.dailyNewVocab, skipPhrases: skip);
+  }
 
   /// [todays], again whenever the cards or today's answers change.
   Stream<TodayPlan> watchToday(CardType type, AppSettings s) {
@@ -261,18 +248,22 @@ class LearningRepository {
   /// cards due for review (oldest first), then new cards. At most [newPerDay]
   /// of the [perDay] cards are new; reviews make up the rest. Every card
   /// answered today counts against both (see [DailyLimits]).
-  Future<TodayPlan> todaysVocab(int perDay, {required int newPerDay}) =>
-      _todays(CardType.vocab, db.vocabCards, db.vocabCards.id, perDay: perDay, newPerDay: newPerDay);
-
-  /// See [todaysVocab]; only cards of the [enabled] tenses.
-  Future<TodayPlan> todaysConj(int perDay, Set<Tense> enabled, {required int newPerDay}) => _todays(
-    CardType.conj,
-    db.conjCards,
-    db.conjCards.id,
+  ///
+  /// Phrase cards of [skipPhrases] (from a region that is off) are left out.
+  Future<TodayPlan> todaysVocab(int perDay, {required int newPerDay, List<int> skipPhrases = const []}) => _todays(
+    CardType.vocab,
+    db.vocabCards,
+    db.vocabCards.id,
     perDay: perDay,
     newPerDay: newPerDay,
-    only: db.conjCards.tense.isIn(enabled.map((t) => t.id)),
+    only: skipPhrases.isEmpty
+        ? const Constant(true)
+        : db.vocabCards.kind.equals('phrase').not() | db.vocabCards.phraseId.isNotIn(skipPhrases),
   );
+
+  /// See [todaysVocab].
+  Future<TodayPlan> todaysConj(int perDay, {required int newPerDay}) =>
+      _todays(CardType.conj, db.conjCards, db.conjCards.id, perDay: perDay, newPerDay: newPerDay);
 
   Future<TodayPlan> _todays(
     CardType type,
@@ -304,7 +295,7 @@ class LearningRepository {
     }
 
     final missedToday = await _missedToday(type);
-    // Missed cards that are still there (and of a tense that is on).
+    // Missed cards that are still there (and not of a region that is off).
     final stillThere = missedToday.isEmpty ? const <int>{} : (await ids(id.isIn(missedToday))).toSet();
     // Missed cards are due today as well; they are counted once, as missed.
     final notMissed = missedToday.isEmpty ? const Constant(true) : id.isNotIn(missedToday);
@@ -447,7 +438,9 @@ String spanishKey(String spanish) {
   return key.isEmpty ? spanish.trim().toLowerCase() : key;
 }
 
-final learningRepositoryProvider = Provider<LearningRepository>((ref) => LearningRepository(ref.watch(userDbProvider)));
+final learningRepositoryProvider = Provider<LearningRepository>(
+  (ref) => LearningRepository(ref.watch(userDbProvider), content: ref.watch(contentDbProvider)),
+);
 
 final vocabCardsProvider = StreamProvider<List<VocabCard>>((ref) => ref.watch(learningRepositoryProvider).watchVocab());
 final conjCardsProvider = StreamProvider<List<ConjCard>>((ref) => ref.watch(learningRepositoryProvider).watchConj());

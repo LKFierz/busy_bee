@@ -24,10 +24,14 @@ wordsForAnswers: SELECT DISTINCT w.word, w.id AS word_id, s.region FROM answers 
 -- Phrases ----------------------------------------------------------------------
 
 phraseById: SELECT * FROM phrases WHERE id = :id;
-randomPhrase: SELECT * FROM phrases WHERE rank <= :maxRank ORDER BY random() LIMIT 1;
+randomPhrase: SELECT * FROM phrases
+  WHERE rank <= :maxRank AND (region & :regions) != 0
+  ORDER BY random() LIMIT 1;
+-- Phrases that are not used in any of the given regions.
+phraseIdsOutside: SELECT id FROM phrases WHERE (region & :regions) = 0;
 translationsForPhrase: SELECT english FROM phrase_translations WHERE phrase_id = :phraseId;
 -- Every Spanish phrase that has the given English translation (for English -> Spanish).
-phrasesForEnglish: SELECT p.spanish FROM phrase_translations t
+phrasesForEnglish: SELECT p.spanish, p.region FROM phrase_translations t
   INNER JOIN phrases p ON p.id = t.phrase_id WHERE t.english IN :english;
 phrasesByText: SELECT * FROM phrases WHERE spanish = :spanish;
 

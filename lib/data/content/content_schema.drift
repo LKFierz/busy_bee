@@ -51,10 +51,12 @@ CREATE TABLE word_forms (
 );
 CREATE INDEX word_forms_form ON word_forms(form);
 
+-- region: 1 (Spain) for phrases that use vosotros, else 3.
 CREATE TABLE phrases (
   id INTEGER NOT NULL PRIMARY KEY,
   spanish TEXT NOT NULL,
-  rank INTEGER NOT NULL
+  rank INTEGER NOT NULL,
+  region INTEGER NOT NULL
 );
 CREATE INDEX phrases_rank ON phrases(rank);
 

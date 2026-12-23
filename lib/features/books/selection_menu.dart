@@ -85,11 +85,11 @@ Future<void> addSelectionAsVocab(BuildContext context, String text, {String? sen
   );
 }
 
-/// Opens the "Add a verb" dialog prefilled with the verb and tense found.
+/// Opens the "Add a verb" dialog prefilled with the verb found.
 Future<void> addSelectionAsConjugation(BuildContext context, VerbHit hit, {required String source}) {
   return showDialog(
     context: context,
-    builder: (_) => AddConjDialog(verb: hit.verb, tense: hit.tense, source: source),
+    builder: (_) => AddConjDialog(verb: hit.verb, source: source),
   );
 }
 

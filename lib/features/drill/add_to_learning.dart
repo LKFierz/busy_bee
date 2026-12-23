@@ -29,7 +29,7 @@ class _AddToLearningPromptState extends ConsumerState<AddToLearningPrompt> {
   String get _what => switch (widget.target) {
     WordTarget t => '“${t.spanish}”',
     PhraseTarget _ => 'this phrase',
-    ConjTarget t => '${t.infinitive} · ${t.tense.english.toLowerCase()}',
+    ConjTarget t => '“${t.infinitive}”',
   };
 
   @override

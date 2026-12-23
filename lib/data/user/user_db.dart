@@ -1,5 +1,7 @@
 import 'package:drift/drift.dart';
 
+import '../../core/srs.dart';
+
 part 'user_db.g.dart';
 
 /// Key/value settings (see lib/features/settings/settings.dart).
@@ -44,13 +46,12 @@ class VocabCards extends Table with SrsColumns {
   TextColumn get source => text().nullable()();
 }
 
-/// A verb + tense in My learning; each review asks a random person.
-@TableIndex(name: 'conj_cards_verb_tense', columns: {#verbId, #tense}, unique: true)
+/// A verb in My learning; each review asks a random tense and person.
+@TableIndex(name: 'conj_cards_verb', columns: {#verbId}, unique: true)
 class ConjCards extends Table with SrsColumns {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get verbId => integer()();
   TextColumn get infinitive => text()();
-  TextColumn get tense => text()();
   TextColumn get source => text().nullable()();
 }
 
@@ -102,7 +103,7 @@ class UserDb extends _$UserDb {
   UserDb(super.executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -118,9 +119,38 @@ class UserDb extends _$UserDb {
         await m.addColumn(conjCards, conjCards.fresh);
         await m.addColumn(reviewLog, reviewLog.wasFresh);
       }
+      if (from < 3) {
+        // Version 3 has one card per verb instead of one per verb and tense.
+        await _mergeVerbCards();
+        await customStatement('DROP INDEX IF EXISTS conj_cards_verb_tense');
+        await m.alterTable(TableMigration(conjCards));
+        await m.createIndex(conjCardsVerb);
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },
   );
+
+  /// Merges the cards of each verb into its oldest one. It keeps the weakest
+  /// progress: the lowest step and the earliest review (a card never reviewed
+  /// counts as due today), and is new only if all of them were.
+  Future<void> _mergeVerbCards() => transaction(() async {
+    await customStatement(
+      "UPDATE review_log SET card_id = (SELECT MIN(k.id) FROM conj_cards c "
+      'INNER JOIN conj_cards k ON k.verb_id = c.verb_id WHERE c.id = review_log.card_id) '
+      "WHERE card_type = 'conj' AND card_id IN (SELECT id FROM conj_cards)",
+    );
+    await customStatement(
+      'UPDATE conj_cards SET (step, due_day, reviews, lapses, last_reviewed, created_at, fresh) = ('
+      'SELECT MIN(o.step), '
+      'CASE WHEN COUNT(o.due_day) = COUNT(*) THEN MIN(o.due_day) '
+      'WHEN MIN(o.fresh) = 1 THEN NULL ELSE MIN(COALESCE(o.due_day, ?)) END, '
+      'SUM(o.reviews), SUM(o.lapses), MAX(o.last_reviewed), MIN(o.created_at), MIN(o.fresh) '
+      'FROM conj_cards o WHERE o.verb_id = conj_cards.verb_id) '
+      'WHERE id IN (SELECT MIN(id) FROM conj_cards GROUP BY verb_id HAVING COUNT(*) > 1)',
+      [dayNumber()],
+    );
+    await customStatement('DELETE FROM conj_cards WHERE id NOT IN (SELECT MIN(id) FROM conj_cards GROUP BY verb_id)');
+  });
 }

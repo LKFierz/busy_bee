@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/srs.dart';
-import '../../core/tenses.dart';
 import '../drill/drill_card.dart';
 import '../drill/drill_item.dart';
 import '../drill/drill_repository.dart';
@@ -70,15 +69,14 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
       final dir = _rng.nextBool() ? Direction.esToEn : Direction.enToEs;
       return switch (card.kind) {
         'word' => drill.wordItemById(card.wordId!, dir, s),
-        'phrase' => drill.phraseItemById(card.phraseId!, dir),
+        'phrase' => drill.phraseItemById(card.phraseId!, dir, s),
         _ => drill.customItem(spanish: card.spanish, answers: card.english, context: card.context, dir: dir),
       };
     }
     final card = await _repo.conjCard(id);
-    final tense = card == null ? null : Tense.byId(card.tense);
-    if (card == null || tense == null) return null;
+    if (card == null) return null;
     _step = card.step;
-    return drill.conjugationItemById(card.verbId, tense, s);
+    return drill.conjugationItemById(card.verbId, s);
   }
 
   Future<void> _done(bool correct) async {

@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:busy_bee/core/answer_checker.dart';
 import 'package:busy_bee/core/tenses.dart';
 import 'package:busy_bee/data/content/content_db.dart';
+import 'package:busy_bee/features/drill/drill_item.dart';
 import 'package:busy_bee/features/drill/drill_repository.dart';
 import 'package:busy_bee/features/settings/settings.dart';
 import 'package:drift/native.dart';
@@ -69,6 +70,51 @@ void main() {
       expect(item.promptDetail, isNot(startsWith('vosotros')));
       expect(item.tenseRow.map((r) => r.$1), isNot(contains('vosotros')));
     }
+  });
+
+  test('a saved verb is asked in every enabled tense and person, and no other', () async {
+    final comer = await db.verbByInfinitive('comer').getSingle();
+    final s = AppSettings(tenses: {Tense.present, Tense.preterite, Tense.presentPerfect});
+    final tenses = <String>{}, persons = <String>{};
+    for (var i = 0; i < 200; i++) {
+      final item = (await repo.conjugationItemById(comer.id, s))!;
+      expect(item.prompt, 'comer');
+      tenses.add(item.kindLabel.split(' · ').first);
+      persons.add(item.promptDetail!.split('   ·').first);
+    }
+    expect(tenses, {for (final t in s.tenses) t.english});
+    expect(persons, {for (final p in Person.values) p.label});
+  });
+
+  test('phrases with vosotros only when Spain is on', () async {
+    const latam = AppSettings(spain: false, vocabKind: VocabKind.phrases, vocabCommonness: Commonness.all);
+    final spain = (await db.phraseIdsOutside(latam.regions).get()).toSet();
+    expect(spain, isNotEmpty);
+    expect(await db.phraseIdsOutside(regionSpain).get(), isEmpty);
+    for (var i = 0; i < 400; i++) {
+      final item = await repo.randomVocab(latam);
+      expect(spain, isNot(contains((item.target! as PhraseTarget).phraseId)), reason: item.prompt);
+    }
+  });
+
+  test('English → Spanish phrase: the vosotros version is a hint when Spain is off', () async {
+    // An English sentence with a vosotros and another Spanish version.
+    final row = await db
+        .customSelect(
+          'SELECT a.phrase_id AS other, p.spanish AS spain FROM phrase_translations a '
+          'INNER JOIN phrases q ON q.id = a.phrase_id AND q.region = 3 '
+          'INNER JOIN phrase_translations b ON b.english = a.english '
+          'INNER JOIN phrases p ON p.id = b.phrase_id AND p.region = 1 '
+          'WHERE (SELECT COUNT(*) FROM phrase_translations t WHERE t.phrase_id = a.phrase_id) = 1 LIMIT 1',
+        )
+        .getSingle();
+    final phrase = await db.phraseById(row.read<int>('other')).getSingle();
+    final spain = row.read<String>('spain');
+    expect((await repo.phraseItem(phrase, Direction.enToEs, both)).accepted, contains(spain));
+    final item = await repo.phraseItem(phrase, Direction.enToEs, both.copyWith(spain: false));
+    expect(item.accepted, isNot(contains(spain)));
+    expect(item.solution, isNot(contains(spain)));
+    expect((item.otherRegion.contains(spain), item.otherRegionLabel), (true, 'Spain'));
   });
 
   test('own cards accept alternatives written with / and answers without notes in parentheses', () {

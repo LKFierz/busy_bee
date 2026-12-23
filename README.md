@@ -34,18 +34,18 @@ The cards are condensed from the free Spanish Grammar cheat sheets (see
   left for today (cards to retry, reviews and new cards); tap **Practise** to go
   through it. Below it is every card in
   alphabetical order (accents and case don't matter, *ñ* comes after *n*), with
-  the number of cards and a search (it ignores accents). Verb cards of the same
-  verb are listed in the usual order of tenses.
+  the number of cards and a search (it ignores accents). Conjugation has
+  one card per verb; practice asks it in a random tense and person.
   - Tap a card to see its details: the answers, the sentence it came from, how
-    often you practised it and when it is due. Verb cards show every form of
-    their tense.
+    often you practised it and when it is due. Verb cards show every form in
+    the tenses that are switched on.
   - **Edit** and **Remove** are in the details and in each card's **⋮** menu.
     Swiping a card to the left also removes it. Removing offers Undo.
   - Editing keeps the card's progress. For a word card you can change the
     Spanish, the English answers (separated by `;`) and the sentence. Dictionary
     words accept every meaning the dictionary lists; once you change their
     Spanish or English they become your own card, and only your answers count.
-    For a verb card you can change the verb or the tense.
+    For a verb card you can change the verb.
   - The **+** button on Vocabulary opens a menu. **Add a card** adds one by
     hand: dictionary words need only the Spanish, anything else also needs the
     English. **Import a CSV file** adds a whole list, such as a flashcard app's
@@ -106,7 +106,10 @@ with a right answer.
 - **Regions**: Spain and Latin America, at least one stays on.
   Spain on: *vosotros* forms are practised. Latin America on: Latin American
   words count as answers. Words used only in a switched-off region are not asked.
-- **Tenses**: switch tenses on or off for conjugation. Present, preterite,
+  With Spain off, phrases that use *vosotros* are left out too; the ones you
+  saved stay in your list and are practised again once Spain is on.
+- **Tenses**: switch tenses on or off for conjugation, in Explore and for your
+  saved verbs. Present, preterite,
   imperfect, future, conditional and present subjunctive are on by default; the
   compound tenses, imperfect subjunctive and commands can be added.
 - **Text size in books** (also the A−/A+ buttons in the reader).
@@ -132,7 +135,8 @@ Busy Bee remembers where you stopped in every book.
   to use the dictionary meaning, or type your own. The sentence it came from is
   saved with the card.
 - **Add conjugation** appears when the selection is a verb form (*tuvieron*,
-  *había visto*, *dámelo*). It opens with the verb and tense filled in.
+  *había visto*, *dámelo*). It opens with the verb filled in and saves
+  the verb, not just that form.
 
 **Removing books.** Swipe a book to the left and confirm. Only Busy Bee's copy and
 your reading position are removed; the original file stays on your phone.

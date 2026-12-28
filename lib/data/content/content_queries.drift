@@ -20,6 +20,14 @@ wordsForAnswers: SELECT DISTINCT w.word, w.id AS word_id, s.region FROM answers 
   INNER JOIN senses s ON s.id = a.sense_id
   INNER JOIN words w ON w.id = a.word_id
   WHERE a.answer IN :answers;
+-- Dictionary words with the given normalised English answer, the likeliest first:
+-- common words, and words where it is one of the first meanings. The gloss patterns
+-- ('dog (%') find words whose stored answer still contains a long explanation (perro).
+wordsByEnglish: SELECT w.* FROM senses s INNER JOIN words w ON w.id = s.word_id
+  WHERE (s.region & :regions) != 0
+    AND (s.id IN (SELECT sense_id FROM answers WHERE answer = :answer)
+      OR s.gloss LIKE :gloss OR s.gloss LIKE :verbGloss)
+  GROUP BY w.id ORDER BY MIN(s.rare), MIN(w.rank * s.ord * s.ord), w.id LIMIT :maxWords;
 
 -- Phrases ----------------------------------------------------------------------
 

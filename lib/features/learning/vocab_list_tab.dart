@@ -187,8 +187,9 @@ class _VocabListTabState extends ConsumerState<VocabListTab> {
   );
 }
 
-/// Adds a word by hand: words from the dictionary need no English; anything
-/// else gets the English answers typed here.
+/// Adds a word by hand. Spanish or English alone is enough for a word from the
+/// dictionary (English may match several: one is chosen); anything else needs
+/// both.
 class AddVocabDialog extends ConsumerStatefulWidget {
   const AddVocabDialog({super.key, this.spanish = '', this.context, this.source});
 
@@ -204,9 +205,22 @@ class _AddVocabDialogState extends ConsumerState<AddVocabDialog> {
   late final _spanish = TextEditingController(text: widget.spanish);
   final _english = TextEditingController();
   Timer? _debounce;
-  String _looked = '';
-  ({Word word, String meaning})? _found;
-  String? _error;
+  ({String spanish, String english}) _looked = (spanish: '', english: '');
+
+  /// The dictionary words for what is typed: at most one for Spanish, several
+  /// for English on its own.
+  List<({Word word, String meaning})> _matches = const [];
+  int _chosen = 0;
+  String? _spanishError;
+  String? _englishError;
+
+  ({Word word, String meaning})? get _found => _matches.isEmpty ? null : _matches[_chosen];
+
+  /// What to look up: the Spanish, or the English while there is no Spanish.
+  ({String spanish, String english}) get _typed {
+    final spanish = _spanish.text.trim();
+    return (spanish: spanish, english: spanish.isEmpty ? _english.text.trim() : '');
+  }
 
   @override
   void initState() {
@@ -222,38 +236,58 @@ class _AddVocabDialogState extends ConsumerState<AddVocabDialog> {
     super.dispose();
   }
 
-  void _onSpanishChanged(String _) {
+  void _onChanged(String _) {
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 300), _lookup);
   }
 
-  /// Looks the Spanish up in the dictionary (casas → casa).
+  /// Looks up the Spanish (casas → casa) or, without Spanish, the English
+  /// (house → casa, …) in the dictionary.
   Future<void> _lookup() async {
-    final text = _spanish.text.trim();
-    if (text == _looked) return;
-    _looked = text;
-    final word = text.isEmpty ? null : await findWord(ref.read(contentDbProvider), text);
-    final meaning = word == null
-        ? ''
-        : await ref.read(drillRepositoryProvider).wordSummary(word.id, ref.read(settingsProvider).regions);
-    if (!mounted || _looked != text) return;
+    final typed = _typed;
+    if (typed == _looked) return;
+    final db = ref.read(contentDbProvider);
+    final drills = ref.read(drillRepositoryProvider);
+    final regions = ref.read(settingsProvider).regions;
+    final List<Word> words;
+    if (typed.spanish.isNotEmpty) {
+      final word = await findWord(db, typed.spanish);
+      words = [?word];
+    } else {
+      words = await findWordsByEnglish(db, typed.english, regions);
+    }
+    final matches = [for (final w in words) (word: w, meaning: await drills.wordSummary(w.id, regions))];
+    // Something else was typed meanwhile: its own lookup sets the result.
+    if (!mounted || _typed != typed) return;
     setState(() {
-      _found = word == null ? null : (word: word, meaning: meaning);
-      _error = null;
+      _looked = typed;
+      _matches = matches;
+      _chosen = 0;
+      _spanishError = null;
+      _englishError = null;
     });
   }
 
   Future<void> _save() async {
     final spanish = _spanish.text.trim();
     final english = _english.text.trim();
-    if (spanish.isEmpty) return;
+    if (spanish.isEmpty && english.isEmpty) return;
+    _debounce?.cancel();
     await _lookup();
+    // The text changed during the lookup: what was found is not for it.
+    if (!mounted || _looked != _typed) return;
     final repo = ref.read(learningRepositoryProvider);
     bool added;
-    if (english.isEmpty) {
+    if (spanish.isEmpty || english.isEmpty) {
       final found = _found;
       if (found == null) {
-        setState(() => _error = 'Not in the dictionary: type the English meaning.');
+        setState(() {
+          if (spanish.isEmpty) {
+            _spanishError = 'Not in the dictionary: type the Spanish.';
+          } else {
+            _englishError = 'Not in the dictionary: type the English meaning.';
+          }
+        });
         return;
       }
       added = await repo.addWord(
@@ -276,7 +310,12 @@ class _AddVocabDialogState extends ConsumerState<AddVocabDialog> {
   @override
   Widget build(BuildContext context) {
     final found = _found;
-    final hasText = _spanish.text.trim().isNotEmpty;
+    final byEnglish = _looked.english.isNotEmpty;
+    final dictionary = found != null
+        ? 'Dictionary: ${found.word.word} — ${found.meaning}'
+        : _looked == _typed && (byEnglish || _looked.spanish.isNotEmpty)
+        ? 'Not in the dictionary'
+        : null;
     return AlertDialog(
       title: const Text('Add vocabulary'),
       content: SingleChildScrollView(
@@ -287,32 +326,47 @@ class _AddVocabDialogState extends ConsumerState<AddVocabDialog> {
             TextField(
               controller: _spanish,
               autofocus: widget.spanish.isEmpty,
-              onChanged: _onSpanishChanged,
+              onChanged: _onChanged,
               decoration: InputDecoration(
                 labelText: 'Spanish',
-                helperText: found != null
-                    ? 'Dictionary: ${found.word.word} — ${found.meaning}'
-                    : hasText && _looked == _spanish.text.trim()
-                    ? 'Not in the dictionary'
-                    : null,
+                helperText: byEnglish ? (found != null ? 'Leave empty to use the dictionary' : null) : dictionary,
                 helperMaxLines: 3,
+                errorText: _spanishError,
+                errorMaxLines: 2,
               ),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _english,
               autofocus: widget.spanish.isNotEmpty,
+              onChanged: _onChanged,
               decoration: InputDecoration(
                 labelText: 'English',
-                helperText: found != null
+                helperText: byEnglish
+                    ? dictionary
+                    : found != null
                     ? 'Leave empty to use the dictionary. Separate answers with ;'
                     : 'Separate answers with ;',
-                helperMaxLines: 2,
-                errorText: _error,
+                helperMaxLines: 3,
+                errorText: _englishError,
                 errorMaxLines: 2,
               ),
               onSubmitted: (_) => _save(),
             ),
+            if (byEnglish && _matches.length > 1) ...[
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final (i, m) in _matches.indexed)
+                    ChoiceChip(
+                      label: Text(m.word.word),
+                      selected: i == _chosen,
+                      onSelected: (_) => setState(() => _chosen = i),
+                    ),
+                ],
+              ),
+            ],
             if (widget.context != null) ...[
               const SizedBox(height: 16),
               Text(

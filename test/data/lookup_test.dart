@@ -29,6 +29,24 @@ void main() {
     expect(await findWord(db, 'xyzzy'), isNull);
   });
 
+  test('words by English: likeliest first, articles, plurals, regions', () async {
+    Future<List<String>> words(String text, [int regions = 3]) async => [
+      for (final w in await findWordsByEnglish(db, text, regions)) w.word,
+    ];
+    expect((await words('house')).first, 'casa');
+    expect((await words('The House ')).first, 'casa');
+    expect((await words('to speak')).first, 'hablar');
+    expect((await words('hello')).first, 'hola');
+    expect((await words('dog')).first, 'perro');
+    expect(await words('cars'), containsAll(['coche', 'auto']));
+    expect((await words('cities')).first, 'ciudad');
+    expect((await words('xyzzy; house')).first, 'casa');
+    expect(await words('computer', 1), allOf(contains('ordenador'), isNot(contains('computadora'))));
+    expect(await words('light'), hasLength(6));
+    expect(await words('xyzzy'), isEmpty);
+    expect(await words(' ; '), isEmpty);
+  });
+
   test('simple verb forms', () async {
     expect(await verb('tuvieron'), 'tener preterite ellos');
     expect(await verb('hablaba'), startsWith('hablar imperfect'));

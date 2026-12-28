@@ -227,6 +227,71 @@ void main() {
     await finish(tester);
   });
 
+  testWidgets('add vocabulary: Spanish or English alone is looked up in the dictionary', (tester) async {
+    await show(tester, const VocabListTab());
+    final spanish = find.widgetWithText(TextField, 'Spanish');
+    final english = find.widgetWithText(TextField, 'English');
+
+    Future<void> open() async {
+      await tester.tap(find.byTooltip('Add cards'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add a card'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> type(Finder field, String text) async {
+      await tester.enterText(field, text);
+      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pumpAndSettle();
+    }
+
+    // English alone: the likeliest word is chosen, another can be tapped.
+    await open();
+    await type(english, 'car');
+    expect(find.textContaining('Dictionary: coche — '), findsOneWidget);
+    await tester.tap(find.widgetWithText(ChoiceChip, 'auto'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Dictionary: auto — '), findsOneWidget);
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+    expect(find.text('Added to My learning'), findsOneWidget);
+
+    // Unknown English needs the Spanish; with both it is the user's own card.
+    await open();
+    await type(english, 'xyzzy');
+    expect(find.text('Not in the dictionary'), findsOneWidget);
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+    expect(find.text('Not in the dictionary: type the Spanish.'), findsOneWidget);
+    await type(spanish, 'equis');
+    expect(find.text('Not in the dictionary: type the Spanish.'), findsNothing);
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+
+    // Spanish alone, added before the delayed lookup ran.
+    await open();
+    await tester.enterText(spanish, 'casas');
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+
+    // Spanish typed after English takes over; clearing it brings English back.
+    await open();
+    await type(english, 'house');
+    expect(find.byType(ChoiceChip), findsWidgets);
+    await type(spanish, 'gato');
+    expect(find.byType(ChoiceChip), findsNothing);
+    expect(find.textContaining('Dictionary: gato — '), findsOneWidget);
+    await type(spanish, '');
+    expect(find.textContaining('Dictionary: casa — '), findsOneWidget);
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+    expect(find.text('Already in My learning'), findsOneWidget);
+
+    final cards = (await tester.runAsync(() => repo.watchVocab().first))!;
+    expect([for (final c in cards) (c.spanish, c.kind)], [('auto', 'word'), ('casa', 'word'), ('equis', 'custom')]);
+    await finish(tester);
+  });
+
   testWidgets('practice: a missed card comes back until it is right, and stays left for today', (tester) async {
     await tester.runAsync(() async {
       await repo.addCustom('casa', 'house');

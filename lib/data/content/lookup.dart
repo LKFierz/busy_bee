@@ -52,6 +52,33 @@ Future<Word?> findWord(ContentDb db, String text) async {
   return null;
 }
 
+/// Dictionary words for the English [text], the likeliest first: "house" →
+/// casa, "to speak" → hablar, "cars" → coche. Several answers may be separated
+/// by ';'. Only meanings used in [regions] count.
+Future<List<Word>> findWordsByEnglish(ContentDb db, String text, int regions, {int limit = 6}) async {
+  final found = <int, Word>{};
+  for (final part in text.split(';')) {
+    final key = normalizeEnglish(part);
+    if (key.isEmpty) continue;
+    for (final answer in [key, ..._englishSingulars(key)]) {
+      final words = await db.wordsByEnglish(regions, answer, '$answer (%', 'to $answer (%', limit).get();
+      for (final w in words) {
+        found.putIfAbsent(w.id, () => w);
+      }
+      if (words.isNotEmpty) break;
+    }
+  }
+  return found.values.take(limit).toList();
+}
+
+/// What an English plural may be the plural of: cities → city, boxes → box.
+Iterable<String> _englishSingulars(String s) sync* {
+  if (s.length < 4 || !s.endsWith('s') || s.endsWith('ss')) return;
+  if (s.endsWith('ies')) yield '${s.substring(0, s.length - 3)}y';
+  yield s.substring(0, s.length - 1);
+  if (s.endsWith('es')) yield s.substring(0, s.length - 2);
+}
+
 /// A verb found in selected text, with the tense the form belongs to.
 class VerbHit {
   const VerbHit(this.verb, this.tense, {this.person});

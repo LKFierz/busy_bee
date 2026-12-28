@@ -3803,6 +3803,20 @@ abstract class _$ContentDb extends GeneratedDatabase {
     );
   }
 
+  Selectable<Word> wordsByEnglish(int regions, String answer, String gloss, String verbGloss, int maxWords) {
+    return customSelect(
+      'SELECT w.* FROM senses AS s INNER JOIN words AS w ON w.id = s.word_id WHERE (s.region & ?1) != 0 AND (s.id IN (SELECT sense_id FROM answers WHERE answer = ?2) OR s.gloss LIKE ?3 OR s.gloss LIKE ?4) GROUP BY w.id ORDER BY MIN(s.rare), MIN(w.rank * s.ord * s.ord), w.id LIMIT ?5',
+      variables: [
+        Variable<int>(regions),
+        Variable<String>(answer),
+        Variable<String>(gloss),
+        Variable<String>(verbGloss),
+        Variable<int>(maxWords),
+      ],
+      readsFrom: {this.senses, this.words, this.answers},
+    ).asyncMap(this.words.mapFromRow);
+  }
+
   Selectable<Phrase> phraseById(int id) {
     return customSelect(
       'SELECT * FROM phrases WHERE id = ?1',

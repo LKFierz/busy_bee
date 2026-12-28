@@ -12,7 +12,8 @@ import '../settings/settings.dart';
 import 'learning_repository.dart';
 
 /// Today's practice: cards missed earlier today, then cards due for review,
-/// then new cards, up to the daily amounts (see LearningRepository.todaysVocab).
+/// then new cards, up to the daily amounts (see LearningRepository.todaysVocab),
+/// each group in random order.
 /// Each answer moves the card's next review (see Srs). A card answered wrong
 /// goes to the end of the queue and comes back until it is answered right.
 class PracticeScreen extends ConsumerStatefulWidget {
@@ -51,7 +52,7 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
 
   Future<void> _start() async {
     final plan = await _repo.todays(widget.type, ref.read(settingsProvider));
-    final ids = plan.ids;
+    final ids = plan.shuffled(_rng);
     setState(() {
       _queue = ids;
       _cards = ids.length;

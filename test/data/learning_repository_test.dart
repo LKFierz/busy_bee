@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 
 import 'package:busy_bee/core/srs.dart';
 import 'package:busy_bee/data/content/content_db.dart';
@@ -26,6 +27,20 @@ void main() {
   )..where((c) => c.id.equals(id))).write(VocabCardsCompanion(fresh: const Value(false), dueDay: Value(dueDay)));
 
   Future<List<String>> spanish(List<int> ids) async => [for (final id in ids) (await repo.vocabCard(id))!.spanish];
+
+  test('practice order: random within missed, due and new cards', () {
+    final plan = TodayPlan(
+      missed: [for (var i = 0; i < 20; i++) i],
+      due: [for (var i = 20; i < 40; i++) i],
+      fresh: [for (var i = 40; i < 60; i++) i],
+    );
+    final order = plan.shuffled(Random(1));
+    for (final (start, group) in [(0, plan.missed), (20, plan.due), (40, plan.fresh)]) {
+      final part = order.sublist(start, start + 20);
+      expect(part, unorderedEquals(group));
+      expect(part, isNot(orderedEquals(group)));
+    }
+  });
 
   test('daily list: due reviews first, then new cards up to their own amount', () async {
     for (var i = 1; i <= 9; i++) {

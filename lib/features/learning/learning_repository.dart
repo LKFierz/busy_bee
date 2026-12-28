@@ -418,8 +418,14 @@ class TodayPlan {
   /// amount.
   final int freshReady;
 
-  /// The cards in the order they are practised.
+  /// All cards of the day, by priority: missed, due (oldest first), new.
   List<int> get ids => [...missed, ...due, ...fresh];
+
+  /// The cards in the order they are practised: missed, then due, then new
+  /// cards, each group in random order.
+  List<int> shuffled(Random rng) => [
+    for (final group in [missed, due, fresh]) ...([...group]..shuffle(rng)),
+  ];
 
   /// Cards still to answer right today.
   int get left => missed.length + due.length + fresh.length;

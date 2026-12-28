@@ -326,8 +326,12 @@ void main() {
     expect(find.text('Practise · 1 left'), findsOneWidget);
     expect(find.text('1 to retry · 1 done'), findsOneWidget);
     Finder row(String spanish) => find.ancestor(of: find.text(spanish), matching: find.byType(ListTile));
-    expect(find.descendant(of: row('casa'), matching: find.text('today')), findsOneWidget);
-    expect(find.descendant(of: row('perro'), matching: find.text('tomorrow')), findsOneWidget);
+    // Practice is in random order, so either card may be the missed one.
+    final cards = (await tester.runAsync(() => user.select(user.vocabCards).get()))!;
+    final missed = cards.singleWhere((c) => c.lapses == 1).spanish;
+    final right = cards.singleWhere((c) => c.lapses == 0).spanish;
+    expect(find.descendant(of: row(missed), matching: find.text('today')), findsOneWidget);
+    expect(find.descendant(of: row(right), matching: find.text('tomorrow')), findsOneWidget);
 
     await show(tester, const PracticeScreen(type: CardType.vocab));
     expect(find.text('1 left'), findsOneWidget);

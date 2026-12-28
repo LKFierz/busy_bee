@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/srs.dart';
 import '../../data/content/content_db.dart';
@@ -187,6 +189,10 @@ class _VocabListTabState extends ConsumerState<VocabListTab> {
   );
 }
 
+/// The Google search for the English translation of [spanish].
+Uri translationSearchUrl(String spanish) =>
+    Uri.https('www.google.com', '/search', {'q': '${spanish.trim()} translate Spanish to English'});
+
 /// Adds a word by hand. Spanish or English alone is enough for a word from the
 /// dictionary (English may match several: one is chosen); anything else needs
 /// both.
@@ -307,6 +313,18 @@ class _AddVocabDialogState extends ConsumerState<AddVocabDialog> {
       ..showSnackBar(SnackBar(content: Text(added ? 'Added to My learning' : 'Already in My learning')));
   }
 
+  /// Opens a Google search for the translation in the default browser.
+  Future<void> _searchTranslation() async {
+    final messenger = ScaffoldMessenger.of(context);
+    var opened = false;
+    try {
+      opened = await launchUrl(translationSearchUrl(_spanish.text), mode: LaunchMode.externalApplication);
+    } on PlatformException {
+      // No app can open it: reported below.
+    }
+    if (!opened) messenger.showSnackBar(const SnackBar(content: Text('Could not open the browser')));
+  }
+
   @override
   Widget build(BuildContext context) {
     final found = _found;
@@ -316,6 +334,7 @@ class _AddVocabDialogState extends ConsumerState<AddVocabDialog> {
         : _looked == _typed && (byEnglish || _looked.spanish.isNotEmpty)
         ? 'Not in the dictionary'
         : null;
+    final offerSearch = widget.source != null && found == null && _looked.spanish.isNotEmpty;
     return AlertDialog(
       title: const Text('Add vocabulary'),
       content: SingleChildScrollView(
@@ -335,6 +354,15 @@ class _AddVocabDialogState extends ConsumerState<AddVocabDialog> {
                 errorMaxLines: 2,
               ),
             ),
+            if (offerSearch)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: _searchTranslation,
+                  icon: const Icon(Icons.open_in_new, size: 18),
+                  label: const Text('Search translation on Google'),
+                ),
+              ),
             const SizedBox(height: 12),
             TextField(
               controller: _english,

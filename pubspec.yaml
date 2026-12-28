@@ -20,6 +20,7 @@ dependencies:
   path: ^1.9.1
   path_provider: ^2.1.7
   pdfrx: ^3.7.1
+  url_launcher: ^6.3.3
   xml: ^7.0.1
 
 dev_dependencies:

@@ -14,6 +14,7 @@ import 'package:busy_bee/features/learning/vocab_list_tab.dart';
 import 'package:busy_bee/features/settings/settings.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -289,6 +290,31 @@ void main() {
 
     final cards = (await tester.runAsync(() => repo.watchVocab().first))!;
     expect([for (final c in cards) (c.spanish, c.kind)], [('auto', 'word'), ('casa', 'word'), ('equis', 'custom')]);
+    await finish(tester);
+  });
+
+  testWidgets('add vocabulary from a book: a word not in the dictionary can be searched on Google', (tester) async {
+    const channel = MethodChannel('plugins.flutter.io/url_launcher');
+    final opened = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'launch') opened.add((call.arguments as Map)['url'] as String);
+      return true;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
+    final button = find.text('Search translation on Google');
+
+    await show(tester, const AddVocabDialog(spanish: 'xyzzy ñu', source: 'A book'));
+    await tester.pumpAndSettle();
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(Uri.parse(opened.single).host, 'www.google.com');
+    expect(Uri.parse(opened.single).queryParameters['q'], 'xyzzy ñu translate Spanish to English');
+
+    // A word that is found needs no search.
+    await tester.enterText(find.widgetWithText(TextField, 'Spanish'), 'casas');
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+    expect(button, findsNothing);
     await finish(tester);
   });
 

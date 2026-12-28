@@ -4,6 +4,22 @@ An offline Spanish practice app for Android, written in Flutter: vocabulary and
 conjugation drills with spaced repetition, grammar cards, a book reader and notes.
 The iOS project is in place but has not been built yet.
 
+## Deploy to a phone (USB-C)
+
+With USB debugging enabled on the phone:
+
+```sh
+source ~/development/env.sh        # puts flutter, adb and JDK 17 on PATH
+adb devices                        # phone must be listed as "device"
+flutter build apk --release --split-per-abi
+adb install -r build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+```
+
+> **Your data is only kept with `adb install -r`.** `flutter install`, and
+> `flutter run` when the signing keys differ, uninstall the old app first and
+> delete its data. If `adb` reports a signature mismatch, do not uninstall: build
+> with the [original key](#release-signing).
+
 ## Architecture
 
 The app uses Riverpod for state, go_router for navigation and drift (SQLite) for
@@ -46,18 +62,10 @@ dart run build_runner build && dart format lib/data
 # Rebuild the content database (needs only Python 3.10+)
 python3 tools/build_db.py            # first run downloads ~150 MB
 python3 tools/build_db.py --offline  # reuse the downloads in tools/.cache/
-
-# Build and install a release
-flutter build apk --release --split-per-abi
-adb install -r build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
 ```
 
 When changing `content_schema.drift`, also raise `schemaVersion` in
 `content_db.dart` and `SCHEMA_VERSION` in `build_db.py`.
-
-**Keep your data when updating:** use `adb install -r`. `flutter install`, and
-`flutter run` when the signing keys differ, uninstall the old app first and delete
-its data.
 
 ### Release signing
 

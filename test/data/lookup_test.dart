@@ -29,6 +29,31 @@ void main() {
     expect(await findWord(db, 'xyzzy'), isNull);
   });
 
+  test('expressions: as written, plural, with a conjugated verb', () async {
+    Future<String?> find(String text) async => (await findWord(db, text))?.word;
+    for (final e in ['todo aquello', 'desde luego', 'hasta entonces', 'sin embargo', 'lo siento']) {
+      expect(await find(e), e);
+    }
+    expect(await find('¡Desde luego!'), 'desde luego');
+    expect(await find('fines de semana'), 'fin de semana');
+    expect(await find('la echo de menos'), 'echar de menos');
+    expect(await find('me doy cuenta'), 'darse cuenta');
+    expect(await find('no me había dado cuenta'), 'darse cuenta');
+    expect(await find('dándose cuenta'), 'darse cuenta');
+    expect(await find('fuimos de compras'), 'ir de compras');
+    expect(await find('tuvieron que'), 'tener que');
+    // Not the slang meaning of "la vida".
+    expect(await find('la vida'), 'vida');
+    expect(await find('perro come verde'), isNull);
+  });
+
+  test('expressions by English', () async {
+    Future<List<String>> words(String text) async => [for (final w in await findWordsByEnglish(db, text, 3)) w.word];
+    expect(await words('of course'), containsAll(['desde luego', 'por supuesto']));
+    expect(await words('until then'), contains('hasta entonces'));
+    expect(await words('all that'), contains('todo aquello'));
+  });
+
   test('words by English: likeliest first, articles, plurals, regions', () async {
     Future<List<String>> words(String text, [int regions = 3]) async => [
       for (final w in await findWordsByEnglish(db, text, regions)) w.word,

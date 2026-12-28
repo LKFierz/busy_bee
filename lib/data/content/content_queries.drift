@@ -5,11 +5,12 @@ import 'content_schema.drift';
 wordById: SELECT * FROM words WHERE id = :id;
 wordsByText: SELECT * FROM words WHERE word = :word;
 wordsByForm: SELECT w.* FROM word_forms f INNER JOIN words w ON w.id = f.word_id WHERE f.form = :form;
+-- Entries ranked 100000 are expressions that are only looked up, never asked.
 randomWord: SELECT * FROM words
-  WHERE rank <= :maxRank AND (region & :regions) != 0
+  WHERE rank <= :maxRank AND rank < 100000 AND (region & :regions) != 0
   ORDER BY random() LIMIT 1;
 randomPromptableWord: SELECT * FROM words
-  WHERE rank <= :maxRank AND (region & :regions) != 0 AND promptable = 1
+  WHERE rank <= :maxRank AND rank < 100000 AND (region & :regions) != 0 AND promptable = 1
   ORDER BY random() LIMIT 1;
 sensesForWord: SELECT * FROM senses WHERE word_id = :wordId ORDER BY ord;
 answersForWord: SELECT a.answer, s.region FROM answers a INNER JOIN senses s ON s.id = a.sense_id

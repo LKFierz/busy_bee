@@ -10,6 +10,7 @@ CREATE TABLE meta (
 
 -- Region bitmask used by words, senses: 1 = Spain, 2 = Latin America, 3 = both.
 
+-- Single words and expressions of several words (desde luego, echar de menos).
 CREATE TABLE words (
   id INTEGER NOT NULL PRIMARY KEY,
   word TEXT NOT NULL,

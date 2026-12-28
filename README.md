@@ -9,7 +9,7 @@ The iOS project is in place but has not been built yet.
 The app uses Riverpod for state, go_router for navigation and drift (SQLite) for
 storage. At start-up, `lib/main.dart` opens two databases:
 
-- **Content database**: read-only dictionary, phrases, verbs, grammar cards and
+- **Content database**: read-only dictionary (words and expressions), phrases, verbs, grammar cards and
   starter books. `tools/build_db.py` builds it, it ships as
   `assets/db/content.db.gz`, and the app unpacks it once per content version.
 - **User database**: cards and their progress, review log, books, notes and
@@ -24,7 +24,8 @@ lib/
   platform/    file paths and file dialogs (the only platform-specific code)
   widgets/     shared widgets
 assets/        content database and logo
-tools/         content database builder, grammar cards (data/theory.json), icon renderer
+tools/         content database builder, grammar cards (data/theory.json),
+               extra expressions (data/expressions.tsv), icon renderer
 test/          unit and widget tests; the data tests need tools/.cache/content.db
 ```
 
@@ -82,9 +83,10 @@ storeFile=/home/you/busy-bee-upload.jks
 
 | Data | Source | License |
 | --- | --- | --- |
-| Words, meanings, extra conjugations | English Wiktionary via [kaikki.org](https://kaikki.org/dictionary/Spanish/) | CC BY-SA 4.0 (and GFDL) |
+| Words, expressions, meanings, extra conjugations | English Wiktionary via [kaikki.org](https://kaikki.org/dictionary/Spanish/) | CC BY-SA 4.0 (and GFDL) |
 | Word frequencies | [hermitdave/FrequencyWords](https://github.com/hermitdave/FrequencyWords) (OpenSubtitles 2018) | CC BY-SA 4.0 |
 | Sentences | [Tatoeba](https://tatoeba.org) | CC BY 2.0 FR |
+| Extra expressions | hand-written, `tools/data/expressions.tsv` | – |
 | Conjugations | Fred Jehle's verb database via [ghidinelli](https://github.com/ghidinelli/fred-jehle-spanish-verbs) | CC BY-NC-SA 3.0 |
 | Grammar cards | Condensed and reworded from [spanishgrammar.co.uk](https://spanishgrammar.co.uk) cheat sheets | free to print and share, with credit |
 | Starter books | [Project Gutenberg](https://www.gutenberg.org) #13507, #53552, #29506, #17340, #320, headers and school apparatus removed | public domain |

@@ -33,7 +33,8 @@ String _withoutAcute(String s) =>
     s.replaceAll('á', 'a').replaceAll('é', 'e').replaceAll('í', 'i').replaceAll('ó', 'o').replaceAll('ú', 'u');
 
 /// The dictionary word for [text]: the word itself, an inflected form
-/// (casas → casa) or the word after an article (la casa → casa).
+/// (casas → casa), the word after an article (la casa → casa) or an expression
+/// (desde luego), also with its verb conjugated (me doy cuenta → darse cuenta).
 Future<Word?> findWord(ContentDb db, String text) async {
   final key = cleanSelection(text);
   if (key.isEmpty) return null;
@@ -48,9 +49,38 @@ Future<Word?> findWord(ContentDb db, String text) async {
   if (parts.length == 1) {
     final verb = await findVerb(db, key);
     if (verb != null && verb.verb.wordId != null) return db.wordById(verb.verb.wordId!).getSingleOrNull();
+    return null;
   }
-  return null;
+  return _findVerbExpression(db, parts);
 }
+
+/// The expression behind [tokens] with a conjugated verb: "la echo de menos" →
+/// echar de menos, "no me había dado cuenta" → darse cuenta.
+Future<Word?> _findVerbExpression(ContentDb db, List<String> tokens) async {
+  var rest = tokens;
+  while (rest.length > 2 &&
+      (rest.first == 'no' || subjectPronouns.contains(rest.first) || _clitics.contains(rest.first))) {
+    rest = rest.sublist(1);
+  }
+  if (rest.length > 2 && (await _infinitives(db, rest.first)).contains('haber')) rest = rest.sublist(1);
+  if (rest.length < 2) return null;
+  final tail = rest.skip(1).join(' ');
+  final found = <Word>[
+    for (final infinitive in await _infinitives(db, rest.first))
+      for (final verb in [infinitive, '${infinitive}se']) ...await db.wordsByText('$verb $tail').get(),
+  ];
+  return found.isEmpty ? null : found.reduce((a, b) => b.rank < a.rank ? b : a);
+}
+
+/// Every verb that [form] can belong to (fue → ser, ir), also with attached
+/// pronouns (dándose → dar).
+Future<Set<String>> _infinitives(ContentDb db, String form) async => {
+  for (final f in [form, ..._encliticStems(form)]) ...[
+    for (final r in await db.formsLookup(f).get()) r.infinitive,
+    for (final v in await db.participleLookup(f).get()) v.infinitive,
+    for (final v in await db.verbByInfinitive(f).get()) v.infinitive,
+  ],
+};
 
 /// Dictionary words for the English [text], the likeliest first: "house" →
 /// casa, "to speak" → hablar, "cars" → coche. Several answers may be separated

@@ -1,0 +1,508 @@
+# Common multi-word expressions that Wiktionary lacks, or explains by a less usual meaning
+# (then the entry here replaces it). Read by tools/build_db.py.
+# Columns, separated by tabs: Spanish, part of speech (as in KEEP_POS), English.
+# In the English, ';' separates meanings and ',' separates translations of one meaning.
+a alguna parte	adv	somewhere
+a condición de que	conj	on condition that, provided that
+a consecuencia de	prep	as a result of, because of
+a diferencia de	prep	unlike, in contrast to
+a excepción de	prep	except for, with the exception of
+a la derecha	adv	on the right, to the right
+a la izquierda	adv	on the left, to the left
+a la mañana siguiente	adv	the next morning
+a lo largo de los años	adv	over the years
+a menos de	prep	less than
+a mi lado	adv	by my side, next to me, beside me
+a mí también	phrase	me too
+a mí tampoco	phrase	me neither
+a ninguna parte	adv	nowhere, anywhere
+a partir de ahora	adv	from now on
+a partir de hoy	adv	from today, as of today
+a pesar de ello	adv	in spite of that, despite that
+a pesar de que	conj	even though, although, despite the fact that
+a pesar de todo	adv	in spite of everything, despite everything
+a qué hora	adv	at what time, what time
+a raíz de	prep	as a result of, following
+a todas partes	adv	everywhere
+a ver	intj	let's see, let me see
+acabar con	verb	to put an end to, to finish off
+ahora bien	conj	now then, however
+ahora no	phrase	not now
+ahora o nunca	phrase	now or never
+al año siguiente	adv	the following year, the next year
+al comienzo	adv	at first, at the beginning
+al día siguiente	adv	the next day, the following day
+al fin y al cabo	adv	after all, in the end, when all is said and done
+al final de	prep	at the end of
+al menos una vez	adv	at least once
+al mismo tiempo que	conj	at the same time as, while
+al otro día	adv	the next day
+al otro lado	adv	on the other side
+al otro lado de	prep	on the other side of, across
+al parecer	adv	apparently, seemingly
+al principio de	prep	at the beginning of
+algo más	pron	something else, anything else; something more
+alguien más	pron	someone else, somebody else, anyone else
+algún tiempo	adv	some time
+allá vamos	phrase	here we go
+antes de	prep	before
+antes de que	conj	before
+antes que nada	adv	first of all, before anything else
+así es la vida	phrase	that's life, such is life
+así que nada	phrase	so anyway
+así y todo	adv	even so
+aun cuando	conj	even though, even when
+ayer por la mañana	adv	yesterday morning
+ayer por la noche	adv	last night
+ayer por la tarde	adv	yesterday afternoon, yesterday evening
+aún más	adv	even more, still more
+aún no	adv	not yet, still not
+bajo ningún concepto	adv	under no circumstances
+buena parte de	det	a good part of, much of
+buenas noches	intj	good night; good evening
+cada año	adv	every year, each year
+cada cuánto	adv	how often
+cada dos días	adv	every other day, every two days
+cada día	adv	every day, each day
+cada vez mejor	adv	better and better
+cada vez menos	adv	less and less, fewer and fewer
+cada vez peor	adv	worse and worse
+cada vez que	conj	every time, whenever, each time
+casi nada	pron	hardly anything, almost nothing
+casi nunca	adv	hardly ever, almost never
+casi siempre	adv	almost always, nearly always
+casi todo	pron	almost everything
+casi todos	pron	almost everyone, almost all
+claro que no	phrase	of course not
+claro que sí	phrase	of course, certainly, sure
+como de costumbre	adv	as usual
+como siempre	adv	as always, as usual
+con cuidado	adv	carefully, with care
+con el que	pron	with whom, with which
+con frecuencia	adv	frequently, often
+con permiso	phrase	excuse me
+con quién	pron	with whom, who with
+con razón	adv	no wonder; rightly
+con respecto a	prep	with respect to, regarding
+con tal de que	conj	provided that, as long as
+creo que no	phrase	I don't think so
+creo que sí	phrase	I think so, I believe so
+cuanto antes mejor	phrase	the sooner the better
+cuanto más	conj	the more
+cuántas veces	adv	how many times, how often
+cuántos años tienes	phrase	how old are you
+dar a luz	verb	to give birth
+dar igual	verb	to not matter, to be all the same
+dar las gracias	verb	to thank, to say thank you
+dar miedo	verb	to be scary, to scare, to frighten
+de alguna forma	adv	somehow, in some way
+de alguna manera	adv	somehow, in some way
+de aquí a	prep	between now and, by
+de aquí en adelante	adv	from now on
+de buena gana	adv	gladly, willingly
+de cualquier manera	adv	anyway, in any case
+de cualquier modo	adv	anyway, in any case
+de dónde	adv	from where, where from
+de esa forma	adv	in that way, that way
+de ese modo	adv	in that way, that way
+de esta forma	adv	in this way, this way
+de esta manera	adv	in this way, this way
+de este modo	adv	in this way, thus
+de hecho	adv	in fact, actually
+de ida y vuelta	adj	round-trip, return
+de la mañana	adv	a.m., in the morning
+de la misma manera	adv	in the same way, likewise
+de la noche	adv	p.m., at night
+de la tarde	adv	p.m., in the afternoon
+de lado a lado	adv	from side to side
+de mala gana	adv	reluctantly, unwillingly
+de manera que	conj	so that, so
+de otra manera	adv	otherwise, differently, in another way
+de otro modo	adv	otherwise, in another way
+de por vida	adv	for life
+de principio a fin	adv	from beginning to end, from start to finish
+de quién	pron	whose, of whom
+de qué manera	adv	how, in what way
+de tal manera que	conj	in such a way that, so that
+de un día para otro	adv	overnight, from one day to the next
+de un lado a otro	adv	back and forth, from side to side
+de un momento a otro	adv	any moment now, at any moment
+debe de ser	phrase	it must be
+deber de	verb	must (probability)
+dejar de	verb	to stop, to quit
+del mismo modo	adv	in the same way, likewise
+del mismo modo que	conj	in the same way as, just as
+dentro de poco	adv	soon, shortly, before long
+desde ahora	adv	from now on
+desde aquí	adv	from here
+desde cuándo	adv	since when, how long
+desde el principio	adv	from the beginning, from the start
+desde entonces	adv	since then, ever since
+desde hace	prep	for (a length of time up to now); since
+desde hace tiempo	adv	for a long time, for some time
+desde lejos	adv	from afar, from a distance
+desde niño	adv	since childhood
+desde que	conj	since, ever since
+después de que	conj	after
+después de todo	adv	after all
+dicho de otro modo	phrase	in other words, to put it another way
+dos veces	adv	twice, two times
+durante mucho tiempo	adv	for a long time
+dónde está	phrase	where is, where is it
+echar un vistazo	verb	to have a look, to take a look
+el año pasado	adv	last year
+el año que viene	adv	next year
+el cual	pron	which, who, whom
+el mes pasado	adv	last month
+el mes que viene	adv	next month
+el mismo	pron	the same, the same one
+el próximo año	adv	next year
+el próximo mes	adv	next month
+el que	pron	the one who, the one that, he who
+el resto de	det	the rest of
+el uno del otro	pron	of each other, from each other
+empezar a	verb	to begin to, to start to
+en alguna parte	adv	somewhere
+en algún lugar	adv	somewhere
+en aquel entonces	adv	at that time, back then
+en aquel momento	adv	at that moment, at that time
+en busca de	prep	in search of
+en caso de que	conj	in case, in the event that
+en cierta medida	adv	to some extent, to a certain extent
+en cierto modo	adv	in a way, in a sense
+en comparación con	prep	in comparison with, compared to, compared with
+en contacto con	prep	in contact with, in touch with
+en cualquier caso	adv	in any case, anyway
+en cualquier lugar	adv	anywhere
+en cualquier parte	adv	anywhere
+en el caso de	prep	in the case of
+en el futuro	adv	in the future
+en el momento en que	conj	the moment that, at the moment when
+en el mundo	adv	in the world
+en el pasado	adv	in the past
+en el último momento	adv	at the last moment, at the last minute
+en ese caso	adv	in that case
+en ese entonces	adv	at that time, back then
+en ese momento	adv	at that moment, at that time
+en este momento	adv	at the moment, right now, at this moment
+en estos momentos	adv	at the moment, right now
+en función de	prep	depending on, according to
+en gran medida	adv	to a large extent, largely
+en gran parte	adv	largely, in large part
+en lo que respecta a	prep	as regards, as far as ... is concerned, regarding
+en manos de	prep	in the hands of
+en medio de	prep	in the middle of, in the midst of
+en mi lugar	adv	in my place
+en ninguna parte	adv	nowhere, anywhere
+en ningún caso	adv	under no circumstances, in no case
+en ningún lugar	adv	nowhere, anywhere
+en ningún momento	adv	at no time, never
+en nombre de	prep	on behalf of, in the name of
+en otra parte	adv	somewhere else, elsewhere
+en otras palabras	adv	in other words
+en otro lugar	adv	somewhere else, elsewhere
+en parte	adv	partly, in part
+en pocas palabras	adv	in a few words, in short, in a nutshell
+en presencia de	prep	in the presence of
+en primer plano	adv	in the foreground
+en relación con	prep	in relation to, regarding
+en resumen	adv	in short, in summary
+en seguida	adv	right away, at once, immediately
+en segundo lugar	adv	secondly, in second place
+en su lugar	adv	instead, in its place
+en tal caso	adv	in that case, in such a case
+en todas partes	adv	everywhere
+en todo el mundo	adv	all over the world, worldwide, throughout the world
+en todo momento	adv	at all times
+en todos lados	adv	everywhere
+en tu lugar	adv	in your place, if I were you
+en un momento	adv	in a moment
+en vez de eso	adv	instead, instead of that
+es por eso que	phrase	that's why, that is why
+eso depende	phrase	that depends, it depends
+eso es todo	phrase	that's all, that is it
+eso no importa	phrase	that doesn't matter
+espero que no	phrase	I hope not
+espero que sí	phrase	I hope so
+esta mañana	adv	this morning
+esta noche	adv	tonight, this evening
+esta semana	adv	this week
+esta tarde	adv	this afternoon, this evening
+esta vez	adv	this time
+estar a punto de	verb	to be about to
+estar de acuerdo	verb	to agree
+estar harto de	verb	to be fed up with, to be sick of
+estar seguro	verb	to be sure
+este año	adv	this year
+este mes	adv	this month
+gran parte de	det	much of, a large part of
+hace cuánto	adv	how long ago
+hace mucho	adv	a long time ago, long ago
+hace mucho tiempo	adv	a long time ago, long ago
+hace poco	adv	recently, not long ago
+hace tiempo	adv	a long time ago, some time ago
+hace un momento	adv	a moment ago
+hace un rato	adv	a while ago, a little while ago
+hacer amigos	verb	to make friends
+hacer calor	verb	to be hot (weather)
+hacer caso	verb	to pay attention, to listen to, to heed
+hacer cola	verb	to queue, to stand in line
+hacer daño	verb	to hurt, to harm
+hacer falta	verb	to be necessary, to be needed
+hacer frío	verb	to be cold (weather)
+hacer una pregunta	verb	to ask a question
+hacerse tarde	verb	to get late
+hasta cierto punto	adv	to a certain extent, up to a point
+hasta cuándo	adv	until when, how long
+hasta donde yo sé	phrase	as far as I know
+hasta el final	adv	to the end, until the end
+hasta el momento	adv	so far, up to now
+hasta entonces	adv	until then, up to then; see you then
+hasta hoy	adv	until today, to this day
+hasta pronto	phrase	see you soon
+hasta tarde	adv	until late
+hay que	phrase	one must, you have to, it is necessary to
+hoy mismo	adv	this very day, today
+igual de	adv	just as, equally
+incluso si	conj	even if
+la mayor parte de	det	most of, the majority of
+la mayor parte del tiempo	adv	most of the time
+la mayoría de	det	most, most of, the majority of
+la mayoría de las veces	adv	most of the time
+la misma	pron	the same, the same one
+la mitad de	det	half, half of
+la primera vez	adv	the first time
+la próxima semana	adv	next week
+la próxima vez	adv	next time, the next time
+la que	pron	the one who, the one that, she who
+la semana pasada	adv	last week
+la semana que viene	adv	next week
+la verdad es que	phrase	the truth is that, actually
+la última vez	adv	last time, the last time
+las dos	pron	both, the two of them
+las que	pron	those who, the ones who, the ones that
+llevarse bien	verb	to get along, to get on well
+lo antes posible	adv	as soon as possible
+lo bastante	adv	enough
+lo demás	pron	the rest
+lo importante	noun	the important thing, what matters
+lo mejor	noun	the best, the best thing
+lo mismo	pron	the same, the same thing; maybe, perhaps
+lo mismo que	phrase	the same as, the same thing as
+lo más pronto posible	adv	as soon as possible
+lo peor	noun	the worst, the worst thing
+lo primero	noun	the first thing
+lo que pasa es que	phrase	the thing is that, the thing is
+lo suficiente	adv	enough
+los cuales	pron	which, who, whom
+los demás	pron	the others, others, other people, the rest
+los dos	pron	both, the two of them
+los que	pron	those who, the ones who, the ones that
+los unos a los otros	pron	one another, each other
+mañana mismo	adv	as soon as tomorrow, tomorrow
+mañana por la mañana	adv	tomorrow morning
+mañana por la noche	adv	tomorrow night
+mañana por la tarde	adv	tomorrow afternoon, tomorrow evening
+me da igual	phrase	I don't care, it's all the same to me
+me encanta	phrase	I love it, I love
+me gusta	phrase	I like it, I like
+me gustaría	phrase	I would like, I'd like to
+me parece que	phrase	it seems to me that, I think that
+mejor que nunca	adv	better than ever
+menos de	adv	less than, fewer than
+menos mal	phrase	thank goodness, just as well
+mientras tanto	adv	meanwhile, in the meantime
+muchas veces	adv	many times, often
+mucho antes	adv	long before
+mucho después	adv	long after, much later
+mucho mejor	adv	much better
+mucho menos	adv	much less, let alone
+mucho más	adv	much more, a lot more
+mucho tiempo	adv	a long time
+muy poco	adv	very little
+más de	adv	more than
+más de lo que	conj	more than
+más o menos	adv	more or less, about; so-so
+más que nada	adv	more than anything, mostly
+más que nunca	adv	more than ever
+nada de	det	no, none of
+nada mal	adv	not bad, not bad at all
+nada más que	adv	nothing but, only
+nadie más	pron	nobody else, no one else
+ni hablar	phrase	no way, out of the question
+ni mucho menos	phrase	far from it, not by any means
+ni más ni menos	adv	no more and no less, exactly
+ni por asomo	phrase	not by a long shot, not in the least
+ni un solo	det	not a single
+ni uno ni otro	pron	neither one, neither
+ninguno de los dos	pron	neither, neither of them, neither of the two
+no estoy seguro	phrase	I'm not sure
+no hace falta	phrase	there's no need, it isn't necessary
+no hay de qué	phrase	you're welcome, don't mention it
+no hay prisa	phrase	there's no hurry, there is no rush
+no lo creo	phrase	I don't think so, I don't believe it
+no me acuerdo	phrase	I don't remember
+no mucho	adv	not much
+no obstante	adv	nevertheless, however, nonetheless
+no pasa nada	phrase	it's okay, it doesn't matter, no problem
+no queda más remedio	phrase	there is no other choice
+no siempre	adv	not always
+no solo	adv	not only
+no tengo ni idea	phrase	I have no idea
+no todos	pron	not everyone, not all
+no vale la pena	phrase	it's not worth it
+para colmo	adv	to top it all, to make matters worse
+para entonces	adv	by then
+para mi sorpresa	adv	to my surprise
+para que no	conj	so that ... not, lest
+para quién	pron	for whom, who for
+para variar	adv	for a change
+pasarlo bien	verb	to have a good time, to have fun
+pensar en	verb	to think about, to think of
+pero también	conj	but also
+pocas veces	adv	rarely, seldom, few times
+poco antes	adv	shortly before
+poco común	adj	unusual, uncommon
+poco después	adv	shortly after, soon after
+poco más	adv	little more, not much more
+poco tiempo	adv	a short time, not long
+ponerse a	verb	to start to, to begin to
+ponerse de acuerdo	verb	to come to an agreement, to agree
+por alguna razón	adv	for some reason
+por allá	adv	over there
+por aquel entonces	adv	at that time, back then
+por aquí	adv	around here, this way
+por así decirlo	phrase	so to speak, as it were
+por culpa de	prep	because of, due to the fault of
+por delante de	prep	in front of, ahead of
+por detrás de	prep	behind
+por dónde	adv	which way, where
+por encima de	prep	above, over
+por entonces	adv	at that time, back then
+por esa razón	adv	for that reason, that's why
+por eso mismo	adv	for that very reason, precisely because of that
+por esta razón	adv	for this reason
+por falta de	prep	for lack of, for want of
+por fuera	adv	on the outside, outside
+por la mañana	adv	in the morning
+por la tarde	adv	in the afternoon, in the evening
+por lo demás	adv	otherwise, apart from that
+por lo pronto	adv	for now, for the time being
+por lo visto	adv	apparently, evidently
+por miedo a	prep	for fear of
+por motivos de	prep	for reasons of
+por mucho tiempo	adv	for a long time
+por muy	adv	however, no matter how
+por otra parte	adv	on the other hand, moreover
+por otro lado	adv	on the other hand
+por poco	adv	almost, nearly
+por primera vez	adv	for the first time
+por qué no	phrase	why not
+por razones de	prep	for reasons of
+por si fuera poco	phrase	as if that weren't enough, to top it off
+por supuesto que no	phrase	of course not, certainly not
+por supuesto que sí	phrase	of course, certainly
+por todas partes	adv	everywhere, all over the place
+por todo el mundo	adv	all over the world
+por un lado	adv	on the one hand
+por una parte	adv	on the one hand
+por última vez	adv	for the last time, one last time
+que yo sepa	phrase	as far as I know
+quedarse dormido	verb	to fall asleep
+quizá no	phrase	maybe not
+qué bien	intj	how nice, great
+qué clase de	det	what kind of, what sort of
+qué lástima	intj	what a shame, what a pity
+qué más da	phrase	what does it matter, who cares
+qué pena	intj	what a shame, what a pity
+qué raro	intj	how strange, how odd
+qué suerte	intj	how lucky, what luck
+qué tal si	phrase	how about, what if
+qué tan	adv	how (with adjectives and adverbs)
+qué te pasa	phrase	what's wrong, what's the matter with you, what's the matter
+qué tipo de	det	what kind of, what sort of
+rara vez	adv	rarely, seldom
+según parece	adv	apparently, it seems
+si es necesario	phrase	if necessary
+si es posible	phrase	if possible
+si no te importa	phrase	if you don't mind
+si quieres	phrase	if you want, if you like
+siempre y cuando	conj	as long as, provided that
+sin duda alguna	adv	without any doubt, undoubtedly
+sin falta	adv	without fail
+sin importar	prep	regardless of, no matter
+sin lugar a dudas	adv	without a doubt, undoubtedly
+sin necesidad de	prep	without the need to, without having to
+sin ningún	det	without any
+sin parar	adv	nonstop, without stopping, constantly
+sino que	conj	but, but rather
+sino también	conj	but also
+sobre las	prep	at around (a time)
+tal como	conj	just as, such as
+tal vez no	phrase	maybe not, perhaps not
+tal y como	conj	just as, exactly as
+tan bien como	conj	as well as
+tan solo	adv	only, just
+tantas veces	adv	so many times, so often
+tanto como	conj	as much as
+tanto que	conj	so much that
+tanto tiempo	adv	so long, such a long time
+tarde o temprano	adv	sooner or later
+te echo de menos	phrase	I miss you
+te toca a ti	phrase	it's your turn
+tener calor	verb	to be hot
+tener cuidado	verb	to be careful, to take care
+tener frío	verb	to be cold
+tener ganas de	verb	to feel like, to want to
+tener hambre	verb	to be hungry
+tener miedo	verb	to be afraid, to be scared
+tener prisa	verb	to be in a hurry
+tener que	verb	to have to, must
+tener razón	verb	to be right
+tener sed	verb	to be thirsty
+tener sentido	verb	to make sense
+tener suerte	verb	to be lucky
+tener sueño	verb	to be sleepy
+tener éxito	verb	to be successful, to succeed
+toda clase de	det	all kinds of, all sorts of
+toda la mañana	adv	all morning
+toda la noche	adv	all night
+toda la tarde	adv	all afternoon, all evening
+todas las mañanas	adv	every morning
+todas las noches	adv	every night
+todas las semanas	adv	every week
+todas las veces	adv	every time, each time
+todavía no	adv	not yet, still not
+todo aquello	pron	all that, all of that
+todo el día	adv	all day, all day long
+todo eso	pron	all that, all of that
+todo esto	pron	all this, all of this
+todo lo contrario	phrase	quite the opposite, just the opposite, on the contrary
+todo lo demás	pron	everything else, all the rest
+todo lo posible	pron	everything possible, one's best
+todo lo que	pron	everything that, all that
+todo tipo de	det	all kinds of, all sorts of
+todos ellos	pron	all of them
+todos los años	adv	every year
+todos los demás	pron	everyone else, all the others
+todos los días	adv	every day
+todos nosotros	pron	all of us
+tomar una decisión	verb	to make a decision
+un par de	det	a couple of, a pair of
+un poco de	det	a little, a bit of, some
+un poco más	adv	a little more, a bit more
+un rato	adv	a while
+una especie de	det	a kind of, a sort of
+una gran cantidad de	det	a large amount of, a great deal of
+una vez a la semana	adv	once a week
+una vez al día	adv	once a day
+una vez que	conj	once, as soon as
+uno de los dos	pron	one of the two, one of them
+valer la pena	verb	to be worth it, to be worthwhile
+varias veces	adv	several times
+volver a	verb	to do again; to return to
+ya era hora	phrase	about time, it's about time
+ya lo sé	phrase	I know, I already know
+ya veremos	phrase	we'll see
+ya voy	phrase	I'm coming, coming
+yo tampoco	phrase	me neither, neither do I

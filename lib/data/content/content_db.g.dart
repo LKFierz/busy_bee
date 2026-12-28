@@ -3748,7 +3748,7 @@ abstract class _$ContentDb extends GeneratedDatabase {
 
   Selectable<Word> randomWord(int maxRank, int regions) {
     return customSelect(
-      'SELECT * FROM words WHERE rank <= ?1 AND (region & ?2) != 0 ORDER BY random() LIMIT 1',
+      'SELECT * FROM words WHERE rank <= ?1 AND rank < 100000 AND (region & ?2) != 0 ORDER BY random() LIMIT 1',
       variables: [Variable<int>(maxRank), Variable<int>(regions)],
       readsFrom: {this.words},
     ).asyncMap(this.words.mapFromRow);
@@ -3756,7 +3756,7 @@ abstract class _$ContentDb extends GeneratedDatabase {
 
   Selectable<Word> randomPromptableWord(int maxRank, int regions) {
     return customSelect(
-      'SELECT * FROM words WHERE rank <= ?1 AND (region & ?2) != 0 AND promptable = 1 ORDER BY random() LIMIT 1',
+      'SELECT * FROM words WHERE rank <= ?1 AND rank < 100000 AND (region & ?2) != 0 AND promptable = 1 ORDER BY random() LIMIT 1',
       variables: [Variable<int>(maxRank), Variable<int>(regions)],
       readsFrom: {this.words},
     ).asyncMap(this.words.mapFromRow);

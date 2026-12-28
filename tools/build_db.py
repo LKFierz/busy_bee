@@ -8,6 +8,7 @@ Run from anywhere with Python 3.10+ (standard library only):
 
 Sources (see README.md for licenses):
   * Words: English Wiktionary's Spanish entries, via kaikki.org (wiktextract)
+  * Expressions ("desde luego"): Wiktionary too, plus tools/data/expressions.tsv (hand-written)
   * Word frequencies: OpenSubtitles 2018 list from hermitdave/FrequencyWords
   * Phrases: Tatoeba Spanish-English sentence pairs
   * Conjugations: Fred Jehle's Spanish verb database (+ Wiktionary tables)
@@ -20,6 +21,7 @@ the app (drift generates its Dart API from the same file).
 from __future__ import annotations
 
 import argparse
+import bisect
 import bz2
 import collections
 import csv
@@ -33,12 +35,14 @@ import sqlite3
 import sys
 import time
 import urllib.request
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / "tools" / ".cache"
 SCHEMA = ROOT / "lib" / "data" / "content" / "content_schema.drift"
 THEORY = ROOT / "tools" / "data" / "theory.json"
+EXPRESSIONS = ROOT / "tools" / "data" / "expressions.tsv"
 OUT_GZ = ROOT / "assets" / "db" / "content.db.gz"
 OUT_VERSION = ROOT / "assets" / "db" / "content.version"
 SCHEMA_VERSION = 1
@@ -275,9 +279,12 @@ def iter_kaikki(path: Path):
 def load_words(kaikki: Path, freq: dict[str, int], limit: int):
     log("Words: pass 1 (headwords)")
     heads: set[str] = set()
+    several_words = []  # entries for load_expressions, to read the big file less often
     for e in iter_kaikki(kaikki):
         if real_senses(e):
             heads.add(e["word"])
+            if " " in e["word"]:
+                several_words.append(e)
 
     log("Words: pass 2 (scores and senses)")
     by_word: dict[str, list[dict]] = collections.defaultdict(list)
@@ -315,7 +322,107 @@ def load_words(kaikki: Path, freq: dict[str, int], limit: int):
             scored.append((score, w))
     scored.sort(key=lambda x: (-x[0], x[1]))
     log(f"Words: {len(scored)} candidates with a frequency, keeping {limit}")
-    return [(w, by_word[w]) for _, w in scored[:limit]]
+    return [(w, by_word[w]) for _, w in scored[:limit]], [score for score, _ in scored], several_words
+
+
+# --------------------------------------------------------------------------
+# Expressions: dictionary entries of several words (desde luego, echar de menos)
+# --------------------------------------------------------------------------
+
+EXPRESSION_POS = KEEP_POS | {"proverb", "adv_phrase"}
+POS_LABEL |= {"proverb": "proverb", "adv_phrase": "phrase"}
+EXPRESSION = re.compile(r"[^\W\d_]+(?:(?:, |[ '-])[^\W\d_]+)+")
+# Expression ids start here. They come from the text, not from the position in
+# the list: the learner's cards refer to them, so they must survive changes.
+EXPRESSION_ID = 1_000_000
+# Rank of expressions that are only looked up, never asked in Explore (see
+# randomWord in content_queries.drift).
+LOOKUP_ONLY_RANK = 100_000
+MIN_EXPRESSION_COUNT = 2
+# Mostly met with their literal meaning, not the dictionary's: lookup only.
+LITERAL = set("""
+a ellas|a la|a la cabeza|a la de|a la sombra|a lo|a mano|a matar|a medida|a por|a punto|a que no|a ti|a un lado|al aire
+al igual|así de|bien como|bien que|buenas noticias|camino de|cara a|caso de|como para|con mucho|cuando no|de abajo
+de acero|de altura|de antes|de arriba|de buenas|de camino|dar cuenta de|de color|de corazón|de costumbre|de cabeza|de días|de esta
+de forma|de hierro|de huevos|de la|de la casa|de la tierra|de lo más|de mañana|de mi vida|de miedo|de muerte|de peso
+de perros|de piedra|de punta|de segunda|de servicio|de todo|de tránsito|de una|de valor|del alma|del mismo|del tiempo
+en blanco|en dos|en el aire|en el armario|en ello|en eso|en estado|en la cama|en nada|en su vida|es que|eso que
+favor de|hacer de|hasta aquí|ir de|lo de|los más|mal que|mi alma|mi vida|nada de eso|no es nada|para eso|por algo
+por el suelo|por horas|por hoy|por mucho|por nada|por que|por todo|primera vez|que lo que|que sepa|que si|que su
+qué cosa|qué fue|qué tiene|qué tienes|quién va|se come|se puede|ser como|ser de|si eso|supuesto que|te veo|tiempo ha
+toki pona|tu madre|un huevo|una de|verdad es que|y eso|y todo|y ya
+""".strip().replace("\n", "|").split("|"))
+LITERAL_SENSE = re.compile(r"^Used other than figuratively or idiomatically:\s*(?:see [^.;:]*[.;:]*,?\s*)?")
+SYNONYM_SENSE = re.compile(r"^synonym of [^:]*(?::\s*|$)")
+USAGE_SENSE = re.compile(r"^(?:used|an? .* (?:used|retort)|expresses|indicates|introduces)\b", re.IGNORECASE)
+
+
+def load_expressions(kaikki_entries: list[dict], nouns: set[str]) -> dict[str, list[dict]]:
+    found: dict[str, list[dict]] = collections.defaultdict(list)
+    for e in kaikki_entries:
+        w = e["word"]
+        if e.get("pos") not in EXPRESSION_POS or w != w.lower() or not EXPRESSION.fullmatch(w):
+            continue
+        senses = []
+        for s in real_senses(e):
+            gloss = SYNONYM_SENSE.sub("", LITERAL_SENSE.sub("", clean_gloss(s["glosses"][-1])))
+            if gloss:
+                senses.append(dict(s, glosses=[gloss]))
+        if senses:
+            plurals = [(f["form"], set(f.get("tags", [])), f.get("source")) for f in e.get("forms", [])
+                       if e["pos"] in ("noun", "adj") and {"plural", "feminine"} & set(f.get("tags", []))]
+            found[w].append({"pos": e["pos"], "senses": senses, "forms": plurals, "gender": gender_of(e)})
+    # "la vida" must find vida (life), not the slang meaning of "la vida".
+    for w in list(found):
+        article, _, rest = w.partition(" ")
+        if article in ("el", "la", "los", "las") and rest in nouns:
+            del found[w]
+    for line in EXPRESSIONS.read_text(encoding="utf-8").splitlines():
+        if line and not line.startswith("#"):
+            w, pos, english = line.split("\t")
+            senses = [{"glosses": [g.strip()]} for g in english.split(";")]
+            found[w] = [{"pos": pos, "senses": senses, "forms": [], "gender": None}]
+    return found
+
+
+def expression_forms(w: str, entries: list[dict], verb_forms: dict[str, set[str]]) -> set[str]:
+    """The ways [w] shows up in a text: "darse cuenta" → "me doy cuenta", …"""
+    forms = {w} | {f.lower() for en in entries for f, _, _ in en["forms"]}
+    if any(en["pos"] == "verb" for en in entries):
+        verb, rest = w.split(" ", 1)
+        if verb in verb_forms:
+            forms |= {f"{f} {rest}" for f in verb_forms[verb]}
+        elif verb.endswith("se"):
+            forms |= {f"{p} {f} {rest}" for f in verb_forms.get(verb[:-2], ()) for p in ("me", "te", "se", "nos", "os")}
+    return {f.replace(",", "") for f in forms}
+
+
+def rank_expressions(expressions, verb_forms, spa: Path, freq: dict[str, int], scores: list[int]) -> dict[str, int]:
+    """Ranks expressions among the words. The frequency list has only single
+    words, so expressions are counted in Tatoeba and scaled to its size."""
+    owners: dict[str, list[str]] = collections.defaultdict(list)
+    for w, entries in expressions.items():
+        for f in expression_forms(w, entries, verb_forms):
+            owners[f].append(w)
+    longest = max(len(f.split()) for f in owners)
+    counts: collections.Counter[str] = collections.Counter()
+    total = 0
+    with bz2.open(spa, "rt", encoding="utf-8") as f:
+        for line in f:
+            for part in re.split(r"[^\w\s'-]+", line.rstrip("\n").split("\t")[-1].lower()):
+                tokens = part.split()
+                total += len(tokens)
+                for i in range(len(tokens)):
+                    for j in range(i + 2, min(i + longest, len(tokens)) + 1):
+                        for w in owners.get(" ".join(tokens[i:j]), ()):
+                            counts[w] += 1
+    scale = sum(freq.values()) / total
+    ascending = scores[::-1]
+    return {
+        w: LOOKUP_ONLY_RANK if w in LITERAL or counts[w] < MIN_EXPRESSION_COUNT
+        else len(scores) - bisect.bisect_right(ascending, counts[w] * scale) + 1
+        for w in expressions
+    }
 
 
 # --------------------------------------------------------------------------
@@ -647,15 +754,17 @@ def build(args) -> None:
     db.executescript(schema_sql())
 
     # ---- words -------------------------------------------------------------
-    words = load_words(paths["kaikki"], freq, args.words)
+    words, scores, several_words = load_words(paths["kaikki"], freq, args.words)
     word_rank: dict[str, int] = {}
     word_id_of: dict[str, int] = {}
     form_rank: dict[str, int] = {}
     verb_entries: dict[str, list] = {}
     sense_id = 0
     n_answers = 0
-    for rank, (w, entries) in enumerate(words, start=1):
-        wid = rank
+
+    def add_word(wid: int, rank: int, w: str, entries: list[dict]) -> bool:
+        """Stores a word with its meanings and answers; False if none are usable."""
+        nonlocal sense_id, n_answers
         senses_rows, answer_rows = [], []
         by_gloss: dict[str, int] = {}
         pos_list = []
@@ -680,7 +789,7 @@ def build(args) -> None:
                     row[7] = min(row[7], rare)
                     senses_rows[i] = tuple(row)
                     continue
-                prompt = None if rare else prompt_text(gloss)
+                prompt = None if rare or (" " in w and USAGE_SENSE.match(gloss)) else prompt_text(gloss)
                 sense_id += 1
                 by_gloss[key] = len(senses_rows)
                 senses_rows.append((sense_id, wid, len(senses_rows) + 1, POS_LABEL[en["pos"]], gloss,
@@ -689,7 +798,7 @@ def build(args) -> None:
                 if POS_LABEL[en["pos"]] not in pos_list:
                     pos_list.append(POS_LABEL[en["pos"]])
         if not senses_rows:
-            continue
+            return False
         # A word belongs to the regions of its everyday meanings; obsolete or
         # rare meanings only count when there is nothing else.
         common = [r for r in senses_rows if not r[7]] or senses_rows
@@ -697,12 +806,20 @@ def build(args) -> None:
         for r in common:
             region_mask |= r[6]
         promptable = int(any(r[8] for r in senses_rows))
+        if " " in w and not promptable:
+            rank = LOOKUP_ONLY_RANK
         gender = next((en["gender"] for en in entries if en["pos"] == "noun" and en["gender"]), None)
         db.execute("INSERT INTO words VALUES (?,?,?,?,?,?,?)",
                    (wid, w, rank, ", ".join(pos_list), gender, region_mask, promptable))
         db.executemany("INSERT INTO senses VALUES (?,?,?,?,?,?,?,?,?)", senses_rows)
         db.executemany("INSERT INTO answers VALUES (?,?,?)", answer_rows)
         n_answers += len(answer_rows)
+        return True
+
+    for rank, (w, entries) in enumerate(words, start=1):
+        wid = rank
+        if not add_word(wid, rank, w, entries):
+            continue
         word_rank[w] = rank
         word_id_of[w] = wid
         forms_seen = set()
@@ -776,6 +893,31 @@ def build(args) -> None:
     log(f"Verbs: {len(verb_rows)} verbs ({sum(1 for v in verb_rows if v[7] == 'jehle')} from Jehle), "
         f"{len(conj_rows)} forms")
 
+    # ---- expressions ---------------------------------------------------------
+    verb_forms: dict[str, set[str]] = {}
+    infinitive_of = {}
+    for vid, inf, _, _, _, gerund, participle, _ in verb_rows:
+        infinitive_of[vid] = inf
+        verb_forms[inf] = {inf, gerund.lower(), participle.lower()}
+    for vid, _, _, _, form in conj_rows:
+        verb_forms[infinitive_of[vid]].add(form.lower())
+    expressions = load_expressions(several_words, {w for w, entries in words if any(en["pos"] == "noun" for en in entries)})
+    ranks = rank_expressions(expressions, verb_forms, paths["spa"], freq, scores)
+    used_ids: set[int] = set()
+    n_expressions = n_asked = 0
+    for w in sorted(expressions):
+        wid = EXPRESSION_ID + zlib.crc32(w.encode())
+        while wid in used_ids:
+            wid += 1
+        if not add_word(wid, ranks[w], w, expressions[w]):
+            continue
+        used_ids.add(wid)
+        n_expressions += 1
+        n_asked += ranks[w] < LOOKUP_ONLY_RANK
+        plurals = {f.lower() for en in expressions[w] for f, _, _ in en["forms"]} - {w}
+        db.executemany("INSERT INTO word_forms VALUES (?,?)", [(f, wid) for f in sorted(plurals)])
+    log(f"Expressions: {n_expressions}, about {n_asked} of them common enough for Explore")
+
     # ---- phrases -------------------------------------------------------------
     def rank_of(token: str):
         best = None
@@ -825,6 +967,7 @@ def build(args) -> None:
     # No build time here: the same sources must give the same file (and version).
     db.executemany("INSERT INTO meta VALUES (?,?)", [
         ("words", str(len(word_rank))),
+        ("expressions", str(n_expressions)),
         ("phrases", str(len(phrases))),
         ("verbs", str(len(verb_rows))),
     ])

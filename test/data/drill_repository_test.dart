@@ -49,6 +49,21 @@ void main() {
     expect(r.verdict, Verdict.otherRegion);
   });
 
+  test('expressions are asked like words, but not the lookup-only ones', () async {
+    final w = await word('desde luego');
+    final es = (await repo.wordItem(w, Direction.esToEn, both))!;
+    expect(es.accepted, contains('of course'));
+    final en = (await repo.wordItem(w, Direction.enToEs, both))!;
+    expect(en.instruction, 'Spanish expression');
+    expect(en.accepted, containsAll(['desde luego', 'por supuesto']));
+
+    expect((await word('tu madre')).rank, 100000);
+    for (var i = 0; i < 30; i++) {
+      expect((await db.randomWord(1 << 30, 3).getSingle()).rank, lessThan(100000));
+      expect((await db.randomPromptableWord(1 << 30, 3).getSingle()).rank, lessThan(100000));
+    }
+  });
+
   test('random vocab and phrases', () async {
     for (var i = 0; i < 30; i++) {
       final item = await repo.randomVocab(both);

@@ -111,7 +111,7 @@ class DrillRepository {
     return DrillItem(
       prompt: sense.prompt!,
       kindLabel: 'English → Spanish · ${sense.pos}',
-      instruction: 'Spanish word',
+      instruction: word.word.contains(' ') ? 'Spanish expression' : 'Spanish word',
       answerLanguage: AnswerLanguage.spanish,
       accepted: accepted.toList(),
       otherRegion: other.toList(),
